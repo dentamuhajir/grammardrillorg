@@ -155,10 +155,7 @@ export function ApplyPractice({ focus, sessionKey = "standalone" }: { focus: App
         <p className="apply-lead">{t({ en: "Write 1–2 sentences using this focus. You can invent the details.", id: "Tulis 1–2 kalimat dengan fokus ini. Detailnya boleh kamu karang." })}</p>
         {prompt && <section className="apply-question" aria-labelledby={`${id}-question`}>
           <h3 id={`${id}-question`} ref={questionHeading} tabIndex={-1} lang="en">{prompt.question}</h3>
-          <p className="apply-hint" id={`${id}-hint`}>
-            <span aria-hidden="true">💡</span>
-            <span>{prompt.hint}</span>
-          </p>
+          <p className="apply-hint" id={`${id}-hint`}>{prompt.hint}</p>
         </section>}
         {prompt && <form onSubmit={event => { event.preventDefault(); void request("review"); }}>
           <label className="sentence-answer-label" htmlFor={`${id}-answer`}>{t({ en: "Your answer in English", id: "Jawabanmu dalam bahasa Inggris" })}</label>
