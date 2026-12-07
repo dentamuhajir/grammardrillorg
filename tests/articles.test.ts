@@ -5,7 +5,7 @@ import { articleAnalysisKey, createArticleAnalysisCache } from "../src/grammar/a
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { LocaleProvider } from "../src/i18n/LocaleContext";
-import { ArticleReader } from "../src/ui/ArticleReader";
+import { ArticleReader, MAX_ARTICLE_CHARS } from "../src/ui/ArticleReader";
 import { ArticleMaterialLinks } from "../src/ui/ArticleMaterialLinks";
 import { ArticleTagPractice } from "../src/ui/ArticleTagPractice";
 import { buildArticleTagQuestions, checkArticleTag } from "../src/grammar/articles/tagPractice";
@@ -177,13 +177,18 @@ test("article workspace restores source and bilingual cached notes without a pro
   try {
     const empty = render("en");
     for (const pane of ["article-library", "article-reading-pane", "article-analysis-pane"]) assert.ok(empty.includes(pane));
+    assert.equal(MAX_ARTICLE_CHARS, 5_000);
     assert.match(empty, /Paste English text/);
     assert.match(empty, /Analyze text/);
+    assert.match(empty, /0 \/ 5,000/);
+    assert.match(empty, /maxLength="5000"/);
     assert.match(empty, /reader-compose-box/);
     assert.doesNotMatch(empty, /Try an example|What you will discover|reader-preview/);
     assert.doesNotMatch(empty, /reader-additional|Additional exercises/);
     assert.doesNotMatch(empty, /Tempel|Penjelasan|Latihan tambahan/);
-    assert.match(render("id"), /Tempel teks bahasa Inggris/);
+    const emptyId = render("id");
+    assert.match(emptyId, /Tempel teks bahasa Inggris/);
+    assert.match(emptyId, /0 \/ 5\.000/);
     session.setItem("grammar-app-article-draft-v1", JSON.stringify({ draft: sampleArticle, text: sampleArticle, active: 1 }));
     const row = splitArticle(sampleArticle)[1];
     const cache = createArticleAnalysisCache(local);

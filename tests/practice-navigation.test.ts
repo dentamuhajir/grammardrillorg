@@ -374,6 +374,31 @@ test("Article lesson navigation retains the selected reading, phrase and draft w
   } finally { if (r) act(() => r!.unmount()); globalThis.fetch = originalFetch; env.restore(); }
 });
 
+test("Mobile Reading Lab uses bottom sheets for sentence list and phrase guide and renders tag practice inline", async () => {
+  const env = environment(false, "/id/articles"); let r: ReactTestRenderer | undefined;
+  try {
+    r = mountApp();
+    edit(r, "reader-draft", sampleArticle);
+    await act(async () => r!.root.findByType("form").props.onSubmit({ preventDefault() {} }));
+    const workspace = () => String(byClass(r!, "article-workspace")[0].props.className);
+    assert.match(workspace(), /has-reading/);
+    assert.doesNotMatch(workspace(), /is-library-open|is-analysis-open/);
+    click(byClass(r, "reader-mobile-bar")[0]);
+    assert.match(workspace(), /is-library-open/);
+    await act(async () => { await byClass(r!, "article-sentence-item")[1].props.onClick(); });
+    assert.doesNotMatch(workspace(), /is-library-open/);
+    assert.match(text(byClass(r, "reader-mobile-bar")[0]), /Kalimat 2 dari/);
+    click(byClass(r, "reader-highlight")[1]);
+    assert.match(workspace(), /is-analysis-open/);
+    click(button(r, "← Sebelumnya"));
+    assert.match(text(byClass(r, "reader-mobile-bar")[0]), /Kalimat 1 dari/);
+    click(button(r, "Latihan tag"));
+    assert.match(workspace(), /is-view-practice/);
+    assert.doesNotMatch(workspace(), /is-analysis-open/);
+    assert.equal(byClass(r, "reader-tag-practice").length, 1);
+  } finally { if (r) act(() => r!.unmount()); env.restore(); }
+});
+
 function LocaleSwitch() {
   const { toggleLocale } = useLocale();
   return createElement("button", { id: "test-locale", onClick: toggleLocale }, "Switch locale");
