@@ -112,7 +112,7 @@ test("desktop Topics preserves active exercises and feedback across input, hints
     submit(r);
     assert.equal(byClass(r, "feedback-bad").length, 1);
     assert.equal(byClass(r, "tag-hint-btn").length, 0);
-    assert.equal(byClass(r, "topics-question-hint").length, 1);
+    assert.equal(byClass(r, "topics-question-hint").length, 0); // hint block was removed in the practice redesign
     click(r.root.findByProps({ id: "test-locale" }));
     assert.equal(prompt(r), first);
     assert.equal(input(r).props.value, "wrong");

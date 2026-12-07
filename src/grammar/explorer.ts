@@ -14,6 +14,9 @@ export const EXPLORER_VERBS: Verb[] = [
     object: "to school", objectNumber: "singular", transitive: false, stative: false, oddPassive: true,
   },
   VERBS.find(verb => verb.base === "work")!,
+  // Possession and task verbs; have is stative here so continuous tenses fall back to Simple or Perfect.
+  { ...VERBS.find(verb => verb.base === "have")!, stative: true },
+  VERBS.find(verb => verb.base === "do")!,
 ];
 
 export const EXPLORER_COMPLEMENTS: Complement[] = [
