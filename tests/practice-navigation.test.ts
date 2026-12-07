@@ -80,8 +80,17 @@ test("Playbook situation navigation lives above the material and targets the sel
       assert.equal(byClass(r, "playbook-cheat-row-card").length, buttons.length);
       assert.equal(byClass(r, "playbook-cheat-table").length, 0);
       assert.ok(byClass(r, "playbook-cheat-fields").every(node => node.findAllByType("dt").length === 2));
-      const next = byClass(r, desktop ? "playbooks-nav-item" : "playbook-pill").find(node => node.props.href?.includes("holiday-stories"))!;
+      if (!desktop) {
+        assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
+        click(byClass(r, "playbook-filter-bar")[0]);
+        assert.equal(byClass(r, "playbook-picker-sheet").length, 1);
+      }
+      const itemClass = desktop ? "playbooks-nav-item" : "playbook-sheet-card";
+      const activeItem = byClass(r, itemClass).find(node => node.props.href?.includes("job-interview"))!;
+      assert.equal(activeItem.props["aria-current"], "page");
+      const next = byClass(r, itemClass).find(node => node.props.href?.includes("holiday-stories"))!;
       click(next);
+      if (!desktop) assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
       assert.ok(byClass(r, "playbooks-jump-item").every(node => !node.props["aria-pressed"]));
     } finally { if (r) act(() => r!.unmount()); env.restore(); }
   }
@@ -99,21 +108,28 @@ test("Playbooks shows only roleplay alongside the material and searches scenario
       if (!desktop) {
         const tabs = byClass(r, "playbook-tabs")[0].findAllByType("button");
         assert.equal(tabs.length, 2);
+        assert.equal(text(tabs[0]), "Panduan");
+        assert.equal(text(tabs[1]), "Latihan AI");
         click(tabs[1]);
         assert.equal(byClass(r, "playbook-tabs")[0].findAllByType("button")[1].props["aria-selected"], true);
+        click(byClass(r, "playbook-filter-bar")[0]);
       }
+      const itemClass = desktop ? "playbooks-nav-item" : "playbook-sheet-card";
       const search = byClass(r, "playbooks-search")[0].findByType("input");
       act(() => search.props.onChange({ target: { value: "no-such-playbook-xxxxx" } }));
-      assert.equal(byClass(r, desktop ? "playbooks-nav-item" : "playbook-pill").length, 0);
+      assert.equal(byClass(r, itemClass).length, 0);
       assert.equal(text(byClass(r, "playbook-roleplay-intro")[0]), initialRoleplay);
       act(() => search.props.onChange({ target: { value: "" } }));
-      const next = byClass(r, desktop ? "playbooks-nav-item" : "playbook-pill").find(node => node.props.href?.includes("holiday-stories"))!;
+      const next = byClass(r, itemClass).find(node => node.props.href?.includes("holiday-stories"))!;
       click(next);
+      if (!desktop) assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
       assert.equal(env.location.pathname, "/id/playbooks/holiday-stories");
       assert.equal(byClass(r, "feedback-ok").length, 0);
       assert.equal(byClass(r, "playbook-quiz-card").length, 0);
       assert.notEqual(text(byClass(r, "playbook-roleplay-intro")[0]), initialRoleplay);
+      if (!desktop) click(byClass(r, "playbook-filter-bar")[0]);
       click(byClass(r, "custom-scenario-trigger")[0]);
+      if (!desktop) assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
       assert.equal(byClass(r, "custom-scenario-body").length, 1);
       click(byClass(r, "sheet-close")[0]);
       assert.equal(byClass(r, "custom-scenario-body").length, 0);

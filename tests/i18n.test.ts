@@ -667,22 +667,13 @@ test("all playbook language maps and quiz kinds render in EN and ID without tran
         initialLocale: locale,
         children: createElement(PlaybookPractice, { initialPlaybookId: playbook.id, onStartRoleplay() {} }),
       }));
-      assert.ok(html.includes(`<h2>${escaped(playbook.title[locale])}</h2>`), playbook.id);
-      for (const item of PLAYBOOKS) {
-        const href = buildAppHref(locale, "playbooks", "/", item.id);
-        assert.ok(html.includes(`href="${href}"`), item.id);
-        if (item.id === playbook.id) assert.ok(html.includes(`href="${href}" aria-current="page"`), item.id);
-      }
-      assert.ok(html.includes(locale === "en" ? "Language Map" : "Peta Pola Kalimat"));
+      assert.ok(html.includes(`<h1 class="playbook-mobile-sr-title">${escaped(playbook.title[locale])}</h1>`), playbook.id);
+      assert.ok(html.includes(`<span class="filter-toggle-summary">${escaped(playbook.title[locale])}</span>`), playbook.id);
+      assert.ok(html.includes(locale === "en" ? "Guide" : "Panduan"));
+      assert.ok(html.includes(locale === "en" ? "AI Practice" : "Latihan AI"));
+      assert.ok(html.includes(locale === "en" ? "Change" : "Ganti"));
       const chatLabel = locale === "en" ? "Practice in AI Chat" : "Latih Simulasi di Chat";
       assert.equal(html.includes(chatLabel), Boolean(playbook.roleplayStarterId), `${playbook.id}: optional chat button`);
-      for (const category of PLAYBOOK_CATEGORIES) {
-        if (PLAYBOOKS.some(pb => pb.category === category.id)) {
-          assert.ok(html.includes(escaped(category.label[locale])), category.id);
-        } else {
-          assert.ok(!html.includes(escaped(category.label[locale])), category.id);
-        }
-      }
       for (const situation of playbook.situations) {
         assert.ok(html.includes(escaped(PLAYBOOK_LAYER_META[situation.mainLayer].label[locale])));
         assert.ok(html.includes(escaped(situation.commonMistake!.wrong)), situation.id);

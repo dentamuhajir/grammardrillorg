@@ -107,8 +107,43 @@
 .page.page-playbooks .playbook-roleplay-feedback { background: var(--pb-sage); color: var(--ink); border: 0; border-radius: 12px; }
 .page.page-playbooks .playbook-roleplay-feedback.has-revision { background: var(--notice-soft); }
 .page-playbooks .apply-answer { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; box-shadow: none; }
-.page-playbooks .sheet-panel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.page-playbooks .sheet-panel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 -8px 28px #0002; }
+.page-playbooks .sheet-handle { background: var(--border); }
+.page-playbooks .sheet-header { border-bottom: 1px solid var(--line); }
+.page-playbooks .sheet-title { font-size: 1.08rem; font-weight: 650; letter-spacing: -.02em; }
 .page-playbooks .sheet-close { border: 0; border-radius: 50%; background: var(--surface-alt); color: var(--ink); box-shadow: none; }
+.page-playbooks .filter-pill-bar { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; margin-bottom: 0; padding: .75rem .95rem; }
+.page-playbooks .filter-pill-bar:hover { background: var(--surface); border-color: var(--border); }
+.page-playbooks .filter-pill-bar:active { transform: none; box-shadow: none; }
+.page-playbooks .filter-toggle-label { font-size: .68rem; font-weight: 600; letter-spacing: .05em; color: var(--muted); }
+.page-playbooks .filter-toggle-summary { font-size: .98rem; font-weight: 650; color: var(--ink); }
+.page-playbooks .filter-pill-action { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; box-shadow: none; margin-bottom: 0; padding: .4rem .75rem; font-size: .8rem; font-weight: 600; }
+.page-playbooks .playbook-mobile-sr-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page-playbooks .playbook-mobile-intro { display: grid; gap: .6rem; padding-inline: .1rem; }
+.page-playbooks .playbook-mobile-subtitle { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+.page-playbooks .playbook-mobile-guide { display: grid; gap: .9rem; min-width: 0; }
+.page-playbooks .playbook-picker-sheet .sheet-body { padding: 1rem 1.15rem 1.35rem; overscroll-behavior-y: contain; }
+.page-playbooks .playbook-sheet-body { display: grid; gap: 1.15rem; }
+.page-playbooks .playbook-sheet-controls { display: grid; gap: .65rem; }
+.page.page-playbooks .playbook-sheet-controls .custom-scenario-trigger { margin: 0; width: 100%; padding: .7rem .9rem; justify-content: space-between; background: var(--brand-soft); border-color: var(--line); }
+.page.page-playbooks .playbook-sheet-controls .apply-launch-badge { background: var(--surface); color: var(--ink); }
+.page-playbooks .playbook-sheet-controls .playbooks-search { margin: 0; }
+.page-playbooks .playbook-sheet-controls .playbooks-search input { width: 100%; box-sizing: border-box; }
+.page-playbooks .playbook-sheet-empty { margin: .25rem 0; color: var(--muted); font-size: .85rem; text-align: center; }
+.page-playbooks .playbook-sheet-list { display: grid; gap: 1.25rem; }
+.page-playbooks .playbook-sheet-list .playbooks-category { display: grid; gap: .55rem; }
+.page-playbooks .playbook-sheet-list .playbooks-category-title { margin: 0; padding-inline: .15rem; color: var(--muted); font-size: .76rem; font-weight: 600; letter-spacing: .01em; text-transform: none; }
+.page-playbooks .playbook-sheet-cards { display: grid; gap: .55rem; }
+.page-playbooks .playbook-sheet-card { display: grid; gap: .38rem; width: 100%; box-sizing: border-box; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease; }
+.page-playbooks .playbook-sheet-card:hover { background: var(--surface-alt); }
+.page-playbooks .playbook-sheet-card.active { background: var(--brand-soft); border-color: transparent; }
+.page-playbooks .playbook-sheet-card-title { font-size: .92rem; font-weight: 650; line-height: 1.45; color: var(--ink); }
+.page-playbooks .playbook-sheet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem; font-size: .76rem; color: var(--muted); line-height: 1.4; }
+.page-playbooks .playbook-sheet-badge { display: inline-flex; align-items: center; padding: .16rem .52rem; border-radius: 999px; background: var(--surface-alt); color: var(--ink-soft); font-size: .72rem; font-weight: 500; }
+.page-playbooks .playbook-sheet-card.active .playbook-sheet-badge { background: var(--surface); color: var(--ink); }
+.page-playbooks .playbook-sheet-custom-row { position: relative; display: flex; align-items: center; }
+.page-playbooks .playbook-sheet-custom-row > .playbook-sheet-card { padding-right: 2.75rem; }
+.page-playbooks .playbook-sheet-custom-row .custom-item-delete { right: .65rem; }
 .page-playbooks .custom-scenario-idea-chip { border: 1px solid var(--line); background: var(--brand-soft); font-weight: 500; border-radius: 12px; line-height: 1.8; }
 .page-playbooks .playbooks-companion-view[hidden] { display: none; }
 .page-playbooks .sentence-study-views { border: 0; border-radius: 999px; background: var(--surface-alt); padding: .25rem; margin: 0 1.1rem .35rem; }
@@ -179,11 +214,18 @@
   .page-playbooks .playbook-situation-card { padding: 1rem; }
 }
 @media (max-width: 1023px) {
-  .page.page-playbooks > .playbook-page { padding: 0; background: transparent; border: 0; box-shadow: none; }
-  .page-playbooks .playbook-picker-grouped { padding: 1rem; max-height: 19rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
-  .page-playbooks .playbook-tabs { flex-wrap: nowrap; background: var(--surface-alt); padding: .25rem; border-radius: 999px; gap: .2rem; }
-  .page.page-playbooks .playbook-tabs .btn { flex: 1 1 0; min-width: 0; font-size: .73rem; padding: .7rem .3rem; border: 0; border-radius: 999px; margin: 0; background: transparent; color: var(--ink-soft); }
+  .page.page-playbooks > .playbook-page { padding: 0; gap: .85rem; min-width: 0; background: transparent; border: 0; box-shadow: none; }
+  .page-playbooks .playbook-tabs { flex-wrap: nowrap; background: var(--surface-alt); padding: .25rem; border-radius: 999px; gap: .25rem; }
+  .page.page-playbooks .playbook-tabs .btn { flex: 1 1 0; min-width: 0; font-size: .84rem; font-weight: 600; padding: .65rem .5rem; border: 0; border-radius: 999px; margin: 0; background: transparent; color: var(--ink-soft); }
   .page.page-playbooks .playbook-tabs .btn[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px #0002; }
+  .page.page-playbooks .playbooks-jump-section { margin: 0; gap: 0; min-width: 0; }
+  .page.page-playbooks .playbooks-jump-heading { display: none; }
+  .page-playbooks .playbooks-jump-list { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: .5rem; padding-bottom: 2px; }
+  .page-playbooks .playbooks-jump-list::-webkit-scrollbar { display: none; }
+  .page.page-playbooks .playbooks-jump-list .playbooks-jump-item { flex: 0 0 auto; white-space: nowrap; padding: .55rem .85rem; font-size: .78rem; line-height: 1.4; }
+  .page.page-playbooks .playbooks-jump-list .playbooks-jump-item.active { background: var(--brand-soft); color: var(--ink); border-color: transparent; font-weight: 600; }
+  .page.page-playbooks .playbooks-jump-label { white-space: nowrap; }
+  .page-playbooks .playbook-cheatsheet-disclosure > summary { padding: .85rem 1.05rem; font-size: .83rem; }
   .page-playbooks .playbook-situation-card { padding: 1.1rem; }
   .page-playbooks .playbook-main-tense-row .playbook-formula-inline { flex-basis: 100%; }
   .page-playbooks .playbook-quiz-card { background: var(--surface); padding: 1.1rem; border: 1px solid var(--line); border-radius: 18px; }
