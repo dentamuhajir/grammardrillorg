@@ -92,6 +92,9 @@ export const VERBS: Verb[] = [
   v("wait", "waited", "waited", "waiting", "waits", { object: "for the bus" }),
   v("sleep", "slept", "slept", "sleeping", "sleeps", {}),
   v("run", "ran", "run", "running", "runs", { object: "fast", longTerm: true }),
+  // have (possession) and do (task) so arrange practice covers has/had/does/did as main verbs
+  v("have", "had", "had", "having", "has", { t: 1, object: "two phones", on: "plural", odd: true, noContinuous: true }),
+  v("do", "did", "done", "doing", "does", { t: 1, object: "the homework" }),
   v("swim", "swam", "swum", "swimming", "swims", { object: "well", longTerm: true }),
   // curated durative & long-term action verbs
   v("practice", "practiced", "practiced", "practicing", "practices", { t: 1, object: "the piano", odd: true, longTerm: true }),

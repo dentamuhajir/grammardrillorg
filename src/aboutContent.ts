@@ -4,6 +4,9 @@ export const CANONICAL_ORIGIN = "https://www.grammardrill.org";
 export const CREATOR_NAME = "Denta Muhajir";
 export const CONTACT_EMAIL = "dentamuhajir@gmail.com";
 export const ABOUT_YEAR = 2026;
+export const KOFI_ID = "X2A02C00D2";
+export const KOFI_COLOR = "#b673f5";
+export const KOFI_URL = `https://ko-fi.com/${KOFI_ID}`;
 export const PROJECT_REPOSITORY = "https://github.com/dentamuhajir/grammar-app-quiz";
 export const CREATOR_PROFILES = [
   "https://github.com/dentamuhajir",
@@ -41,6 +44,8 @@ export const ABOUT_CONTENT = {
     contact: "Contact me",
     fullStory: "Read the full story",
     start: "Start practicing",
+    supportNote: "Grammar Drill is free and ad-free. Support future updates if it helps your practice.",
+    supportLabel: "Support me on Ko-fi",
   },
   id: {
     title: "Tentang Grammar Drill",
@@ -70,6 +75,8 @@ export const ABOUT_CONTENT = {
     contact: "Hubungi saya",
     fullStory: "Cerita & detail proyek",
     start: "Mulai berlatih",
+    supportNote: "Grammar Drill gratis dan bebas iklan. Dukung pembaruan berikutnya jika aplikasi ini membantu latihanmu.",
+    supportLabel: "Support me on Ko-fi",
   },
 };
 

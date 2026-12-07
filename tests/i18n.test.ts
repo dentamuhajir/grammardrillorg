@@ -117,7 +117,7 @@ test("invalid, stale and duplicate practice query values normalize without admit
   assert.equal(parseAppRoute("/articles?view=guide").needsNormalize, true);
 });
 
-test("About tells the creator's story in English with direct routes and no donation flow", () => {
+test("About tells the creator's story in English with direct routes and Ko-fi support link", () => {
   for (const locale of ["en", "id"] as const) {
     for (const base of ["/", "/grammar-app-quiz/"]) {
       const href = buildAppHref(locale, "about", base);
@@ -127,14 +127,18 @@ test("About tells the creator's story in English with direct routes and no donat
       assert.match(html, /private lessons/);
       assert.match(html, /bigger picture/);
       assert.match(html, /non-profit/);
+      assert.match(html, /https:\/\/ko-fi\.com\/X2A02C00D2/);
+      assert.match(html, /Support me on Ko-fi/);
       assert.doesNotMatch(html, /Bahasa Indonesia/);
-      assert.doesNotMatch(html, /donat|paypal|saweria|buymeacoffee/i);
       assert.match(getRouteMeta(locale, "about").title, /Denta Muhajir/);
     }
     const modal = renderToStaticMarkup(createElement(LocaleProvider, { initialLocale: locale }, createElement(AboutDialog, { open: true, onClose() {} })));
     assert.match(modal, /<dialog/);
     assert.match(modal, /aria-labelledby="about-dialog-title"/);
     assert.match(modal, /Built by <strong>Denta Muhajir<\/strong> · 2026/);
+    assert.match(modal, /https:\/\/ko-fi\.com\/X2A02C00D2/);
+    assert.match(modal, /Support me on Ko-fi/);
+    assert.match(modal, /Grammar Drill is free and ad-free/);
     assert.ok(modal.includes(ABOUT_CONTENT.en.shortStory.slice(0, 30)));
     assert.equal(renderToStaticMarkup(createElement(AboutDialog, { open: false, onClose() {} })), "");
     const schema = aboutStructuredData(locale, "https://grammardrill.online/", `https://grammardrill.online${buildAppHref(locale, "about")}`);
@@ -667,22 +671,13 @@ test("all playbook language maps and quiz kinds render in EN and ID without tran
         initialLocale: locale,
         children: createElement(PlaybookPractice, { initialPlaybookId: playbook.id, onStartRoleplay() {} }),
       }));
-      assert.ok(html.includes(`<h2>${escaped(playbook.title[locale])}</h2>`), playbook.id);
-      for (const item of PLAYBOOKS) {
-        const href = buildAppHref(locale, "playbooks", "/", item.id);
-        assert.ok(html.includes(`href="${href}"`), item.id);
-        if (item.id === playbook.id) assert.ok(html.includes(`href="${href}" aria-current="page"`), item.id);
-      }
-      assert.ok(html.includes(locale === "en" ? "Language Map" : "Peta Pola Kalimat"));
+      assert.ok(html.includes(`<h1 class="playbook-mobile-sr-title">${escaped(playbook.title[locale])}</h1>`), playbook.id);
+      assert.ok(html.includes(`<span class="filter-toggle-summary">${escaped(playbook.title[locale])}</span>`), playbook.id);
+      assert.ok(html.includes(locale === "en" ? "Guide" : "Panduan"));
+      assert.ok(html.includes(locale === "en" ? "AI Practice" : "Latihan AI"));
+      assert.ok(html.includes(locale === "en" ? "Change" : "Ganti"));
       const chatLabel = locale === "en" ? "Practice in AI Chat" : "Latih Simulasi di Chat";
       assert.equal(html.includes(chatLabel), Boolean(playbook.roleplayStarterId), `${playbook.id}: optional chat button`);
-      for (const category of PLAYBOOK_CATEGORIES) {
-        if (PLAYBOOKS.some(pb => pb.category === category.id)) {
-          assert.ok(html.includes(escaped(category.label[locale])), category.id);
-        } else {
-          assert.ok(!html.includes(escaped(category.label[locale])), category.id);
-        }
-      }
       for (const situation of playbook.situations) {
         assert.ok(html.includes(escaped(PLAYBOOK_LAYER_META[situation.mainLayer].label[locale])));
         assert.ok(html.includes(escaped(situation.commonMistake!.wrong)), situation.id);

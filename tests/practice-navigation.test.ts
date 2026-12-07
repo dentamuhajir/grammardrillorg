@@ -80,8 +80,17 @@ test("Playbook situation navigation lives above the material and targets the sel
       assert.equal(byClass(r, "playbook-cheat-row-card").length, buttons.length);
       assert.equal(byClass(r, "playbook-cheat-table").length, 0);
       assert.ok(byClass(r, "playbook-cheat-fields").every(node => node.findAllByType("dt").length === 2));
-      const next = byClass(r, desktop ? "playbooks-nav-item" : "playbook-pill").find(node => node.props.href?.includes("holiday-stories"))!;
+      if (!desktop) {
+        assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
+        click(byClass(r, "playbook-filter-bar")[0]);
+        assert.equal(byClass(r, "playbook-picker-sheet").length, 1);
+      }
+      const itemClass = desktop ? "playbooks-nav-item" : "playbook-sheet-card";
+      const activeItem = byClass(r, itemClass).find(node => node.props.href?.includes("job-interview"))!;
+      assert.equal(activeItem.props["aria-current"], "page");
+      const next = byClass(r, itemClass).find(node => node.props.href?.includes("holiday-stories"))!;
       click(next);
+      if (!desktop) assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
       assert.ok(byClass(r, "playbooks-jump-item").every(node => !node.props["aria-pressed"]));
     } finally { if (r) act(() => r!.unmount()); env.restore(); }
   }
@@ -99,21 +108,28 @@ test("Playbooks shows only roleplay alongside the material and searches scenario
       if (!desktop) {
         const tabs = byClass(r, "playbook-tabs")[0].findAllByType("button");
         assert.equal(tabs.length, 2);
+        assert.equal(text(tabs[0]), "Panduan");
+        assert.equal(text(tabs[1]), "Latihan AI");
         click(tabs[1]);
         assert.equal(byClass(r, "playbook-tabs")[0].findAllByType("button")[1].props["aria-selected"], true);
+        click(byClass(r, "playbook-filter-bar")[0]);
       }
+      const itemClass = desktop ? "playbooks-nav-item" : "playbook-sheet-card";
       const search = byClass(r, "playbooks-search")[0].findByType("input");
       act(() => search.props.onChange({ target: { value: "no-such-playbook-xxxxx" } }));
-      assert.equal(byClass(r, desktop ? "playbooks-nav-item" : "playbook-pill").length, 0);
+      assert.equal(byClass(r, itemClass).length, 0);
       assert.equal(text(byClass(r, "playbook-roleplay-intro")[0]), initialRoleplay);
       act(() => search.props.onChange({ target: { value: "" } }));
-      const next = byClass(r, desktop ? "playbooks-nav-item" : "playbook-pill").find(node => node.props.href?.includes("holiday-stories"))!;
+      const next = byClass(r, itemClass).find(node => node.props.href?.includes("holiday-stories"))!;
       click(next);
+      if (!desktop) assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
       assert.equal(env.location.pathname, "/id/playbooks/holiday-stories");
       assert.equal(byClass(r, "feedback-ok").length, 0);
       assert.equal(byClass(r, "playbook-quiz-card").length, 0);
       assert.notEqual(text(byClass(r, "playbook-roleplay-intro")[0]), initialRoleplay);
+      if (!desktop) click(byClass(r, "playbook-filter-bar")[0]);
       click(byClass(r, "custom-scenario-trigger")[0]);
+      if (!desktop) assert.equal(byClass(r, "playbook-picker-sheet").length, 0);
       assert.equal(byClass(r, "custom-scenario-body").length, 1);
       click(byClass(r, "sheet-close")[0]);
       assert.equal(byClass(r, "custom-scenario-body").length, 0);
@@ -356,6 +372,31 @@ test("Article lesson navigation retains the selected reading, phrase and draft w
     assert.equal(byClass(r, "article-sentence-item")[1].props["aria-current"], selected);
     assert.equal(calls, 0);
   } finally { if (r) act(() => r!.unmount()); globalThis.fetch = originalFetch; env.restore(); }
+});
+
+test("Mobile Reading Lab uses bottom sheets for sentence list and phrase guide and renders tag practice inline", async () => {
+  const env = environment(false, "/id/articles"); let r: ReactTestRenderer | undefined;
+  try {
+    r = mountApp();
+    edit(r, "reader-draft", sampleArticle);
+    await act(async () => r!.root.findByType("form").props.onSubmit({ preventDefault() {} }));
+    const workspace = () => String(byClass(r!, "article-workspace")[0].props.className);
+    assert.match(workspace(), /has-reading/);
+    assert.doesNotMatch(workspace(), /is-library-open|is-analysis-open/);
+    click(byClass(r, "reader-mobile-bar")[0]);
+    assert.match(workspace(), /is-library-open/);
+    await act(async () => { await byClass(r!, "article-sentence-item")[1].props.onClick(); });
+    assert.doesNotMatch(workspace(), /is-library-open/);
+    assert.match(text(byClass(r, "reader-mobile-bar")[0]), /Kalimat 2 dari/);
+    click(byClass(r, "reader-highlight")[1]);
+    assert.match(workspace(), /is-analysis-open/);
+    click(button(r, "← Sebelumnya"));
+    assert.match(text(byClass(r, "reader-mobile-bar")[0]), /Kalimat 1 dari/);
+    click(button(r, "Latihan tag"));
+    assert.match(workspace(), /is-view-practice/);
+    assert.doesNotMatch(workspace(), /is-analysis-open/);
+    assert.equal(byClass(r, "reader-tag-practice").length, 1);
+  } finally { if (r) act(() => r!.unmount()); env.restore(); }
 });
 
 function LocaleSwitch() {
@@ -611,6 +652,12 @@ test("mobile App uses the same picker, applies a focused draft and exposes all 4
     assert.equal(links[3].props["aria-label"], "Reading Lab");
     assert.equal(byClass(r, "background-music").length, 0);
     assert.equal(byClass(r, "sentence-session-progress").length, 0);
+    const installBtn = byClass(r, "pwa-install-btn")[0];
+    assert.equal(text(installBtn), "Install Aplikasi");
+    assert.equal(installBtn.findAllByType("svg").length, 1);
+    click(installBtn);
+    assert.match(text(byClass(r, "pwa-guide")[0]), /fitur AI memerlukan koneksi internet/);
+    click(byClass(r, "sheet-close")[0]);
     assert.doesNotMatch(text(nav), /Topics|Chat|Stories|Story Challenge/);
     click(links[2]);
     assert.equal(env.location.pathname, "/id/playbooks");
