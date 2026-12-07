@@ -1221,27 +1221,43 @@ button:focus-visible {
 .pwa-install-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.52rem 1.2rem;
+  gap: 0.44rem;
+  padding: 0.5rem 1rem;
   font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--ink);
-  background: var(--beige-pill);
-  border: 2px solid var(--border);
+  background: var(--brand-soft);
+  border: 1px solid var(--line);
+  border-color: color-mix(in srgb, var(--brand-accent) 22%, var(--line));
   border-radius: 999px;
-  box-shadow: 0 3.5px 0 0 var(--shadow);
+  box-shadow: none;
   cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+  transition: filter 140ms ease, border-color 140ms ease, transform 110ms ease;
+}
+
+.pwa-install-btn .pwa-icon {
+  color: var(--brand-accent);
 }
 
 .pwa-install-btn:hover {
-  background: var(--surface-hover);
+  filter: brightness(0.97);
+  border-color: color-mix(in srgb, var(--brand-accent) 42%, var(--line));
+}
+
+:root[data-theme="dark"] .pwa-install-btn:hover {
+  filter: brightness(1.1);
 }
 
 .pwa-install-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1.5px 0 0 var(--shadow);
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+.pwa-install-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .pwa-icon {
@@ -1249,10 +1265,15 @@ button:focus-visible {
 }
 
 .pwa-guide {
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 400;
   color: var(--ink-soft);
-  line-height: 1.6;
+  line-height: 1.65;
+}
+
+.pwa-guide strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .pwa-guide p {
@@ -6043,7 +6064,6 @@ button:focus-visible {
   .inline-popup-link:not(.sentence-settings-sidebar .inline-popup-link),
   .btn-primary,
   .btn-ghost,
-  .pwa-install-btn,
   .speech-pill,
   .voice-mic-btn,
   .voice-aux-btn,

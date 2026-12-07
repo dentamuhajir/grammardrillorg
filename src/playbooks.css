@@ -40,7 +40,8 @@
 .page.page-playbooks .btn-primary { background: var(--pb-action); color: var(--pb-action-ink); border-color: transparent; }
 .page.page-playbooks .btn-ghost { background: transparent; color: var(--ink-soft); }
 .page.page-playbooks .apply-launch { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
-.page.page-playbooks .apply-launch-badge { background: var(--brand-soft); color: var(--ink); box-shadow: none; }
+.page.page-playbooks .apply-launch-badge,
+.page.page-playbooks .apply-launch.is-cooldown .apply-launch-badge { background: var(--pb-active); color: var(--pb-active-ink); box-shadow: none; }
 .page.page-playbooks .custom-scenario-trigger { margin-block: .8rem 0; padding: .65rem .75rem; justify-content: space-between; }
 .page-playbooks .playbooks-search { color: var(--muted); font-size: .72rem; font-weight: 500; }
 .page-playbooks .playbooks-search input { border: 1px solid transparent; border-radius: 999px; background: var(--surface-alt); color: var(--ink); padding: .75rem .9rem; }
@@ -125,8 +126,7 @@
 .page-playbooks .playbook-picker-sheet .sheet-body { padding: 1rem 1.15rem 1.35rem; overscroll-behavior-y: contain; }
 .page-playbooks .playbook-sheet-body { display: grid; gap: 1.15rem; }
 .page-playbooks .playbook-sheet-controls { display: grid; gap: .65rem; }
-.page.page-playbooks .playbook-sheet-controls .custom-scenario-trigger { margin: 0; width: 100%; padding: .7rem .9rem; justify-content: space-between; background: var(--brand-soft); border-color: var(--line); }
-.page.page-playbooks .playbook-sheet-controls .apply-launch-badge { background: var(--surface); color: var(--ink); }
+.page.page-playbooks .playbook-sheet-controls .custom-scenario-trigger { margin: 0; width: 100%; padding: .7rem .9rem; justify-content: space-between; }
 .page-playbooks .playbook-sheet-controls .playbooks-search { margin: 0; }
 .page-playbooks .playbook-sheet-controls .playbooks-search input { width: 100%; box-sizing: border-box; }
 .page-playbooks .playbook-sheet-empty { margin: .25rem 0; color: var(--muted); font-size: .85rem; text-align: center; }

@@ -117,7 +117,7 @@ test("invalid, stale and duplicate practice query values normalize without admit
   assert.equal(parseAppRoute("/articles?view=guide").needsNormalize, true);
 });
 
-test("About tells the creator's story in English with direct routes and no donation flow", () => {
+test("About tells the creator's story in English with direct routes and Ko-fi support link", () => {
   for (const locale of ["en", "id"] as const) {
     for (const base of ["/", "/grammar-app-quiz/"]) {
       const href = buildAppHref(locale, "about", base);
@@ -127,14 +127,18 @@ test("About tells the creator's story in English with direct routes and no donat
       assert.match(html, /private lessons/);
       assert.match(html, /bigger picture/);
       assert.match(html, /non-profit/);
+      assert.match(html, /https:\/\/ko-fi\.com\/X2A02C00D2/);
+      assert.match(html, /Support me on Ko-fi/);
       assert.doesNotMatch(html, /Bahasa Indonesia/);
-      assert.doesNotMatch(html, /donat|paypal|saweria|buymeacoffee/i);
       assert.match(getRouteMeta(locale, "about").title, /Denta Muhajir/);
     }
     const modal = renderToStaticMarkup(createElement(LocaleProvider, { initialLocale: locale }, createElement(AboutDialog, { open: true, onClose() {} })));
     assert.match(modal, /<dialog/);
     assert.match(modal, /aria-labelledby="about-dialog-title"/);
     assert.match(modal, /Built by <strong>Denta Muhajir<\/strong> · 2026/);
+    assert.match(modal, /https:\/\/ko-fi\.com\/X2A02C00D2/);
+    assert.match(modal, /Support me on Ko-fi/);
+    assert.match(modal, /Grammar Drill is free and ad-free/);
     assert.ok(modal.includes(ABOUT_CONTENT.en.shortStory.slice(0, 30)));
     assert.equal(renderToStaticMarkup(createElement(AboutDialog, { open: false, onClose() {} })), "");
     const schema = aboutStructuredData(locale, "https://grammardrill.online/", `https://grammardrill.online${buildAppHref(locale, "about")}`);

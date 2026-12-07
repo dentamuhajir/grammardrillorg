@@ -652,6 +652,12 @@ test("mobile App uses the same picker, applies a focused draft and exposes all 4
     assert.equal(links[3].props["aria-label"], "Reading Lab");
     assert.equal(byClass(r, "background-music").length, 0);
     assert.equal(byClass(r, "sentence-session-progress").length, 0);
+    const installBtn = byClass(r, "pwa-install-btn")[0];
+    assert.equal(text(installBtn), "Install Aplikasi");
+    assert.equal(installBtn.findAllByType("svg").length, 1);
+    click(installBtn);
+    assert.match(text(byClass(r, "pwa-guide")[0]), /fitur AI memerlukan koneksi internet/);
+    click(byClass(r, "sheet-close")[0]);
     assert.doesNotMatch(text(nav), /Topics|Chat|Stories|Story Challenge/);
     click(links[2]);
     assert.equal(env.location.pathname, "/id/playbooks");
