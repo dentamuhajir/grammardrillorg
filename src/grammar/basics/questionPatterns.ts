@@ -38,11 +38,31 @@ export function questionPatternLabel(pattern: QuestionPattern, locale: Locale): 
 
 /** Select the existing guide sections for the current question, in each locale's ordering. */
 export function questionPatternGuide(guide: BasicsTopicGuide, pattern: QuestionPattern, locale: Locale): BasicsTopicGuide {
+  const summaries: Record<Locale, Record<QuestionPattern, string>> = {
+    id: {
+      direct: "Gunakan pertanyaan langsung untuk meminta jawaban ya/tidak atau informasi tertentu.",
+      indirect: "Gunakan pertanyaan tidak langsung untuk meminta informasi dengan lebih sopan.",
+      tags: "Tambahkan question tag setelah pernyataan untuk meminta konfirmasi.",
+      negative: "Gunakan pertanyaan negatif untuk memeriksa dugaan, menyatakan keheranan, atau menawarkan sesuatu.",
+      opinion: "Gunakan pertanyaan opini untuk meminta pendapat atau perkiraan seseorang.",
+      confirmation: "Gunakan urutan pernyataan dengan tanda tanya untuk memastikan informasi yang baru didengar.",
+      plans: "Gunakan be going to dalam pertanyaan tentang niat atau rencana.",
+    },
+    en: {
+      direct: "Use direct questions to ask for a yes/no answer or specific information.",
+      indirect: "Use indirect questions to ask for information more politely.",
+      tags: "Add a question tag after a statement to ask for confirmation.",
+      negative: "Use negative questions to check an expectation, express surprise, or make an offer.",
+      opinion: "Use opinion questions to ask what someone thinks or expects.",
+      confirmation: "Use statement word order with a question mark to confirm information you have just heard.",
+      plans: "Use be going to in questions about intentions or plans.",
+    },
+  };
   const sections: Record<Locale, Record<QuestionPattern, number[]>> = {
     id: { direct: [0, 1, 2, 3], indirect: [4], tags: [5], negative: [6], opinion: [7], confirmation: [8], plans: [9] },
     en: { direct: [0, 1, 2], tags: [3], indirect: [4], negative: [5], opinion: [6], confirmation: [7], plans: [8] },
   };
-  return { summary: questionPatternLabel(pattern, locale), rules: sections[locale][pattern].map(index => guide.rules[index]).filter(Boolean), examples: [] };
+  return { summary: summaries[locale][pattern], rules: sections[locale][pattern].map(index => guide.rules[index]).filter(Boolean), examples: [] };
 }
 
 export function questionApplicationGuidance(q: BasicsQuestion): string {

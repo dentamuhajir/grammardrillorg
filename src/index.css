@@ -2499,7 +2499,8 @@ button:focus-visible {
   .topics-question-hint p { margin: 0; line-height: 1.6; }
   .topics-question-hint { padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
 
-  .sentence-study-note { margin: 1rem 0 0; padding-top: .85rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; line-height: 1.5; }
+  .sentence-study-note { display: flex; align-items: flex-start; gap: .4rem; margin: 1rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+  .sentence-study-note svg { flex: none; margin-top: .2em; }
   .sentence-study-placeholder { display: grid; justify-items: start; gap: .8rem; padding-block: .5rem; }
   .sentence-study-placeholder > svg { width: 1.8rem; height: 1.8rem; color: var(--brand-accent); }
   .sentence-study-placeholder h3 { margin: 0; font-size: 1rem; }

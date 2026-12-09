@@ -48,7 +48,10 @@ export function SentenceStudyPanel({ open, onOpen, openButtonRef, view, onViewCh
     </div>
     <div className="sentence-study-body view-panel-enter" key={view}>
       {children}
-      {!solved && supportsAnalysis && <p className="sentence-study-note">{t({ en: "Answer analysis unlocks once you complete this item.", id: "Analisis jawaban tersedia setelah soal selesai." })}</p>}
+      {!solved && supportsAnalysis && <p className="sentence-study-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+        <span>{t({ en: "Answer analysis unlocks once you complete this item.", id: "Analisis jawaban tersedia setelah soal selesai." })}</span>
+      </p>}
     </div>
   </aside>;
 }
