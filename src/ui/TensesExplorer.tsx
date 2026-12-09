@@ -9,10 +9,10 @@ import { FORM_LABELS, isRarePassive, TENSE_LABELS, TENSE_ORDER, isContinuous, is
 import {
   getAspectHint,
   getPassiveNote,
-  getTenseGuide,
   getVerbFormLegend,
   signalGloss,
 } from "../grammar/tenseGuides";
+import { buildTimelineModel } from "../grammar/timeline";
 import { sentenceTranslation } from "../grammar/translation";
 import type { Mode, Question, SentenceForm, Tense } from "../grammar/types";
 import { SentencePlayback } from "./SentencePlayback";
@@ -67,12 +67,11 @@ export function TensesExplorer({
     );
   }, [routeTense]);
   const guide = sentenceGuide(question, locale);
-  const tenseInfo = getTenseGuide(question.tense, locale);
+  const timeline = buildTimelineModel(question, locale);
   const translation = locale === "id" ? sentenceTranslation(question) : undefined;
   const timeOptions = explorerTimeOptions(question);
   const time = TIMES.find(value => question.tense.startsWith(value))!;
   const aspect = question.tense.slice(time.length);
-  const anchor = time === "past" ? 170 : time === "present" ? 330 : 490;
   const verb = question.verb;
   const verbs = EXPLORER_VERBS.some(item => item.base === verb?.base)
     ? EXPLORER_VERBS : [...EXPLORER_VERBS, verb!];
@@ -109,40 +108,287 @@ export function TensesExplorer({
     }
   }
 
+  const activityPillWidth = Math.max(76, Math.round(timeline.svgActivityTag.length * 6.8 + 20));
+  const renderPolarityGlyph = (cx: number, cy: number) => {
+    if (timeline.polarity === "negative") {
+      return (
+        <g aria-hidden="true">
+          <line x1={cx - 4} y1={cy - 4} x2={cx + 4} y2={cy + 4} stroke="var(--timeline-activity)" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1={cx + 4} y1={cy - 4} x2={cx - 4} y2={cy + 4} stroke="var(--timeline-activity)" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      );
+    }
+    if (timeline.polarity === "question") {
+      return (
+        <text x={cx} y={cy + 4.5} textAnchor="middle" className="tenses-svg-polarity-mark" aria-hidden="true">
+          ?
+        </text>
+      );
+    }
+    return null;
+  };
+
   const timelineVisual = <>
-    <svg viewBox="0 0 600 140" className="tenses-timeline-svg" role="img" aria-label={t({ en: "Conceptual timeline", id: "Garis waktu konseptual" })}>
-      <line x1="35" y1="70" x2="565" y2="70" stroke="var(--timeline-line)" strokeWidth="3" />
-      <path d="M565 70 l-10 -6 v12 z" fill="var(--timeline-line)" />
-      {question.tense === "presentSimple" && [-76, -38, 0, 38, 76].map(offset => (
-        <circle key={offset} cx={anchor + offset} cy="70" r="8" fill="var(--timeline-activity)" />
+    <div className="tenses-timeline-callouts">
+      <div className={`tenses-timeline-callout is-event is-${timeline.polarity}`}>
+        <div className="tenses-timeline-callout-head">
+          <span className={`tenses-timeline-marker-icon is-${timeline.polarity}`} aria-hidden="true">
+            {timeline.polarity === "negative" ? "✕" : timeline.polarity === "question" ? "?" : "●"}
+          </span>
+          <span className="tenses-timeline-callout-role">{timeline.eventCallout.role}</span>
+        </div>
+        <strong className="tenses-timeline-callout-clause" lang="en">“{timeline.eventCallout.primary}”</strong>
+        {timeline.eventCallout.detail && (
+          <span className="tenses-timeline-callout-detail">{timeline.eventCallout.detail}</span>
+        )}
+      </div>
+      <div className="tenses-timeline-callout is-anchor">
+        <div className="tenses-timeline-callout-head">
+          <span className="tenses-timeline-anchor-icon" aria-hidden="true" />
+          <span className="tenses-timeline-callout-role">{timeline.anchorCallout.role}</span>
+        </div>
+        <strong className="tenses-timeline-callout-clause">{timeline.anchorCallout.primary}</strong>
+        {timeline.anchorCallout.detail && (
+          <span className="tenses-timeline-callout-detail">{timeline.anchorCallout.detail}</span>
+        )}
+      </div>
+    </div>
+
+    <svg
+      viewBox="0 0 600 156"
+      className="tenses-timeline-svg"
+      role="img"
+      aria-label={t({
+        en: `Conceptual timeline for ${TENSE_LABELS[question.tense]}: ${question.answer}`,
+        id: `Garis waktu konseptual untuk ${TENSE_LABELS[question.tense]}: ${question.answer}`,
+      })}
+    >
+      {/* Main axis */}
+      <line x1="34" y1="92" x2="556" y2="92" stroke="var(--timeline-line)" strokeWidth="2.75" strokeLinecap="round" />
+      <path d="M566 92 l-11 -6 v12 z" fill="var(--timeline-line)" />
+
+      {/* Subtle zone ticks */}
+      {[155, 320, 475].map((tickX) => (
+        <line key={tickX} x1={tickX} y1="87" x2={tickX} y2="97" stroke="var(--timeline-line)" strokeWidth="1.5" opacity="0.55" />
       ))}
-      {(question.tense === "pastSimple" || question.tense === "futureSimple") && (
-        <circle cx={anchor} cy="70" r="11" fill="var(--timeline-activity)" />
+
+      {/* Separate "Now" compass marker for Past and Future tenses */}
+      {timeline.showSeparateNow && (
+        <g className="tenses-svg-now-compass">
+          <line
+            x1={timeline.nowX}
+            y1="45"
+            x2={timeline.nowX}
+            y2="114"
+            stroke="var(--timeline-line)"
+            strokeWidth="1.75"
+            strokeDasharray="2.5 3.5"
+          />
+          <circle cx={timeline.nowX} cy="92" r="3.5" fill="var(--timeline-line)" />
+          <text x={timeline.nowX} y="39" textAnchor="middle" className="tenses-svg-now-label">
+            {timeline.svgNowTag}
+          </text>
+        </g>
       )}
-      {aspect === "Continuous" && (
-        <rect x={anchor - 55} y="55" width="110" height="30" rx="6" fill="var(--timeline-activity)" />
+
+      {/* Primary reference anchor dashed line & top label */}
+      <line
+        x1={timeline.anchorX}
+        x2={timeline.anchorX}
+        y1="28"
+        y2="118"
+        stroke="var(--timeline-anchor)"
+        strokeWidth="2.75"
+        strokeDasharray="5 4"
+      />
+      <text x={timeline.anchorX} y="20" textAnchor="middle" className="tenses-svg-anchor-label">
+        {timeline.svgAnchorTag}
+      </text>
+
+      {/* Tense geometry */}
+      {timeline.geometry.kind === "repeated" && (
+        <g>
+          {timeline.geometry.dots.map((dotX, idx) => {
+            const isCenter = idx === Math.floor(timeline.geometry.kind === "repeated" ? timeline.geometry.dots.length / 2 : 0);
+            if (timeline.polarity === "positive") {
+              return <circle key={dotX} cx={dotX} cy="92" r={isCenter ? "8.5" : "7"} fill="var(--timeline-activity)" />;
+            }
+            return (
+              <g key={dotX}>
+                <circle
+                  cx={dotX}
+                  cy="92"
+                  r={isCenter ? "10.5" : "7.5"}
+                  fill={timeline.polarity === "question" ? "var(--brand-soft)" : "var(--surface)"}
+                  stroke="var(--timeline-activity)"
+                  strokeWidth="2.5"
+                />
+                {isCenter && renderPolarityGlyph(dotX, 92)}
+              </g>
+            );
+          })}
+        </g>
       )}
-      {aspect === "Perfect" && <>
-        <circle cx={anchor - 92} cy="70" r="10" fill="var(--timeline-activity)" />
-        <line x1={anchor - 78} y1="70" x2={anchor - 12} y2="70" stroke="var(--timeline-activity)" strokeWidth="4" />
-        <path d={`M${anchor - 6} 70 l-9 -5 v10 z`} fill="var(--timeline-activity)" />
-      </>}
-      {aspect === "PerfectContinuous" && (
-        <rect x={anchor - 128} y="55" width="134" height="30" rx="6" fill="var(--timeline-activity)" />
+
+      {timeline.geometry.kind === "point" && (
+        <g>
+          {timeline.polarity === "positive" ? (
+            <>
+              <circle cx={timeline.geometry.cx} cy="92" r="16" fill="var(--timeline-activity)" opacity="0.18" />
+              <circle cx={timeline.geometry.cx} cy="92" r="11" fill="var(--timeline-activity)" />
+              <circle cx={timeline.geometry.cx} cy="92" r="3.5" fill="var(--surface)" />
+            </>
+          ) : (
+            <>
+              <circle
+                cx={timeline.geometry.cx}
+                cy="92"
+                r="12.5"
+                fill={timeline.polarity === "question" ? "var(--brand-soft)" : "var(--surface)"}
+                stroke="var(--timeline-activity)"
+                strokeWidth="3"
+              />
+              {renderPolarityGlyph(timeline.geometry.cx, 92)}
+            </>
+          )}
+        </g>
       )}
-      <line x1={anchor}
-        x2={anchor}
-        y1="30" y2="95" stroke="var(--timeline-anchor)" strokeWidth="3" strokeDasharray="5 4" />
-      <text x="80" y="120">Past</text><text x="275" y="120">Present</text><text x="465" y="120">Future</text>
+
+      {timeline.geometry.kind === "span" && (
+        <g>
+          {timeline.polarity === "positive" ? (
+            <>
+              <rect
+                x={timeline.geometry.x}
+                y="80"
+                width={timeline.geometry.width}
+                height="24"
+                rx="12"
+                fill="var(--timeline-activity)"
+                opacity="0.9"
+              />
+              <path
+                d={`M${timeline.geometry.x + timeline.geometry.width - 16} 87 l5 5 l-5 5`}
+                fill="none"
+                stroke="var(--surface)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </>
+          ) : (
+            <>
+              <rect
+                x={timeline.geometry.x}
+                y="80"
+                width={timeline.geometry.width}
+                height="24"
+                rx="12"
+                fill={timeline.polarity === "question" ? "var(--brand-soft)" : "var(--surface)"}
+                stroke="var(--timeline-activity)"
+                strokeWidth="2.6"
+                strokeDasharray={timeline.polarity === "negative" ? "6 4" : undefined}
+              />
+              {renderPolarityGlyph(timeline.geometry.x + timeline.geometry.width / 2, 92)}
+            </>
+          )}
+        </g>
+      )}
+
+      {timeline.geometry.kind === "bridgePoint" && (
+        <g>
+          <line
+            x1={timeline.geometry.startX + 11}
+            y1="92"
+            x2={timeline.geometry.endX - 9}
+            y2="92"
+            stroke="var(--timeline-activity)"
+            strokeWidth={timeline.polarity === "positive" ? "4.2" : "3.2"}
+            strokeDasharray={timeline.polarity === "negative" ? "7 4" : undefined}
+          />
+          <path d={`M${timeline.geometry.endX} 92 l-10 -6 v12 z`} fill="var(--timeline-activity)" />
+          {timeline.polarity === "positive" ? (
+            <>
+              <circle cx={timeline.geometry.startX} cy="92" r="10.5" fill="var(--timeline-activity)" />
+              <circle cx={timeline.geometry.startX} cy="92" r="3.2" fill="var(--surface)" />
+            </>
+          ) : (
+            <>
+              <circle
+                cx={timeline.geometry.startX}
+                cy="92"
+                r="11.5"
+                fill={timeline.polarity === "question" ? "var(--brand-soft)" : "var(--surface)"}
+                stroke="var(--timeline-activity)"
+                strokeWidth="2.8"
+              />
+              {renderPolarityGlyph(timeline.geometry.startX, 92)}
+            </>
+          )}
+        </g>
+      )}
+
+      {timeline.geometry.kind === "bridgeSpan" && (
+        <g>
+          {timeline.polarity === "positive" ? (
+            <rect
+              x={timeline.geometry.x}
+              y="80"
+              width={timeline.geometry.width}
+              height="24"
+              rx="12"
+              fill="var(--timeline-activity)"
+              opacity="0.9"
+            />
+          ) : (
+            <>
+              <rect
+                x={timeline.geometry.x}
+                y="80"
+                width={timeline.geometry.width}
+                height="24"
+                rx="12"
+                fill={timeline.polarity === "question" ? "var(--brand-soft)" : "var(--surface)"}
+                stroke="var(--timeline-activity)"
+                strokeWidth="2.6"
+                strokeDasharray={timeline.polarity === "negative" ? "6 4" : undefined}
+              />
+              {renderPolarityGlyph(timeline.geometry.x + timeline.geometry.width / 2, 92)}
+            </>
+          )}
+          <path d={`M${timeline.geometry.endX} 92 l-10 -7 v14 z`} fill="var(--timeline-activity)" />
+        </g>
+      )}
+
+      {/* Activity badge pill above shape */}
+      <g className="tenses-svg-activity-pill">
+        <rect
+          x={timeline.svgActivityX - activityPillWidth / 2}
+          y="46"
+          width={activityPillWidth}
+          height="20"
+          rx="10"
+          fill="var(--surface)"
+          stroke="var(--timeline-activity)"
+          strokeWidth="1.5"
+        />
+        <text x={timeline.svgActivityX} y="59.5" textAnchor="middle" className="tenses-svg-activity-label">
+          {timeline.svgActivityTag}
+        </text>
+      </g>
+
+      {/* Bottom time zone labels */}
+      <text x="155" y="143" textAnchor="middle" className={`tenses-svg-zone ${time === "past" ? "is-active" : ""}`}>
+        Past
+      </text>
+      <text x="320" y="143" textAnchor="middle" className={`tenses-svg-zone ${time === "present" ? "is-active" : ""}`}>
+        Present
+      </text>
+      <text x="475" y="143" textAnchor="middle" className={`tenses-svg-zone ${time === "future" ? "is-active" : ""}`}>
+        Future
+      </text>
     </svg>
-    <p className="tenses-timeline-note">
-      <strong>{TENSE_LABELS[question.tense]}:</strong> {tenseInfo.timeline}{" "}
-      {question.form === "negative"
-        ? t({ en: "In negative sentences, this event or state is denied.", id: "Pada kalimat negatif, kejadian atau keadaan ini disangkal." })
-        : question.form.endsWith("Question")
-          ? t({ en: "In questions, this event or state is being asked about.", id: "Pada kalimat tanya, kejadian atau keadaan ini sedang ditanyakan." })
-          : t({ en: "The dashed line marks the reference time.", id: "Garis putus-putus menandai waktu patokan." })}
-    </p>
+    <p className="tenses-timeline-note">{timeline.caption}</p>
   </>;
 
   const comparisonList = <div className="tenses-comparison-list">
@@ -343,7 +589,14 @@ export function TensesExplorer({
 
   const timelineSection = (
     <section className="tenses-timeline-card" aria-label={t({ en: "Timeline", id: "Garis waktu" })}>
-      <strong className="tenses-card-section-title">{t({ en: "Timeline (Past – Present – Future)", id: "Garis waktu (Past – Present – Future)" })}</strong>
+      <div className="tenses-timeline-header">
+        <strong className="tenses-card-section-title">{t({ en: "Timeline (Past – Present – Future)", id: "Garis waktu (Past – Present – Future)" })}</strong>
+        {timeline.polarityBadge && (
+          <span className={`tenses-timeline-polarity-chip is-${timeline.polarity}`}>
+            {timeline.polarityBadge}
+          </span>
+        )}
+      </div>
       {timelineVisual}
     </section>
   );

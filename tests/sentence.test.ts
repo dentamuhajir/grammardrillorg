@@ -9,6 +9,7 @@ import { COMPLEMENTS } from "../src/grammar/data/complements";
 import { TIME_SIGNALS } from "../src/grammar/data/timeSignals";
 import { changeExplorerQuestion, EXPLORER_VERBS, EXPLORER_COMPLEMENTS, explorerRestriction, explorerTimeOptions, initialExplorerQuestion } from "../src/grammar/explorer";
 import { signalGloss, signalReason, TENSE_GUIDES } from "../src/grammar/tenseGuides";
+import { buildTimelineModel, parseTimelineSignal } from "../src/grammar/timeline";
 import { TensesExplorer } from "../src/ui/TensesExplorer";
 import { SentenceMaterial } from "../src/ui/SentenceMaterial";
 import { sentenceReading } from "../src/grammar/sentenceReadings";
@@ -2037,4 +2038,67 @@ test("Sentence Practice guardrails prevent unnatural aspect, duration, role, pas
   } finally {
     Math.random = originalRandom;
   }
+});
+
+test("Timeline model maps active sentence clauses, reference anchors, and polarities across all 12 tenses", () => {
+  const james = SUBJECTS.find(s => s.text === "James") ?? SUBJECTS.find(s => s.person === 3 && s.number === "singular")!;
+  const teacher = EXPLORER_COMPLEMENTS.find(c => c.text === "a teacher")!;
+
+  const nominalBase = changeExplorerQuestion(initialExplorerQuestion(), { mode: "nominal" });
+  const pastPerfectNeg = changeExplorerQuestion(nominalBase, {
+    subject: james,
+    complement: teacher,
+    tense: "pastPerfect",
+    form: "negative",
+  });
+  const ppEn = buildTimelineModel(pastPerfectNeg, "en");
+  assert.equal(ppEn.polarity, "negative");
+  assert.equal(ppEn.showSeparateNow, true);
+  assert.match(ppEn.eventCallout.role, /Earlier past state/i);
+  assert.equal(ppEn.eventCallout.primary, `${james.text} had not been a teacher`);
+  assert.match(ppEn.anchorCallout.role, /Past reference point/i);
+  assert.match(ppEn.anchorCallout.primary, /before the class started/);
+  assert.match(ppEn.polarityBadge ?? "", /State denied/);
+
+  const presentPerfectNeg = changeExplorerQuestion(pastPerfectNeg, {
+    tense: "presentPerfect",
+    timeSignal: "today",
+  });
+  const prpEn = buildTimelineModel(presentPerfectNeg, "en");
+  assert.equal(prpEn.showSeparateNow, false);
+  assert.match(prpEn.eventCallout.role, /Past state connected to Now/);
+  assert.equal(prpEn.eventCallout.primary, `${james.text} has not been a teacher`);
+  assert.match(prpEn.anchorCallout.primary, /Present Moment \("Now"\)/);
+  assert.match(prpEn.anchorCallout.detail ?? "", /today/);
+
+  const compound = parseTimelineSignal("for two hours when the class started");
+  assert.equal(compound.duration, "for two hours");
+  assert.equal(compound.anchor, "when the class started");
+
+  const base = initialExplorerQuestion();
+  const forms: SentenceForm[] = ["positive", "negative", "yesNoQuestion", "whQuestion"];
+  for (const tense of TENSE_ORDER) {
+    for (const form of forms) {
+      const q = changeExplorerQuestion(base, { tense, form });
+      for (const locale of ["en", "id"] as const) {
+        const model = buildTimelineModel(q, locale);
+        assert.ok(model.eventCallout.role.length > 0);
+        assert.ok(model.eventCallout.primary.length > 0);
+        assert.ok(model.anchorCallout.role.length > 0);
+        assert.ok(model.anchorCallout.primary.length > 0);
+        assert.ok(model.caption.includes(TENSE_LABELS[tense]));
+        assert.ok(model.anchorX >= 150 && model.anchorX <= 520, `${tense} anchorX out of safe bounds`);
+        assert.ok(model.svgActivityX >= 120 && model.svgActivityX <= 490, `${tense} svgActivityX out of safe bounds`);
+        if (model.showSeparateNow) {
+          assert.ok(Math.abs(model.anchorX - model.nowX) >= 100, `${tense} anchorX too close to nowX`);
+        }
+      }
+    }
+  }
+
+  const renderedNegHtml = renderToStaticMarkup(createElement(TensesExplorer, { source: pastPerfectNeg, onBack() {} }));
+  assert.match(renderedNegHtml, /tenses-timeline-callouts/);
+  assert.match(renderedNegHtml, /had not been a teacher/);
+  assert.match(renderedNegHtml, /before the class started/);
+  assert.match(renderedNegHtml, /Keadaan disangkal/);
 });

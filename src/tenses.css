@@ -91,13 +91,42 @@
 .page.page-explorer .explorer-live-preview strong { color: var(--ink); }
 .page-explorer .sheet-close { border: 0; border-radius: 50%; background: var(--surface-alt); color: var(--ink); box-shadow: none; }
 .page-explorer .btn-primary { background: var(--tenses-action); color: var(--tenses-action-ink); border: 0; box-shadow: none; border-radius: 12px; }
+
+/* Annotated contextual timeline */
+.tenses-timeline-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.tenses-timeline-polarity-chip { display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 650; background: var(--brand-soft); color: var(--ink); border: 1px solid var(--line); }
+.tenses-timeline-callouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.tenses-timeline-callout { display: flex; flex-direction: column; gap: .2rem; padding: .65rem .8rem; border-radius: 13px; background: var(--surface-alt); border: 1px solid var(--line); min-width: 0; }
+.tenses-timeline-callout.is-event { border-left: 3.5px solid var(--timeline-activity); }
+.tenses-timeline-callout.is-anchor { border-left: 3.5px dashed var(--timeline-anchor); }
+.tenses-timeline-callout-head { display: flex; align-items: center; gap: .38rem; min-width: 0; }
+.tenses-timeline-marker-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: .62rem; font-weight: 800; flex-shrink: 0; line-height: 1; }
+.tenses-timeline-marker-icon.is-positive { background: var(--timeline-activity); color: var(--surface); }
+.tenses-timeline-marker-icon.is-negative { background: var(--surface); color: var(--timeline-activity); border: 2px solid var(--timeline-activity); }
+.tenses-timeline-marker-icon.is-question { background: var(--brand-soft); color: var(--ink); border: 2px solid var(--timeline-activity); }
+.tenses-timeline-anchor-icon { display: inline-block; width: 0; height: 14px; border-left: 2.5px dashed var(--timeline-anchor); flex-shrink: 0; margin-inline: 3px; }
+.tenses-timeline-callout-role { font-size: .71rem; font-weight: 650; color: var(--ink-soft); }
+.tenses-timeline-callout-clause { font-size: .84rem; font-weight: 650; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+.tenses-timeline-callout-detail { font-size: .72rem; font-weight: 500; color: var(--muted); line-height: 1.35; }
+.tenses-timeline-svg .tenses-svg-anchor-label { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
+.tenses-timeline-svg .tenses-svg-now-label { font-size: 10.5px; font-weight: 650; fill: var(--muted); }
+.tenses-timeline-svg .tenses-svg-activity-label { font-size: 10.8px; font-weight: 700; fill: var(--ink); }
+.tenses-timeline-svg .tenses-svg-polarity-mark { font-size: 12.5px; font-weight: 800; fill: var(--ink); }
+.tenses-timeline-svg .tenses-svg-zone { font-size: 12px; font-weight: 500; fill: var(--muted); }
+.tenses-timeline-svg .tenses-svg-zone.is-active { font-weight: 700; fill: var(--ink); }
+
+@media (max-width: 460px) {
+  .tenses-timeline-callouts { grid-template-columns: 1fr; }
+}
+
 @media (min-width: 1024px) {
   .page.page-explorer .tenses-explorer { grid-template-columns: clamp(250px, 22vw, 310px) minmax(0, 1fr) clamp(280px, 25vw, 360px); gap: 20px; padding: 20px; }
   .page.page-explorer :is(.tenses-explorer-sidebar, .tenses-explorer-comparison) { border: 1px solid var(--line); border-radius: 21px; background: var(--surface); padding: 1.25rem; box-shadow: var(--tenses-panel-shadow); gap: 1.2rem; }
   .page.page-explorer .tenses-explorer-workbench { padding: .5rem .2rem 1rem; gap: 1.2rem; }
   .page.page-explorer .tenses-explorer-workbench > * { max-width: none; }
   .page.page-explorer .tenses-sentence-card { padding: 1.3rem; gap: .75rem; }
-  .page.page-explorer .tenses-timeline-card { padding: 1.2rem; gap: .6rem; }
+  .page.page-explorer .tenses-timeline-card { padding: 1.2rem; gap: .65rem; }
+  .page.page-explorer .tenses-timeline-svg { max-height: 156px; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
   .page.page-explorer .tenses-explorer { grid-template-columns: 245px minmax(0, 1fr) 270px; gap: 13px; padding: 14px; }
