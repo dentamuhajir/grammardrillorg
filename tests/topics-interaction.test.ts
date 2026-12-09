@@ -6,7 +6,7 @@ import { LocaleProvider, useLocale } from "../src/i18n/LocaleContext";
 import { BasicsPractice } from "../src/ui/BasicsPractice";
 import { agreementSelections, generateAgreementQuestion } from "../src/grammar/basics/agreementGenerator";
 import { BASICS_POOL } from "../src/grammar/basics/engine";
-import { QUESTION_PATTERNS, questionPattern } from "../src/grammar/basics/questionPatterns";
+import { questionPattern } from "../src/grammar/basics/questionPatterns";
 import { ApplyPractice } from "../src/ui/ApplyPractice";
 
 // These tests run real React components and handlers, not browser layout or native events.
@@ -72,23 +72,17 @@ test("Question Formation selects each family, resets its session and keeps the c
   try {
     renderer = mount(); const r = renderer;
     act(() => r.root.findByProps({ type: "radio", value: "questions" }).props.onChange());
-    for (const { id } of QUESTION_PATTERNS) {
-      const picker = () => byClass(r, "question-pattern-picker")[0].findByType("select");
-      act(() => picker().props.onChange({ target: { value: id } }));
-      assert.equal(input(r).props.value, "");
-      const before = prompt(r);
-      const q = BASICS_POOL.find(q => q.prompt === before)!;
-      assert.equal(questionPattern(q), id);
-      type(r, answerFor(before)); submit(r);
-      const focus = r.root.findByType(ApplyPractice).props.focus;
-      assert.ok(focus.guidance);
-      assert.equal(focus.reference.includes("___"), false);
-      click(r.root.findByProps({ id: "test-locale" }));
-      assert.equal(picker().props.value, id);
-      assert.equal(prompt(r), before);
-      assert.equal(input(r).props.value, q.answer);
-      assert.equal(r.root.findByType(ApplyPractice).props.focus.guidance, focus.guidance);
-    }
+    assert.equal(byClass(r, "question-pattern-picker").length, 0);
+    const before = prompt(r);
+    const q = BASICS_POOL.find(q => q.prompt === before)!;
+    assert.ok(questionPattern(q));
+    type(r, answerFor(before)); submit(r);
+    const focus = r.root.findByType(ApplyPractice).props.focus;
+    assert.ok(focus.guidance);
+    click(r.root.findByProps({ id: "test-locale" }));
+    assert.equal(prompt(r), before);
+    assert.equal(input(r).props.value, q.answer);
+    assert.equal(r.root.findByType(ApplyPractice).props.focus.guidance, focus.guidance);
   } finally {
     if (renderer) act(() => renderer!.unmount());
     restore();

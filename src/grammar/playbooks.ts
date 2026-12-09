@@ -1639,6 +1639,13 @@ export const PLAYBOOKS: readonly Playbook[] = [
     ],
     tips: [
       {
+        title: { en: "Talking about tomorrow", id: "Membicarakan masa depan" },
+        detail: {
+          en: "Tomorrow tells us when, not which form to use. A decision now: I'll study English tomorrow. An existing intention: I'm going to study English tomorrow. An arrangement: I'm studying English with Rina tomorrow. A timetable: My English class starts at 9 tomorrow. These uses overlap: will can also express plans, promises or predictions. Simple Present also describes habits. Tomorrow is spelled with one m and two r's.",
+          id: "Tomorrow menunjukkan waktu, bukan otomatis menentukan bentuk kalimat. Keputusan saat berbicara: I'll study English tomorrow. Niat yang sudah ada: I'm going to study English tomorrow. Janji yang sudah diatur: I'm studying English with Rina tomorrow. Jadwal tetap: My English class starts at 9 tomorrow. Penggunaannya bisa tumpang tindih: will juga bisa menyatakan rencana, janji, atau prediksi. Simple Present juga dipakai untuk kebiasaan. Tomorrow ditulis dengan satu m dan dua r."
+        },
+      },
+      {
         title: {
           en: "Never put 'will' right after 'if' in Type 1",
           id: "Jangan taruh 'will' tepat setelah 'if'",
@@ -1650,6 +1657,33 @@ export const PLAYBOOKS: readonly Playbook[] = [
       },
     ],
     quiz: [
+      {
+        id: "pa-future-intention", kind: "response",
+        prompt: "You decided yesterday to study English tomorrow. Which sentence explicitly uses going to for that intention?",
+        promptTranslation: "Kemarin kamu sudah berniat belajar bahasa Inggris besok. Kalimat mana yang secara khusus memakai going to untuk niat itu?",
+        situationCue: { en: "Express an existing intention with going to", id: "Nyatakan niat yang sudah ada dengan going to" },
+        options: ["I'm going to study English tomorrow.", "I studied English yesterday.", "I'm going study English tomorrow."],
+        answer: "I'm going to study English tomorrow.",
+        explanation: { en: "Be going to + base verb can express an intention formed earlier; other future forms may also be possible in context.", id: "Be going to + kata kerja dasar dapat menyatakan niat yang sudah ada; bentuk masa depan lain juga bisa digunakan sesuai konteks." },
+      },
+      {
+        id: "pa-future-arrangement", kind: "response",
+        prompt: "You and Rina have arranged to study tomorrow. Which sentence uses Present Continuous for the arrangement?",
+        promptTranslation: "Kamu dan Rina sudah janjian belajar besok. Kalimat mana yang memakai Present Continuous untuk janji itu?",
+        situationCue: { en: "Describe an arrangement with Present Continuous", id: "Nyatakan janji dengan Present Continuous" },
+        options: ["I'm studying English with Rina tomorrow.", "I studying English with Rina tomorrow.", "I studied English with Rina yesterday."],
+        answer: "I'm studying English with Rina tomorrow.",
+        explanation: { en: "Am + verb-ing can describe an arranged future activity when the context makes the time clear.", id: "Am + verb-ing dapat menyatakan kegiatan mendatang yang sudah diatur saat waktunya jelas dari konteks." },
+      },
+      {
+        id: "pa-future-timetable", kind: "response",
+        prompt: "The official timetable says your English class starts at 9 tomorrow. Which sentence reports it in Present Simple?",
+        promptTranslation: "Jadwal resmi menyebut kelas bahasa Inggrismu mulai pukul 9 besok. Kalimat mana yang menyampaikannya dengan Present Simple?",
+        situationCue: { en: "Report a timetable with Present Simple", id: "Sampaikan jadwal dengan Present Simple" },
+        options: ["My English class starts at 9 tomorrow.", "My English class start at 9 tomorrow.", "My English class started at 9 yesterday."],
+        answer: "My English class starts at 9 tomorrow.",
+        explanation: { en: "Present Simple can describe a future timetable; the singular subject class takes starts.", id: "Present Simple dapat menyatakan jadwal mendatang; subjek tunggal class memakai starts." },
+      },
       {
         id: "pa-q1",
         prompt: "Oh no, I didn't bring enough cash for the parking fee.",

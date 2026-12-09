@@ -578,7 +578,7 @@ textarea::placeholder {
   padding: 0.9rem 1rem;
   border: 2px solid var(--border);
   border-radius: 16px;
-  box-shadow: 0 5px 0 var(--shadow);
+  box-shadow: var(--practice-panel-shadow, 0 4px 12px #0000001f);
   background: var(--violet-50);
   color: var(--ink);
   pointer-events: none;

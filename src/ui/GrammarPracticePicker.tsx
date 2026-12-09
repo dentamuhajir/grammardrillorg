@@ -65,15 +65,17 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
           aria-pressed={selection.entry === "topic" && selection.exercise === "cloze"} onClick={() => { if (selection.entry === "topic" && selection.exercise !== "cloze") onCloze(activeTopic); }}>{t({ en: "Fill in", id: "Isian" })}</button>
         {activeFocus && <button type="button" className={`tenses-option-pill ${selection.entry === "topic" && selection.exercise === "arrange" ? "active" : ""}`}
           aria-pressed={selection.entry === "topic" && selection.exercise === "arrange"} onClick={() => { if (selection.entry === "topic" && selection.exercise !== "arrange") onArrange(activeFocus); }}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
+        {activeTopic === "questions" && onGeneralTopic && <button type="button" className="tenses-option-pill grammar-related-practice"
+          onClick={() => onGeneralTopic("questions")}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
       </div>
       {activeFocus && SENTENCE_TOPIC_BINDINGS[activeFocus].scope === "subtopic" && <small>
         {t({ en: "Sentence focus", id: "Fokus susun" })}: {focusLabels.find(item => item.value === activeFocus)?.label}
       </small>}
-      {activeTopic in GENERAL_TOPIC_CONNECTIONS && onGeneralTopic && <button type="button" className="inline-popup-link grammar-related-practice"
+      {activeTopic !== "questions" && activeTopic in GENERAL_TOPIC_CONNECTIONS && onGeneralTopic && <button type="button" className="inline-popup-link grammar-related-practice"
         onClick={() => onGeneralTopic(activeTopic as GeneralGrammarTopic)}>
         {activeTopic === "passiveVoice"
           ? t({ en: "Tense practice: active → passive", id: "Latihan Tense: aktif → pasif" })
-          : t({ en: "Tense practice: Yes/No & WH questions", id: "Latihan Tense: pertanyaan Yes/No & WH" })}
+          : t({ en: "Build sentences: Yes/No & WH", id: "Susun kalimat: Yes/No & WH" })}
       </button>}
     </fieldset>}
 

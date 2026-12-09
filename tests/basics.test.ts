@@ -12,11 +12,25 @@ import { SentenceStudyPanel } from "../src/ui/SentenceStudyPanel";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { readFileSync } from "node:fs";
-import { QUESTION_PATTERNS, QUESTION_PATTERN_QUESTIONS, questionPattern } from "../src/grammar/basics/questionPatterns";
+import { QUESTION_PATTERNS, QUESTION_PATTERN_QUESTIONS, questionPattern, questionPatternGuide } from "../src/grammar/basics/questionPatterns";
 import { createTopicQuestionCycle } from "../src/grammar/basics/topicCycle";
 import { resolveBasicsQuestion } from "../src/grammar/basics/questionsEn";
 import { getBasicsTopicGuide } from "../src/grammar/basics/topicGuidesEn";
 import { topicApplyFocus } from "../src/grammar/applyPractice";
+
+test("question guides show only sections for the current pattern in both languages", () => {
+  for (const locale of ["en", "id"] as const) {
+    const guide = getBasicsTopicGuide("questions", locale);
+    for (const { id } of QUESTION_PATTERNS) {
+      const focused = questionPatternGuide(guide, id, locale);
+      assert.ok(focused.rules.length > 0, `${locale}: ${id}`);
+      assert.equal(focused.examples.length, 0);
+      if (id === "tags") assert.match(focused.rules[0].label, /tags/i);
+      if (id === "indirect") assert.match(focused.rules[0].label, /indirect/i);
+      if (id === "plans") assert.match(focused.rules[0].label, /going to/i);
+    }
+  }
+});
 
 test("Mixed topics replace every choice list with a base form or contextual cue in both locales", () => {
   for (const locale of ["en", "id"] as const) {

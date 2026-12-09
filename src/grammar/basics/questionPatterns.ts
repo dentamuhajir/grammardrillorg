@@ -36,6 +36,15 @@ export function questionPatternLabel(pattern: QuestionPattern, locale: Locale): 
   return locale === "en" ? spec.enLabel : spec.idLabel;
 }
 
+/** Select the existing guide sections for the current question, in each locale's ordering. */
+export function questionPatternGuide(guide: BasicsTopicGuide, pattern: QuestionPattern, locale: Locale): BasicsTopicGuide {
+  const sections: Record<Locale, Record<QuestionPattern, number[]>> = {
+    id: { direct: [0, 1, 2, 3], indirect: [4], tags: [5], negative: [6], opinion: [7], confirmation: [8], plans: [9] },
+    en: { direct: [0, 1, 2], tags: [3], indirect: [4], negative: [5], opinion: [6], confirmation: [7], plans: [8] },
+  };
+  return { summary: questionPatternLabel(pattern, locale), rules: sections[locale][pattern].map(index => guide.rules[index]).filter(Boolean), examples: [] };
+}
+
 export function questionApplicationGuidance(q: BasicsQuestion): string {
   const pattern = questionPattern(q);
   return QUESTION_PATTERNS.find(p => p.id === pattern)?.guidance ?? "";

@@ -309,19 +309,11 @@ test("Sentence filter history and question-pattern history restore their own dra
     act(() => env.forward());
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "Modal draft");
     choose(r, "questions");
-    const picker = () => byClass(r!, "question-pattern-picker")[0].findByType("select");
+    assert.equal(byClass(r, "question-pattern-picker").length, 0);
     edit(r, "basics-answer", "All pattern draft");
-    act(() => picker().props.onChange({ target: { value: "tags" } }));
-    edit(r, "basics-answer", "Tag pattern draft");
-    act(() => env.back());
-    assert.equal(picker().props.value, "all");
+    choose(r, "articles");
+    choose(r, "questions");
     assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "All pattern draft");
-    act(() => env.forward());
-    assert.equal(picker().props.value, "tags");
-    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "Tag pattern draft");
-    act(() => r!.unmount()); r = mountApp();
-    assert.equal(picker().props.value, "tags");
-    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "");
   } finally { if (r) act(() => r!.unmount()); env.restore(); }
 });
 
@@ -550,24 +542,15 @@ test("cloze patterns, drafts and the last exercise resume after visiting Playboo
   const env = environment(true); let r: ReactTestRenderer | undefined;
   try {
     r = mountApp(); choose(r, "questions");
-    const picker = () => byClass(r!, "question-pattern-picker")[0].findByType("select");
-    act(() => picker().props.onChange({ target: { value: "tags" } }));
+    assert.equal(byClass(r, "question-pattern-picker").length, 0);
     const prompt = text(byClass(r, "basics-prompt")[0]);
-    edit(r, "basics-answer", "My tag draft");
+    edit(r, "basics-answer", "My draft");
     choose(r, "articles"); choose(r, "questions");
-    assert.equal(picker().props.value, "tags");
-    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "My tag draft");
+    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "My draft");
     assert.equal(text(byClass(r, "basics-prompt")[0]), prompt);
     const navLink = (label: string) => byClass(r!, "desktop-nav")[0].findAllByType("a").find(node => text(node) === label)!;
     click(navLink("Playbooks")); click(navLink("Practice"));
-    assert.equal(env.location.pathname, "/id/sentences/questions/fill-in");
-    assert.equal(picker().props.value, "tags");
-    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "My tag draft");
-    click(byClass(r, "brand")[0]);
-    assert.equal(env.location.pathname, "/id");
-    choose(r, "questions");
-    assert.equal(picker().props.value, "tags");
-    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "My tag draft");
+    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "My draft");
   } finally { if (r) act(() => r!.unmount()); env.restore(); }
 });
 

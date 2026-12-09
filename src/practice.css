@@ -186,8 +186,10 @@
 .page.practice-redesign .grammar-practice-picker .grammar-exercise-picker .tenses-option-pill:hover:enabled:not(.active) { background: transparent; color: var(--ink); }
 .page.practice-redesign .grammar-practice-picker .grammar-exercise-picker .tenses-option-pill.active { border-color: transparent; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 2px 6px #0000001a; }
 .page.practice-redesign .grammar-practice-picker .grammar-exercise-picker .tenses-option-pill:active { transform: scale(0.97); }
-.page.practice-redesign .grammar-practice-picker .grammar-exercise-picker .grammar-related-practice { align-self: flex-start; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-alt); color: var(--ink-soft); box-shadow: none; font-size: .76rem; font-weight: 500; }
-.page.practice-redesign .grammar-practice-picker .grammar-exercise-picker .grammar-related-practice:hover { background: var(--brand-soft); color: var(--ink); }
+.page.practice-redesign .grammar-practice-picker .grammar-exercise-picker > .grammar-related-practice { align-self: stretch; justify-content: space-between; margin-top: .15rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-soft); box-shadow: none; font-size: .8rem; font-weight: 500; line-height: 1.4; text-align: left; text-decoration: none; }
+.page.practice-redesign .grammar-practice-picker .grammar-exercise-picker > .grammar-related-practice::after { content: "→"; flex: none; color: var(--brand-accent); }
+.page.practice-redesign .grammar-practice-picker .grammar-exercise-picker > .grammar-related-practice:hover { background: var(--brand-soft); color: var(--ink); }
+.page.practice-redesign .grammar-practice-picker .grammar-exercise-picker .grammar-related-practice:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .page.practice-redesign .grammar-practice-picker .grammar-exercise-picker .tenses-option-pill,
   .practice-redesign .qa-composer-tools .voice-mic-btn,

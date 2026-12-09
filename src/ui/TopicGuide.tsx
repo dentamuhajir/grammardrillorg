@@ -85,11 +85,11 @@ export function TopicGuide({ guide }: { guide: BasicsTopicGuide }) {
         })}
       </div>
     </section>
-    <section className="topic-guide-section" aria-label={t({ en: "Example sentences", id: "Contoh kalimat" })}>
+    {guide.examples.length > 0 && <section className="topic-guide-section" aria-label={t({ en: "Example sentences", id: "Contoh kalimat" })}>
       <h4 className="topic-guide-heading">{t({ en: "Example Sentences", id: "Contoh Kalimat" })}</h4>
       <ul className="topic-guide-examples">
         {guide.examples.map(ex => <li key={ex} className="topic-guide-example-item" lang="en">{ex}</li>)}
       </ul>
-    </section>
+    </section>}
   </div>;
 }
