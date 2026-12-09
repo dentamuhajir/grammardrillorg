@@ -100,6 +100,8 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const conditionalFocus = mode === "arrange" && draft.focus === "conditionals";
   const frequencyFocus = mode === "arrange" && draft.focus === "frequencyAdverbs";
   const modalFocus = mode === "arrange" && draft.focus === "modals";
+  const topicDialog = variant === "dialog" && mode === "arrange" && Boolean(draft.focus);
+  const modalDialog = topicDialog && modalFocus;
   const structureFocus = mode === "arrange" && usesStructureBank(draft.focus, draft.focusPattern);
   const structurePool = structureFocus ? structureItems(draft.focus as StructureFocus, draft.focusPattern) : [];
   const limitedForms = patternFocus || frequencyFocus || modalFocus || structureFocus;
@@ -191,7 +193,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   </>;
   const fields = <div className="sheet-form sentence-filter-layout">
       <div className="sentence-filter-column">
-      <fieldset className="sentence-filter-group">
+      {!topicDialog && <fieldset className="sentence-filter-group">
         <legend>{t({ en: "Practice focus", id: "Fokus latihan" })}</legend>
         {variant === "sidebar" ? <select aria-label={t({ en: "Practice focus", id: "Fokus latihan" })} value={draft.focus ?? "general"}
           onChange={event => chooseFocus(event.target.value === "general" ? undefined : event.target.value as MultiQuizFilter["focus"])}>
@@ -215,6 +217,9 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
           }}
           onCloze={topic => { onClose(); if (onOpenTopic) onOpenTopic(topic); else openClozePractice(locale, topic); }}
         /></>}
+      </fieldset>}
+      {draft.focus === "relativeClause" && <fieldset className="sentence-filter-group">
+        <legend>{t({ en: "Relative clause pattern", id: "Pola relative clause" })}</legend>
         {draft.focus === "relativeClause" && <small>{t({ en: "Selected tenses apply to the main clause.", id: "Tense yang dipilih berlaku untuk kalimat utama." })}</small>}
         {draft.focus === "relativeClause" && <div className="tenses-pill-row" aria-label={t({ en: "Relative pronoun", id: "Kata penghubung" })}>
           {([["Semua", undefined], ["who", "who"], ["which", "which"]] as const).map(([label, value]) =>
@@ -227,8 +232,8 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
             aria-pressed={draft.focusPattern === item.value} className={`tenses-option-pill ${draft.focusPattern === item.value ? "active" : ""}`}
             onClick={() => changeStructure("relativeClause", item.value)}>{structurePatternLabel("relativeClause", item.value, locale)}</button>)}
         </div>}
-        {reasonFocus && <small>{t({ en: "Choose Present Simple, Past Simple, or both. The main clause uses positive verbal form.", id: "Pilih Present Simple, Past Simple, atau keduanya. Klausa utama memakai bentuk verbal positif." })}</small>}
-      </fieldset>
+      </fieldset>}
+      {reasonFocus && <small>{t({ en: "Choose Present Simple, Past Simple, or both. The main clause uses positive verbal form.", id: "Pilih Present Simple, Past Simple, atau keduanya. Klausa utama memakai bentuk verbal positif." })}</small>}
       {!draft.focus && <fieldset className="sentence-filter-group">
         <legend>{t({ en: "Practice pack", id: "Paket latihan" })}</legend>
         {variant === "sidebar" ? <div className="sentence-preset-options" role="radiogroup" aria-label={t({ en: "Practice pack", id: "Paket latihan" })}>
@@ -380,7 +385,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
       </details>
       </>}
       {quantifierFocus && <p className="note">{t({ en: "Quantifiers support Present, Past, and Future Simple. Negative some/any is available for Verbal sentences so any stays in object position.", id: "Quantifiers mendukung Present, Past, dan Future Simple. Some / any negatif tersedia untuk jenis Verbal agar any tetap menjadi objek." })}</p>}
-      <FilterSection title={t({ en: "Sentence type", id: "Jenis kalimat" })} accordion={variant === "sidebar"}
+      {!modalDialog && <FilterSection title={t({ en: "Sentence type", id: "Jenis kalimat" })} accordion={variant === "sidebar"}
         disabled={reasonFocus || conditionalFocus || modalFocus || comparisonFocus || timePrepositionFocus}>
         {!reasonFocus && !conditionalFocus && !modalFocus && !comparisonFocus && !timePrepositionFocus && <button type="button" className="inline-popup-link"
           onClick={() => setModes(availableModes.every(m => draft.modes.includes(m)) ? [] : [...availableModes])}>
@@ -395,12 +400,12 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
               {MODE_LABELS[mode].replace(/\s*\(.*\)/, "")}
             </button>)}
         </div>
-      </FilterSection>
+      </FilterSection>}
       {conditionalFocus && <small>{t({ en: "This focus uses verbal result clauses.", id: "Latihan ini menggunakan klausa hasil verbal." })}</small>}
       {gerundFocus && <small>{t({ en: "Tense, type, and form follow the main predicate. Passive gerund/infinitive forms are practiced under advanced patterns.", id: "Tense, jenis, dan bentuk mengikuti predikat utama. Passive pada kegiatan (being invited / to be invited) dilatih di Bentuk lanjutan. Ketersediaan pilihan mengikuti pola yang dipilih." })}</small>}
       {comparisonFocus && <small>{t({ en: "Nominal practice with be in Present, Past, or Future Simple. Positive, negative, and Yes/No are supported.", id: "Latihan nominal dengan be dalam Present, Past, atau Future Simple. Positif, negatif, dan Yes/No tersedia." })}</small>}
       {timePrepositionFocus && <small>{t({ en: "Verbal Present, Past, and Future Simple; positive, negative, and Yes/No. Time cues match the selected tense.", id: "Present, Past, dan Future Simple verbal; positif, negatif, dan Yes/No. Bahan waktu mengikuti tense yang dipilih." })}</small>}
-      {modalFocus && <small>{t({ en: "Modals use verbal actions, including be able to and be allowed to.", id: "Modals menggunakan tindakan verbal, termasuk pola be able to dan be allowed to." })}</small>}
+      {modalFocus && !modalDialog && <small>{t({ en: "Modals use verbal actions, including be able to and be allowed to.", id: "Modals menggunakan tindakan verbal, termasuk pola be able to dan be allowed to." })}</small>}
       <fieldset className="sentence-filter-group" disabled={reasonFocus}>
         <legend>{t({ en: "Sentence form", id: "Bentuk kalimat" })}</legend>
         {!reasonFocus && <button type="button" className="inline-popup-link" onClick={() => {
@@ -449,7 +454,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
     {validationMessage && <div className="sentence-settings-feedback">{feedback}</div>}
   </aside>;
 
-  return <BottomSheet open swipeToClose={false} onClose={onClose} title={t({ en: "Practice settings", id: "Pengaturan latihan" })}
+  return <BottomSheet open swipeToClose={false} onClose={onClose} title={modalDialog ? t({ en: "Modal practice settings", id: "Pengaturan latihan modal" }) : t({ en: "Practice settings", id: "Pengaturan latihan" })}
     panelClassName="sentence-settings-panel sheet-panel-fullscreen" footer={footer}>
     {fields}
   </BottomSheet>;

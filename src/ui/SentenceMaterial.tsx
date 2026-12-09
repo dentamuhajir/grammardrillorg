@@ -3,7 +3,6 @@ import { effectiveTense, sentenceGuide } from "../grammar/explanations";
 import { changeExplorerQuestion, EXPLORER_VERBS, initialExplorerQuestion } from "../grammar/explorer";
 import { isContinuous, MODE_LABELS, TENSE_LABELS } from "../grammar/labels";
 import { getPassiveNote } from "../grammar/tenseGuides";
-import { buildAppHref, getAppBase } from "../routing";
 import type { Question } from "../grammar/types";
 import { TenseGuideCard } from "./TenseGuideCard";
 import { useLocale } from "../i18n/LocaleContext";
@@ -43,10 +42,6 @@ export function SentenceMaterial({question, solved, attempted, onExplore}: {
       <h3 className="sheet-section-label">{t({ en: `${TENSE_LABELS[tense]} Guide`, id: `Panduan ${TENSE_LABELS[tense]}` })}</h3>
       <TenseGuideCard tense={tense} activeSignal={question.timeSignal} compact />
     </section>
-    {["presentSimple", "presentContinuous", "futureSimple"].includes(tense) && <p className="note">
-      {t({ en: "Tomorrow indicates future time, but does not automatically require will. Context can also call for going to, Present Continuous, or Present Simple for a timetable. ", id: "Tomorrow menunjukkan waktu mendatang, tetapi tidak otomatis harus memakai will. Sesuai konteks, kita juga dapat memakai going to, Present Continuous, atau Present Simple untuk jadwal. " })}
-      <a href={buildAppHref(locale, "playbooks", getAppBase(), "plans-advice")}>{t({ en: "Compare future forms in Plans & Advice", id: "Bandingkan bentuk masa depan di Bikin Rencana & Kasih Saran" })}</a>
-    </p>}
     <button type="button" className="btn btn-ghost"
       onClick={() => onExplore(solved || attempted ? question : example)}>
       {t({ en: "Explore further in Tenses Explorer", id: "Pelajari lebih lanjut di Tenses Explorer" })}
