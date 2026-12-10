@@ -88,7 +88,8 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
     filter.focus === "reasonClause" ? filter.tenses : undefined);
   const compatible = REASON_TENSES.filter(tense => draft.tenses.includes(tense));
   const reasonFocus = mode === "arrange" && draft.focus === "reasonClause" && !usesStructureBank(draft.focus, draft.focusPattern);
-  const patternFocus = mode === "arrange" && (draft.focus === "timePrepositions" || draft.focus === "comparisons" || draft.focus === "quantifiers" || draft.focus === "conditionals");
+  const articleFocus = mode === "arrange" && draft.focus === "articles";
+  const patternFocus = mode === "arrange" && (draft.focus === "articles" || draft.focus === "timePrepositions" || draft.focus === "comparisons" || draft.focus === "quantifiers" || draft.focus === "conditionals");
   const timePrepositionFocus = mode === "arrange" && draft.focus === "timePrepositions";
   const comparisonFocus = mode === "arrange" && draft.focus === "comparisons";
   const gerundFocus = mode === "arrange" && draft.focus === "gerundInfinitive";
@@ -107,7 +108,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const limitedForms = patternFocus || frequencyFocus || modalFocus || structureFocus;
   const availableForms = gerundFocus ? [...new Set(gerundPool.filter(c => (!draft.tenses.length || draft.tenses.includes(c.tense))
     && (!draft.modes.length || draft.modes.includes(c.mode))).map(c => c.form))]
-    : structureFocus ? [...new Set(structurePool.map(item => item.form))] : modalFocus ? modalForms(draft)
+    : articleFocus ? ["positive"] as SentenceForm[] : structureFocus ? [...new Set(structurePool.map(item => item.form))] : modalFocus ? modalForms(draft)
     : quantifierFocus ? FOCUSED_FORMS.filter(form => !draft.modes.length || draft.modes.some(mode => supportsQuantifier(draft.focusPattern, mode, form)))
     : limitedForms ? FOCUSED_FORMS : ["positive", "negative", "yesNoQuestion", "whQuestion"] as SentenceForm[];
   function changeStructure(focus: StructureFocus, pattern?: StructurePattern) {
@@ -134,8 +135,8 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const activeDraft: MultiQuizFilter = reasonFocus
     ? { ...draft, tenses: reasonTenses ?? (compatible.length ? compatible : [...REASON_TENSES]), modes: ["verbal"], forms: ["positive"] }
     : { ...draft, focus: mode === "arrange" ? draft.focus : undefined, focusPattern: mode === "arrange" ? draft.focusPattern : undefined };
-  const availableTenses: readonly Tense[] = gerundFocus ? [...new Set(gerundPool.map(c => c.tense))] : structureFocus ? [...new Set(structurePool.map(item => item.tense))] : reasonFocus ? REASON_TENSES : timePrepositionFocus ? TIME_PREPOSITION_TENSES : comparisonFocus ? COMPARISON_TENSES : quantifierFocus ? QUANTIFIER_TENSES : frequencyFocus ? FREQUENCY_TENSES : TENSE_ORDER;
-  const availableModes: Mode[] = gerundFocus ? [...new Set(gerundPool.filter(c => !draft.tenses.length || draft.tenses.includes(c.tense)).map(c => c.mode))] : structureFocus ? [...new Set(structurePool.map(item => item.mode))] : timePrepositionFocus ? ["verbal"] : comparisonFocus ? ["nominal"] : frequencyFocus ? FREQUENCY_MODES
+  const availableTenses: readonly Tense[] = articleFocus ? ["presentSimple"] : gerundFocus ? [...new Set(gerundPool.map(c => c.tense))] : structureFocus ? [...new Set(structurePool.map(item => item.tense))] : reasonFocus ? REASON_TENSES : timePrepositionFocus ? TIME_PREPOSITION_TENSES : comparisonFocus ? COMPARISON_TENSES : quantifierFocus ? QUANTIFIER_TENSES : frequencyFocus ? FREQUENCY_TENSES : TENSE_ORDER;
+  const availableModes: Mode[] = articleFocus ? ["verbal"] : gerundFocus ? [...new Set(gerundPool.filter(c => !draft.tenses.length || draft.tenses.includes(c.tense)).map(c => c.mode))] : structureFocus ? [...new Set(structurePool.map(item => item.mode))] : timePrepositionFocus ? ["verbal"] : comparisonFocus ? ["nominal"] : frequencyFocus ? FREQUENCY_MODES
     : quantifierFocus ? (["verbal", "nominal", "passive"] as Mode[]).filter(mode => !draft.forms.length || draft.forms.some(form => supportsQuantifier(draft.focusPattern, mode, form)))
     : ["verbal", "nominal", "passive"];
   function setForms(forms: SentenceForm[]) {
@@ -319,13 +320,14 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         <div className="tenses-pill-row">
           <button type="button" className={`tenses-option-pill ${!draft.focusPattern ? "active" : ""}`}
             aria-pressed={!draft.focusPattern} onClick={() => setPattern()}>{t({ en: "All patterns", id: "Semua pola" })}</button>
-          {FOCUS_PATTERNS[draft.focus as "timePrepositions" | "comparisons" | "gerundInfinitive" | "quantifiers" | "conditionals"].map(item =>
+          {FOCUS_PATTERNS[draft.focus as "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "quantifiers" | "conditionals"].map(item =>
             <button key={item.value} type="button" aria-pressed={draft.focusPattern === item.value}
               className={`tenses-option-pill ${draft.focusPattern === item.value ? "active" : ""}`}
               onClick={() => setPattern(item.value as FocusPattern)}>
               {locale === "en" && "labelEn" in item ? item.labelEn : item.label}
             </button>)}
         </div>
+        {articleFocus && <small>{t({ en: "Choose a or an for a non-specific singular noun, or the for a specific one.", id: "Pilih a atau an untuk satu benda yang tidak spesifik, atau the untuk benda tertentu." })}</small>}
         {conditionalFocus && <small>{t({ en: "The conditional type determines the tense combination in the condition and result clauses.", id: "Jenis conditional menentukan kombinasi tense pada syarat dan hasil." })}</small>}
         {comparisonFocus && <small>{t({ en: "Choose comparisons of two items or a group. The data and target subject determine the answer direction.", id: "Pilih perbandingan dua hal atau anggota dalam kelompok. Data dan subjek target menentukan arah jawaban." })}</small>}
         {timePrepositionFocus && <small>{t({ en: "Time cues omit the preposition. Choose at, on, in, or no preposition (compare Monday vs next Monday).", id: "Bahan waktu belum berisi jawaban. Tentukan at, on, in, atau tanpa preposisi; perhatikan perbedaan Monday dan next Monday." })}</small>}
@@ -386,8 +388,8 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
       </>}
       {quantifierFocus && <p className="note">{t({ en: "Quantifiers support Present, Past, and Future Simple. Negative some/any is available for Verbal sentences so any stays in object position.", id: "Quantifiers mendukung Present, Past, dan Future Simple. Some / any negatif tersedia untuk jenis Verbal agar any tetap menjadi objek." })}</p>}
       {!modalDialog && <FilterSection title={t({ en: "Sentence type", id: "Jenis kalimat" })} accordion={variant === "sidebar"}
-        disabled={reasonFocus || conditionalFocus || modalFocus || comparisonFocus || timePrepositionFocus}>
-        {!reasonFocus && !conditionalFocus && !modalFocus && !comparisonFocus && !timePrepositionFocus && <button type="button" className="inline-popup-link"
+        disabled={reasonFocus || conditionalFocus || modalFocus || comparisonFocus || timePrepositionFocus || articleFocus}>
+        {!reasonFocus && !conditionalFocus && !modalFocus && !comparisonFocus && !timePrepositionFocus && !articleFocus && <button type="button" className="inline-popup-link"
           onClick={() => setModes(availableModes.every(m => draft.modes.includes(m)) ? [] : [...availableModes])}>
           {availableModes.every(m => draft.modes.includes(m))
             ? t({ en: "Clear sentence types", id: "Kosongkan pilihan jenis" })
@@ -423,7 +425,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
             </button>)}
         </div>
       </fieldset>
-      {limitedForms && <small>{t({ en: "WH-questions are not yet available for this focus.", id: "WH-question belum tersedia untuk fokus ini." })}</small>}
+      {limitedForms && !articleFocus && <small>{t({ en: "WH-questions are not yet available for this focus.", id: "WH-question belum tersedia untuk fokus ini." })}</small>}
       {modalFocus && <small>{t({ en: "Forms that don't fit the selected function or pattern are disabled. Possibility and deduction use statements.", id: "Bentuk yang tidak sesuai fungsi/pola dinonaktifkan. Latihan kemungkinan dan kesimpulan memakai pernyataan." })}</small>}
 
       {!draft.focus && <details className="sentence-extra-settings" open={mode !== "arrange"}>

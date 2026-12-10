@@ -7,8 +7,9 @@ import { GERUND_PATTERNS, type GerundPattern } from "./gerundSentences";
 import { COMPARISON_PATTERNS } from "./comparisonSentences";
 import { TIME_PREPOSITION_PATTERNS } from "./timePrepositionSentences";
 
-export type FocusPattern = StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "usually" | "often" | "always" | "can" | "should" | "must";
+export type FocusPattern = "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "usually" | "often" | "always" | "can" | "should" | "must";
 export const FOCUS_PATTERNS = {
+  articles: [{ value: "articleIndefinite", label: "a / an" }, { value: "articleDefinite", label: "the" }],
   timePrepositions: TIME_PREPOSITION_PATTERNS,
   comparisons: COMPARISON_PATTERNS,
   gerundInfinitive: GERUND_PATTERNS,

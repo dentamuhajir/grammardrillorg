@@ -43,6 +43,7 @@ interface SentenceTopicBinding {
 
 /** Keep canonical Topics IDs: Articles/API records and Playbooks already store them. */
 export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, SentenceTopicBinding>> = {
+  articles: { topicId: "articles", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["articleSentences.ts"] },
   sentenceStructure: { topicId: "sentenceStructure", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["structureSentences.ts"] },
   thereIt: { topicId: "thereIt", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["structureSentences.ts"] },
   frequencyAdverbs: { topicId: "adjectives", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["frequencySentences.ts"] },
@@ -64,7 +65,7 @@ export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, Sente
 export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   sentenceStructure: "Bank kalimat lengkap per pola; pilihan tense/jenis/bentuk mengikuti item yang tersedia.",
   thereIt: "Bank keberadaan, cuaca, jam, dan evaluasi; bukan seluruh kombinasi there/it lintas tense.",
-  articles: "Isian a/an/the/tanpa artikel dengan konteks; belum ada fokus susun Articles khusus.",
+  articles: "Susun a/an/the untuk noun tunggal dengan konteks; Present Simple verbal positif. Tanpa artikel dan penggunaan lain tetap pada isian.",
   prepositions: "Susun hanya preposisi waktu; tempat, durasi, arah, dan pasangan tetap masih ditangani bank isian.",
   questions: "Tujuh pilihan pola pada isian; Latihan Tense hanya terkait pertanyaan langsung Yes/No dan WH yang didukung generator umum.",
   plurals: "Isian bentuk noun dan sebagian agreement; belum ada fokus susun plural khusus.",

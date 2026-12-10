@@ -1,3 +1,4 @@
+import { buildArticleQuestion } from "./articleSentences";
 import { BEHAVIORAL_ADJECTIVES, COMPLEMENTS } from "./data/complements";
 import { buildRelativeQuestion } from "./relativeSentences";
 import { buildGerundQuestion, gerundCombinations, type GerundFamily, type GerundPattern } from "./gerundSentences";
@@ -59,7 +60,7 @@ export const DEFAULT_FILTER: QuizFilter = {
 
 export interface MultiQuizFilter extends ModalSelection {
   gerundFamily?: GerundFamily;
-  focus?: "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
+  focus?: "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
   focusPattern?: FocusPattern;
   tenses: Tense[];
   modes: Mode[];
@@ -85,6 +86,10 @@ export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
 interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
+  if (filter.focus === "articles") {
+    return (!filter.focusPattern || filter.focusPattern === "articleIndefinite" || filter.focusPattern === "articleDefinite") && filter.tenses.includes("presentSimple") && filter.modes.includes("verbal") && filter.forms.includes("positive")
+      ? [{ tense: "presentSimple", mode: "verbal", form: "positive" }] : [];
+  }
   if (filter.focus === "timePrepositions") {
     if (!filter.modes.includes("verbal")) return [];
     return filter.tenses.filter(tense => supportsTimePreposition(filter.focusPattern, tense)).flatMap(tense =>
@@ -161,6 +166,11 @@ export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
     const combination = remaining.pop()!;
     previous = combination;
     const {tense, mode, form} = combination;
+    if (filter.focus === "articles") {
+      const question = buildArticleQuestion(filter.focusPattern, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
     if (filter.focus === "timePrepositions") {
       const question = buildTimePrepositionQuestion(tense, form, filter.focusPattern, previousFocusedAnswer);
       previousFocusedAnswer = question.answer;

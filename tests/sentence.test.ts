@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 16);
-  assert.equal(new Set(focuses).size, 16);
+  assert.equal(focuses.length, 17);
+  assert.equal(new Set(focuses).size, 17);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -2102,4 +2102,23 @@ test("Timeline model maps active sentence clauses, reference anchors, and polari
   assert.match(renderedNegHtml, /had not been a teacher/);
   assert.match(renderedNegHtml, /before the class started/);
   assert.match(renderedNegHtml, /Keadaan disangkal/);
+});
+
+
+test("Articles focus limits choices and checks the article against context", () => {
+  const filter = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "articles");
+  assert.deepEqual(quizCombinations(filter), [{ tense: "presentSimple", mode: "verbal", form: "positive" }]);
+  for (const pattern of ["articleIndefinite", "articleDefinite"] as const) {
+    const next = createQuestionCycle({ ...filter, focusPattern: pattern });
+    for (let i = 0; i < 100; i++) {
+      const q = next();
+      const article = q.verb!.object.split(" ")[0];
+      assert.equal(pattern === "articleDefinite", article === "the");
+      assert.ok(q.focused?.instruction && q.focused.en?.instruction);
+      assert.equal(q.focused.context, undefined);
+      assert.match(q.focused.en.instruction, pattern === "articleDefinite" ? /Both people know/ : /No particular/);
+      assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+      assert.equal(checkAnswer(q, q.answer.replace(/\b(a|an|the)\b/, article === "the" ? "a" : "the")).correct, false, q.answer);
+    }
+  }
 });

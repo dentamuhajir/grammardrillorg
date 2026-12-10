@@ -2,10 +2,11 @@
 
 Pemeriksaan katalog latihan, 9 Desember 2026. **Mixed topics** mencampur soal fill in dari 28 topik; susun kalimat dipilih per topik atau melalui latihan tense. Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
 
-## Sudah memiliki fill in dan fokus susun kalimat (15)
+## Sudah memiliki fill in dan fokus susun kalimat (16)
 
 | Topik | Catatan cakupan susun |
 | --- | --- |
+| Articles | Susun a/an/the dengan konteks; Present Simple verbal positif dan noun tunggal. |
 | Sentence Structure & Word Order | Bank kalimat per pola; pilihan mengikuti item yang tersedia. |
 | There & It | Keberadaan, cuaca, waktu, dan evaluasi; belum seluruh kombinasi tense. |
 | Quantifiers | Much, many, some/any, a few/a little; pilihan bergantung pada pola dan bentuk. |
@@ -22,13 +23,12 @@ Pemeriksaan katalog latihan, 9 Desember 2026. **Mixed topics** mencampur soal fi
 | Reported Speech | Bank pernyataan, pertanyaan, dan permintaan/larangan; belum transformasi dinamis menyeluruh. |
 | Wishes & Unreal Past | Bank wish dan pola unreal past tertentu. |
 
-## Fill in tanpa fokus susun khusus (13)
+## Fill in tanpa fokus susun khusus (12)
 
 Semua topik berikut memungkinkan dibuatkan latihan susun kalimat. Namun, sejumlah materi memerlukan konteks atau instruksi tambahan supaya target jawaban jelas; tidak semua soal fill in dapat langsung diubah dengan mengacak kata.
 
 | Topik | Kemungkinan dan rancangan awal | Prioritas usulan |
 | --- | --- | --- |
-| Articles | Susun kalimat dengan petunjuk definiteness atau konteks, misalnya benda baru versus benda yang sudah dikenal. Tentukan apakah artikel tersedia dalam bahan atau harus dipilih siswa. | Tinggi |
 | Question Formation | Susun Yes/No dan WH dari petunjuk; tambahkan question tags dan indirect questions secara bertahap. Latihan tense sudah menyediakan pertanyaan umum. | Tinggi |
 | Singular & Plural | Berikan jumlah atau gambar/konteks sebagai petunjuk, lalu susun kalimat dengan noun dan agreement yang sesuai. | Tinggi |
 | Pronouns & Possessives | Berikan konteks pemilik atau rujukan yang jelas; susun dengan subject/object pronoun, possessive, atau reflexive. | Tinggi |
