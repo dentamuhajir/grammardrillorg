@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 17);
-  assert.equal(new Set(focuses).size, 17);
+  assert.equal(focuses.length, 18);
+  assert.equal(new Set(focuses).size, 18);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -2120,5 +2120,50 @@ test("Articles focus limits choices and checks the article against context", () 
       assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
       assert.equal(checkAnswer(q, q.answer.replace(/\b(a|an|the)\b/, article === "the" ? "a" : "the")).correct, false, q.answer);
     }
+  }
+});
+
+
+test("Singular and plural focus follows quantity and rejects wrong noun forms", () => {
+  const filter = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "plurals");
+  assert.deepEqual(quizCombinations(filter), [{ tense: "presentSimple", mode: "verbal", form: "positive" }]);
+  for (const pattern of ["nounSingular", "nounPlural"] as const) {
+    const next = createQuestionCycle({ ...filter, focusPattern: pattern });
+    const seen = new Set<string>();
+    for (let i = 0; i < 400; i++) {
+      const q = next();
+      const noun = q.focused!.rows[0].cues.complement!;
+      const object = q.verb!.object;
+      seen.add(object);
+      assert.equal(object.startsWith("one "), pattern === "nounSingular");
+      assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+      if (pattern === "nounPlural") assert.equal(checkAnswer(q, q.answer.replace(object, object.split(" ")[0] + " " + noun)).correct, false);
+    }
+    if (pattern === "nounPlural") assert.ok([...seen].some(value => /children$/.test(value)));
+  }
+});
+
+
+test("Plural focus cycles through Simple tenses and forms with correct noun and verb structures", () => {
+  const filter: MultiQuizFilter = { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "plurals"),
+    tenses: ["presentSimple", "pastSimple", "futureSimple"], forms: ["positive", "negative", "yesNoQuestion"] };
+  assert.equal(quizCombinations(filter).length, 9);
+  for (const pattern of ["nounSingular", "nounPlural"] as const) {
+    const next = createQuestionCycle({ ...filter, focusPattern: pattern });
+    const seen = new Set<string>();
+    for (let i = 0; i < 9; i++) {
+      const q = next();
+      seen.add(`${q.tense}:${q.form}`);
+      assert.ok(q.focused!.rows[0].detail.includes(TENSE_LABELS[q.tense]));
+      assert.ok(q.focused!.rows[0].detail.includes(FORM_LABELS[q.form]));
+      assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+      if (q.form === "negative") {
+        const contracted = q.answer.replace(/does not/i, "doesn't").replace(/do not/i, "don't").replace(/did not/i, "didn't").replace(/will not/i, "won't");
+        assert.ok(checkAnswer(q, contracted).correct, contracted);
+        assert.equal(checkAnswer(q, q.answer.replace(/ not /, " ")).correct, false);
+      }
+      if (q.form === "yesNoQuestion") assert.match(q.answer, /^(Do|Does|Did|Will) /);
+    }
+    assert.equal(seen.size, 9);
   }
 });

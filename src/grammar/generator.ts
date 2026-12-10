@@ -1,3 +1,4 @@
+import { buildPluralQuestion, PLURAL_FORMS, PLURAL_TENSES } from "./pluralSentences";
 import { buildArticleQuestion } from "./articleSentences";
 import { BEHAVIORAL_ADJECTIVES, COMPLEMENTS } from "./data/complements";
 import { buildRelativeQuestion } from "./relativeSentences";
@@ -60,7 +61,7 @@ export const DEFAULT_FILTER: QuizFilter = {
 
 export interface MultiQuizFilter extends ModalSelection {
   gerundFamily?: GerundFamily;
-  focus?: "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
+  focus?: "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
   focusPattern?: FocusPattern;
   tenses: Tense[];
   modes: Mode[];
@@ -86,6 +87,11 @@ export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
 interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
+  if (filter.focus === "plurals") {
+    if (!filter.modes.includes("verbal") || (filter.focusPattern && filter.focusPattern !== "nounSingular" && filter.focusPattern !== "nounPlural")) return [];
+    return filter.tenses.filter(tense => PLURAL_TENSES.includes(tense)).flatMap(tense =>
+      filter.forms.filter(form => PLURAL_FORMS.includes(form)).map(form => ({ tense, mode: "verbal" as const, form })));
+  }
   if (filter.focus === "articles") {
     return (!filter.focusPattern || filter.focusPattern === "articleIndefinite" || filter.focusPattern === "articleDefinite") && filter.tenses.includes("presentSimple") && filter.modes.includes("verbal") && filter.forms.includes("positive")
       ? [{ tense: "presentSimple", mode: "verbal", form: "positive" }] : [];
@@ -166,6 +172,11 @@ export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
     const combination = remaining.pop()!;
     previous = combination;
     const {tense, mode, form} = combination;
+    if (filter.focus === "plurals") {
+      const question = buildPluralQuestion(tense, form, filter.focusPattern, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
     if (filter.focus === "articles") {
       const question = buildArticleQuestion(filter.focusPattern, previousFocusedAnswer);
       previousFocusedAnswer = question.answer;

@@ -68,7 +68,7 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
         {activeTopic in GENERAL_TOPIC_CONNECTIONS && onGeneralTopic && <button type="button" className="tenses-option-pill grammar-related-practice"
           onClick={() => onGeneralTopic(activeTopic as GeneralGrammarTopic)}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
       </div>
-      {activeFocus && SENTENCE_TOPIC_BINDINGS[activeFocus].scope === "subtopic" && <small>
+      {activeFocus && activeFocus !== "plurals" && SENTENCE_TOPIC_BINDINGS[activeFocus].scope === "subtopic" && <small>
         {t({ en: "Sentence focus", id: "Fokus susun" })}: {focusLabels.find(item => item.value === activeFocus)?.label}
       </small>}
     </fieldset>}

@@ -43,6 +43,7 @@ interface SentenceTopicBinding {
 
 /** Keep canonical Topics IDs: Articles/API records and Playbooks already store them. */
 export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, SentenceTopicBinding>> = {
+  plurals: { topicId: "plurals", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["pluralSentences.ts"] },
   articles: { topicId: "articles", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["articleSentences.ts"] },
   sentenceStructure: { topicId: "sentenceStructure", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["structureSentences.ts"] },
   thereIt: { topicId: "thereIt", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["structureSentences.ts"] },
@@ -68,7 +69,7 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   articles: "Susun a/an/the untuk noun tunggal dengan konteks; Present Simple verbal positif. Tanpa artikel dan penggunaan lain tetap pada isian.",
   prepositions: "Susun hanya preposisi waktu; tempat, durasi, arah, dan pasangan tetap masih ditangani bank isian.",
   questions: "Tujuh pilihan pola pada isian; Latihan Tense hanya terkait pertanyaan langsung Yes/No dan WH yang didukung generator umum.",
-  plurals: "Isian bentuk noun dan sebagian agreement; belum ada fokus susun plural khusus.",
+  plurals: "Susun noun singular/plural sebagai objek berdasarkan jumlah; Present/Past/Future Simple verbal positif, negatif, dan Yes/No. Agreement subjek tetap pada latihan lain.",
   pronouns: "Isian pronoun, kepemilikan, dan reflexive; belum ada fokus susun dengan rujukan orang/benda khusus.",
   quantifiers: "Susun much/many/some-any/a few-a little; filter bergantung pola, jenis, dan bentuk. Frasa kuantitas pada cue bukan selalu target pemilihan kata.",
   comparatives: "Susun comparative/superlative dari data pembanding; cakupan isian lebih luas daripada dua pola susun.",

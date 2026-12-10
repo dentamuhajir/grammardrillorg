@@ -60,6 +60,7 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: "comparisons", label: "Comparatives & Superlatives", sublabel: "Perbandingan dua hal & kelompok" },
     { value: "gerundInfinitive", label: "Gerund & To-infinitive", sublabel: "32 pola V-ing vs to + V1" },
     { value: "articles", label: "Articles", sublabel: "a, an & the dalam konteks" },
+    { value: "plurals", label: "Singular & Plural", sublabel: "Bentuk noun berdasarkan jumlah" },
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Kebiasaan dulu vs terbiasa sekarang" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Menyuruh / meminta (have, get, make)" },
@@ -86,6 +87,7 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: "comparisons", label: "Comparatives & Superlatives", sublabel: "Comparing two things & groups" },
     { value: "gerundInfinitive", label: "Gerund & To-infinitive", sublabel: "32 V-ing vs to + V1 patterns" },
     { value: "articles", label: "Articles", sublabel: "a, an & the in context" },
+    { value: "plurals", label: "Singular & Plural", sublabel: "Noun forms by quantity" },
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Past habits vs being accustomed now" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Have, get, and make patterns" },
@@ -143,7 +145,7 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     }
     return next;
   }
-  if (focus === "articles") return { ...current, focus, focusPattern: undefined, tenses: ["presentSimple"], modes: ["verbal"], forms: ["positive"] };
+  if (focus === "articles" || focus === "plurals") return { ...current, focus, focusPattern: undefined, tenses: ["presentSimple"], modes: ["verbal"], forms: ["positive"] };
   if (focus === "modals") return { ...current, focus, focusPattern: undefined, modalFunction: "ability", modalTime: "present",
     modalPattern: undefined, modes: ["verbal"], forms: retain(current.forms, FOCUSED_FORMS) };
   if (focus === "gerundInfinitive") return selectGerundSettings(current, {});
