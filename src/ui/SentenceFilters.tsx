@@ -100,7 +100,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const conditionalFocus = mode === "arrange" && draft.focus === "conditionals";
   const frequencyFocus = mode === "arrange" && draft.focus === "frequencyAdverbs";
   const modalFocus = mode === "arrange" && draft.focus === "modals";
-  const topicDialog = variant === "dialog" && mode === "arrange" && Boolean(draft.focus);
+  const topicDialog = desktop && variant === "dialog" && mode === "arrange" && Boolean(draft.focus);
   const modalDialog = topicDialog && modalFocus;
   const structureFocus = mode === "arrange" && usesStructureBank(draft.focus, draft.focusPattern);
   const structurePool = structureFocus ? structureItems(draft.focus as StructureFocus, draft.focusPattern) : [];

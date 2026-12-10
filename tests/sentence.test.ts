@@ -580,6 +580,7 @@ test("settings replace home shortcuts and keep presets and extra modes inside th
     filter: selectSentenceFocus(STARTER_SENTENCE_FILTER, STARTER_SENTENCE_FILTER, "conditionals"),
     generalFilter: STARTER_SENTENCE_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
   }));
+  assert.match(specialized, /Cari topik grammar/);
   assert.doesNotMatch(specialized, /Paket latihan|Sembunyikan nama tense|Terjemahkan/);
 });
 
