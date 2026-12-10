@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 18);
-  assert.equal(new Set(focuses).size, 18);
+  assert.equal(focuses.length, 19);
+  assert.equal(new Set(focuses).size, 19);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -2166,4 +2166,27 @@ test("Plural focus cycles through Simple tenses and forms with correct noun and 
     }
     assert.equal(seen.size, 9);
   }
+});
+
+
+test("Pronoun focus cycles through 27 supported combinations and checks the requested form", () => {
+  const filter: MultiQuizFilter = { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "pronouns"),
+    tenses: ["presentSimple", "pastSimple", "futureSimple"], forms: ["positive", "negative", "yesNoQuestion"] };
+  assert.equal(quizCombinations(filter).length, 27);
+  const next = createQuestionCycle(filter);
+  const seen = new Set<string>();
+  for (let i = 0; i < 27; i++) {
+    const q = next();
+    const row = q.focused!.rows[0];
+    seen.add(`${row.detail}:${q.tense}:${q.form}`);
+    assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+    assert.ok(q.focused!.instruction && q.focused!.en!.instruction);
+    if (q.form === "negative") {
+      const contracted = q.answer.replace(/does not/i, "doesn't").replace(/do not/i, "don't").replace(/did not/i, "didn't").replace(/will not/i, "won't");
+      assert.ok(checkAnswer(q, contracted).correct, contracted);
+    }
+    if (row.detail.startsWith("Object pronoun")) assert.equal(checkAnswer(q, q.answer.replace(/\b(him|her|them)\b/i, "us")).correct, false);
+    if (row.detail.startsWith("Possessive determiner")) assert.equal(checkAnswer(q, q.answer.replace(/\b(his|her|their)\b/i, "our")).correct, false);
+  }
+  assert.equal(seen.size, 27);
 });

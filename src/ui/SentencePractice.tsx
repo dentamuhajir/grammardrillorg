@@ -174,6 +174,7 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   const en = locale === "en";
   const formsText = en ? `${f.forms.length} ${f.forms.length === 1 ? "form" : "forms"}` : `${f.forms.length} bentuk`;
   const allPatterns = en ? "All patterns" : "Semua pola";
+  if (f.focus === "pronouns") return `Pronouns & Possessives \u00b7 ${f.focusPattern === "pronounSubject" ? "Subject pronoun" : f.focusPattern === "pronounObject" ? "Object pronoun" : f.focusPattern === "pronounPossessive" ? "Possessive determiner" : allPatterns} \u00b7 ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} \u00b7 ${formsText}`;
   if (f.focus === "plurals") return `Singular & Plural · ${f.focusPattern === "nounSingular" ? "Singular" : f.focusPattern === "nounPlural" ? "Plural" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "articles") return `Articles · ${f.focusPattern === "articleIndefinite" ? "a / an" : f.focusPattern === "articleDefinite" ? "the" : allPatterns} · Present Simple · ${formsText}`;
   if (f.focus === "timePrepositions") return `${en ? "Time Prepositions" : "Preposisi waktu"} · ${timePrepositionPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
@@ -317,6 +318,7 @@ export function SentencePractice({
     ? getBasicsTopicGuide(structureFocus === "relativeClause" ? "relatives" : structureFocus === "reasonClause" ? "conjunctions" : structureFocus, locale)
     : filter.focus === "gerundInfinitive" ? gerundGuide({ ...filter, focusPattern: question.focused?.pattern ?? filter.focusPattern }, locale)
     : filter.focus === "comparisons" ? getBasicsTopicGuide("comparatives", locale)
+    : filter.focus === "pronouns" ? getBasicsTopicGuide("pronouns", locale)
     : filter.focus === "plurals" ? getBasicsTopicGuide("plurals", locale)
     : filter.focus === "articles" ? getBasicsTopicGuide("articles", locale)
     : filter.focus === "timePrepositions" ? getBasicsTopicGuide("prepositions", locale)

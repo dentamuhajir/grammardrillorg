@@ -2,10 +2,11 @@
 
 Pemeriksaan katalog latihan, 9 Desember 2026. **Mixed topics** mencampur soal fill in dari 28 topik; susun kalimat dipilih per topik atau melalui latihan tense. Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
 
-## Sudah memiliki fill in dan fokus susun kalimat (17)
+## Sudah memiliki fill in dan fokus susun kalimat (18)
 
 | Topik | Catatan cakupan susun |
 | --- | --- |
+| Pronouns & Possessives | Subject/object pronoun dan possessive determiner; tiga Simple tense verbal positif/negatif/Yes-No. |
 | Singular & Plural | Susun noun sebagai objek berdasarkan jumlah; tiga Simple tense, verbal positif/negatif/Yes-No. |
 | Articles | Susun a/an/the dengan konteks; Present Simple verbal positif dan noun tunggal. |
 | Sentence Structure & Word Order | Bank kalimat per pola; pilihan mengikuti item yang tersedia. |
@@ -24,14 +25,13 @@ Pemeriksaan katalog latihan, 9 Desember 2026. **Mixed topics** mencampur soal fi
 | Reported Speech | Bank pernyataan, pertanyaan, dan permintaan/larangan; belum transformasi dinamis menyeluruh. |
 | Wishes & Unreal Past | Bank wish dan pola unreal past tertentu. |
 
-## Fill in tanpa fokus susun khusus (11)
+## Fill in tanpa fokus susun khusus (10)
 
 Semua topik berikut memungkinkan dibuatkan latihan susun kalimat. Namun, sejumlah materi memerlukan konteks atau instruksi tambahan supaya target jawaban jelas; tidak semua soal fill in dapat langsung diubah dengan mengacak kata.
 
 | Topik | Kemungkinan dan rancangan awal | Prioritas usulan |
 | --- | --- | --- |
 | Question Formation | Susun Yes/No dan WH dari petunjuk; tambahkan question tags dan indirect questions secara bertahap. Latihan tense sudah menyediakan pertanyaan umum. | Tinggi |
-| Pronouns & Possessives | Berikan konteks pemilik atau rujukan yang jelas; susun dengan subject/object pronoun, possessive, atau reflexive. | Tinggi |
 | Subject–Verb Agreement | Susun dengan subjek tunggal/jamak dan bentuk verb yang sesuai; lanjutkan ke subjek majemuk dan kasus khusus. Agreement umum sudah muncul di latihan tense, tetapi bukan fokus khusus. | Tinggi |
 | Passive Voice | Susun pasif dari petunjuk tindakan dan objek; lanjutkan transformasi aktif → pasif. Latihan tense sudah memiliki transformasi terkait. | Tinggi |
 | Determiners & Demonstratives | Gunakan konteks jumlah, jarak, atau pilihan untuk menentukan this/these, each/every, dan sebagainya. | Sedang |
