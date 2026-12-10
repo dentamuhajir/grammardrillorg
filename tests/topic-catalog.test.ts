@@ -42,7 +42,7 @@ test("migration categories cover exactly the 28 existing topic IDs and saved art
 test("every legacy sentence focus and Playbook topic resolves without renaming stored IDs", () => {
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items)
     .map(item => item.value).filter((id): id is LegacySentenceFocus => id !== undefined);
-  assert.equal(focuses.length, 18);
+  assert.equal(focuses.length, 19);
   assert.deepEqual([...focuses].sort(), Object.keys(SENTENCE_TOPIC_BINDINGS).sort());
   assert.equal(topicForSentenceFocus("gerundInfinitive"), "gerunds");
   assert.equal(topicForSentenceFocus("relativeClause"), "relatives");

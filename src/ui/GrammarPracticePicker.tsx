@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { BasicsFilter } from "../grammar/basics/engine";
 import { BASICS_LABELS, getBasicsSublabel } from "../grammar/labels";
-import { GENERAL_TOPIC_CONNECTIONS, GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, SENTENCE_TOPIC_BINDINGS, getGrammarTopic,
+import { GENERAL_TOPIC_CONNECTIONS, GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, getGrammarTopic,
   type GeneralGrammarTopic, type GrammarTopicId, type LegacySentenceFocus } from "../grammar/topicCatalog";
 import { getSentenceFocusGroups } from "../grammar/sentenceSettings";
 import { useLocale } from "../i18n/LocaleContext";
@@ -65,12 +65,9 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
           aria-pressed={selection.entry === "topic" && selection.exercise === "cloze"} onClick={() => { if (selection.entry === "topic" && selection.exercise !== "cloze") onCloze(activeTopic); }}>{t({ en: "Fill in", id: "Isian" })}</button>
         {activeFocus && <button type="button" className={`tenses-option-pill ${selection.entry === "topic" && selection.exercise === "arrange" ? "active" : ""}`}
           aria-pressed={selection.entry === "topic" && selection.exercise === "arrange"} onClick={() => { if (selection.entry === "topic" && selection.exercise !== "arrange") onArrange(activeFocus); }}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
-        {activeTopic in GENERAL_TOPIC_CONNECTIONS && onGeneralTopic && <button type="button" className="tenses-option-pill grammar-related-practice"
+        {!activeFocus && activeTopic in GENERAL_TOPIC_CONNECTIONS && onGeneralTopic && <button type="button" className="tenses-option-pill grammar-related-practice"
           onClick={() => onGeneralTopic(activeTopic as GeneralGrammarTopic)}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
       </div>
-      {activeFocus && activeFocus !== "plurals" && SENTENCE_TOPIC_BINDINGS[activeFocus].scope === "subtopic" && <small>
-        {t({ en: "Sentence focus", id: "Fokus susun" })}: {focusLabels.find(item => item.value === activeFocus)?.label}
-      </small>}
     </fieldset>}
 
     <fieldset className="sentence-filter-group">

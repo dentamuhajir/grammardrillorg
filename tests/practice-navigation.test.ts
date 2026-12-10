@@ -309,6 +309,7 @@ test("Sentence filter history and question-pattern history restore their own dra
     act(() => env.forward());
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "Modal draft");
     choose(r, "questions");
+    click(button(r, "Isian"));
     assert.equal(byClass(r, "question-pattern-picker").length, 0);
     edit(r, "basics-answer", "All pattern draft");
     choose(r, "articles");
@@ -415,7 +416,7 @@ test("shared picker covers 28 canonical topics, six categories and separate tens
       assert.equal(byClass(r!, "topics-filter-group").length, 6);
       assert.equal(radios.filter(node => node.props.checked).length, 1);
       assert.equal(radios.find(node => node.props.checked)!.props.value, "prepositions");
-      assert.match(text(r!.root), locale === "id" ? /Fokus susun: Preposisi waktu/ : /Sentence focus: Time Prepositions/);
+      assert.doesNotMatch(text(r!.root), /Fokus susun:|Sentence focus:/);
       act(() => r!.unmount());
     }
   } finally { env.restore(); }
@@ -429,7 +430,7 @@ test("picker keeps the exercise type when supported, falls back to cloze and sea
   try {
     act(() => { r = create(createElement(LocaleProvider, { initialLocale: "id" }, createElement(GrammarPracticePicker, props))); });
     choose(r, "modals"); choose(r, "articles"); click(button(r, "Isian"));
-    assert.deepEqual(calls, ["arrange:modals", "cloze:articles", "cloze:gerunds"]);
+    assert.deepEqual(calls, ["arrange:modals", "arrange:articles", "cloze:gerunds"]);
     act(() => r.update(createElement(LocaleProvider, { initialLocale: "id" }, createElement(GrammarPracticePicker, { ...props, query: "timePrepositions" }))));
     assert.deepEqual(r.root.findAllByType("input").map(node => node.props.value), ["prepositions"]);
     assert.equal(byClass(r, "topics-filter-group")[0].props.open, true);
@@ -460,8 +461,8 @@ test("desktop App connects canonical topic choices to existing exercises while k
     assert.equal(env.location.pathname, "/sentences/modals/build");
     assert.equal(loadSentenceSettings().filter.focus, "modals");
     choose(r, "articles");
-    assert.equal(env.location.pathname, "/sentences/articles/fill-in");
-    assert.equal(button(r, "Build sentences"), undefined);
+    assert.equal(env.location.pathname, "/sentences/articles/build/articles");
+    assert.ok(button(r, "Build sentences"));
     choose(r, "all");
     assert.equal(env.location.pathname, "/sentences/mixed");
     choose(r, "passiveVoice");
@@ -541,7 +542,7 @@ test("Sentence answers, main-clause questions and custom focus settings survive 
 test("cloze patterns, drafts and the last exercise resume after visiting Playbooks", () => {
   const env = environment(true); let r: ReactTestRenderer | undefined;
   try {
-    r = mountApp(); choose(r, "questions");
+    r = mountApp(); choose(r, "questions"); click(button(r, "Isian"));
     assert.equal(byClass(r, "question-pattern-picker").length, 0);
     const prompt = text(byClass(r, "basics-prompt")[0]);
     edit(r, "basics-answer", "My draft");

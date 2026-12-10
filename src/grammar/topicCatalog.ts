@@ -43,6 +43,7 @@ interface SentenceTopicBinding {
 
 /** Keep canonical Topics IDs: Articles/API records and Playbooks already store them. */
 export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, SentenceTopicBinding>> = {
+  questions: { topicId: "questions", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["questionSentences.ts"] },
   pronouns: { topicId: "pronouns", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["pronounSentences.ts"] },
   plurals: { topicId: "plurals", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["pluralSentences.ts"] },
   articles: { topicId: "articles", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["articleSentences.ts"] },
@@ -69,7 +70,7 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   thereIt: "Bank keberadaan, cuaca, jam, dan evaluasi; bukan seluruh kombinasi there/it lintas tense.",
   articles: "Susun a/an/the untuk noun tunggal dengan konteks; Present Simple verbal positif. Tanpa artikel dan penggunaan lain tetap pada isian.",
   prepositions: "Susun hanya preposisi waktu; tempat, durasi, arah, dan pasangan tetap masih ditangani bank isian.",
-  questions: "Tujuh pilihan pola pada isian; Latihan Tense hanya terkait pertanyaan langsung Yes/No dan WH yang didukung generator umum.",
+  questions: "Susun WH langsung, question tags verbal, serta indirect where dan whether/if pada tiga Simple tense.",
   plurals: "Susun noun singular/plural sebagai objek berdasarkan jumlah; Present/Past/Future Simple verbal positif, negatif, dan Yes/No. Agreement subjek tetap pada latihan lain.",
   pronouns: "Susun subject/object pronoun dan possessive determiner dengan rujukan orang; tiga Simple tense verbal positif/negatif/Yes-No. Reflexive tetap pada isian.",
   quantifiers: "Susun much/many/some-any/a few-a little; filter bergantung pola, jenis, dan bentuk. Frasa kuantitas pada cue bukan selalu target pemilihan kata.",

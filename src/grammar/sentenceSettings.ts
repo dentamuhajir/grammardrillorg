@@ -52,6 +52,7 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: undefined, label: "Latihan Tense", sublabel: "Semua tense · verbal, nominal & pasif" },
     { value: "sentenceStructure", label: "Struktur & Urutan Kalimat", sublabel: "Susunan S–V–O & posisi keterangan" },
     { value: "thereIt", label: "There & It", sublabel: "Keberadaan (ada), cuaca & penilaian" },
+    { value: "questions", label: "Question Formation", sublabel: "Pertanyaan WH dan fungsi who" },
   ] },
   { label: "Pola kata", items: [
     { value: "frequencyAdverbs", label: "Adverbs of Frequency", sublabel: "Posisi usually, often, always" },
@@ -80,6 +81,7 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: undefined, label: "Tense practice", sublabel: "All tenses · verbal, nominal & passive" },
     { value: "sentenceStructure", label: "Sentence Structure & Word Order", sublabel: "S–V–O order & adverb placement" },
     { value: "thereIt", label: "There & It", sublabel: "Existence, weather, time & evaluation" },
+    { value: "questions", label: "Question Formation", sublabel: "WH questions and roles of who" },
   ] },
   { label: "Word patterns", items: [
     { value: "frequencyAdverbs", label: "Adverbs of Frequency", sublabel: "Placing usually, often, always" },
@@ -147,6 +149,7 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     }
     return next;
   }
+  if (focus === "questions") return { ...current, focus, focusPattern: undefined, tenses: ["presentSimple"], modes: ["verbal"], forms: ["whQuestion"] };
   if (focus === "articles" || focus === "plurals" || focus === "pronouns") return { ...current, focus, focusPattern: undefined, tenses: ["presentSimple"], modes: ["verbal"], forms: ["positive"] };
   if (focus === "modals") return { ...current, focus, focusPattern: undefined, modalFunction: "ability", modalTime: "present",
     modalPattern: undefined, modes: ["verbal"], forms: retain(current.forms, FOCUSED_FORMS) };

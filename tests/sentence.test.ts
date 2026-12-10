@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 19);
-  assert.equal(new Set(focuses).size, 19);
+  assert.equal(focuses.length, 20);
+  assert.equal(new Set(focuses).size, 20);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -618,7 +618,7 @@ test("desktop settings expose every focus inline and preserve the supported sent
     assert.match(markup, /title="Reset ke paket Dasar"[^>]*>Reset<\/button>/);
     assert.match(markup, /class="sentence-filter-section" open=""><summary>Jenis kalimat<\/summary>/);
     assert.ok(quizCombinations(filter).length, String(focus));
-    for (const form of filter.forms) {
+    if (focus !== "questions") for (const form of filter.forms) {
       assert.ok(markup.includes(FORM_LABELS[form]), `${focus}: ${form}`);
     }
     if (focus === "modals") {
@@ -2187,6 +2187,36 @@ test("Pronoun focus cycles through 27 supported combinations and checks the requ
     }
     if (row.detail.startsWith("Object pronoun")) assert.equal(checkAnswer(q, q.answer.replace(/\b(him|her|them)\b/i, "us")).correct, false);
     if (row.detail.startsWith("Possessive determiner")) assert.equal(checkAnswer(q, q.answer.replace(/\b(his|her|their)\b/i, "our")).correct, false);
+  }
+  assert.equal(seen.size, 27);
+});
+
+
+test("Question Formation cycles direct, tag and indirect patterns through three simple tenses", () => {
+  const filter: MultiQuizFilter = { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "questions"), tenses: ["presentSimple", "pastSimple", "futureSimple"] };
+  assert.equal(quizCombinations(filter).length, 27);
+  const next = createQuestionCycle(filter);
+  const seen = new Set<string>();
+  for (let i = 0; i < 27; i++) {
+    const q = next();
+    const detail = q.focused!.rows[0].detail;
+    seen.add(detail);
+    assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+    assert.ok(q.focused!.instruction && q.focused!.en!.instruction);
+    if (detail.startsWith("Indirect")) {
+      assert.match(q.answer, /^(Can you tell me where|Do you know whether) /);
+      if (q.focused!.alternatives.length) assert.ok(checkAnswer(q, q.focused!.alternatives[0]).correct);
+      const wrong = q.answer.replace(/(where|whether) (Emma|Daniel|she|they) /, "$1 did $2 ");
+      assert.equal(checkAnswer(q, wrong).correct, false, wrong);
+    } else if (detail.startsWith("Question tag")) {
+      assert.match(q.answer, /, (doesn't|don't|didn't|won't|does|do|did|will) (she|he|they|we)\?$/);
+      if (q.focused!.alternatives.length) assert.ok(checkAnswer(q, q.focused!.alternatives[0]).correct);
+      const changed = q.answer.replace(/, (?:doesn't|don't|didn't|won't|does|do|did|will) /, ", can ");
+      assert.equal(checkAnswer(q, changed).correct, false);
+    } else if (detail.startsWith("Who: subject")) {
+      assert.match(q.answer, /^Who (helps|calls|invites|helped|called|invited|will (help|call|invite)) /);
+      assert.equal(checkAnswer(q, q.answer.replace(/^Who /, "Who did ")).correct, false);
+    } else assert.match(q.answer, /^(What|Where|When|Who) (do|does|did|will) /);
   }
   assert.equal(seen.size, 27);
 });
