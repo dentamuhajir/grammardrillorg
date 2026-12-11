@@ -2402,3 +2402,18 @@ test("Inversion & Emphasis focus cycles negative adverbial, Not only, and It-cle
   assert.match(markup.match(/<button\b[^>]*>Negative[^<]*<\/button>/)![0], /disabled/);
   assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
 });
+
+test("Mixed Build Sentences cycles through all 23 topic focuses with valid answers and topic metadata", () => {
+  const filter = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "mixed");
+  assert.equal(filter.focus, "mixed");
+  assert.equal(quizCombinations(filter).length, 1);
+  const next = createQuestionCycle(filter);
+  const seen = new Set<string>();
+  for (let i = 0; i < 23; i++) {
+    const q = next();
+    assert.ok(q.mixedFocus);
+    seen.add(q.mixedFocus);
+    assert.ok(checkAnswer(q, q.answer).correct, `${q.mixedFocus}: ${q.answer}`);
+  }
+  assert.equal(seen.size, 23);
+});

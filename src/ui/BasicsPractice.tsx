@@ -391,7 +391,7 @@ export function BasicsPractice({
 }: {
   routeTopic?: BasicsFilter;
   onTopicChange?: (topic: BasicsFilter) => void;
-  onOpenSentences?: (focus?: LegacySentenceFocus) => void;
+  onOpenSentences?: (focus?: LegacySentenceFocus | "mixed") => void;
   routePattern?: QuestionPatternFilter; routeGuide?: boolean;
   onPatternRoute?: (pattern: QuestionPatternFilter, replace?: boolean) => void; onGuideChange?: (open: boolean) => void;
 } = {}) {
@@ -419,11 +419,12 @@ export function BasicsPractice({
   const searchPlaceholder = t({ en: "Search topics (e.g. modals, passive, if)…", id: "Cari topik (mis. modal, pasif, if)…" });
   const searchAria = t({ en: "Search grammar topics", id: "Cari topik grammar" });
   const picker = <GrammarPracticePicker
-    selection={filter === "all" ? { entry: "mixedTopics" } : { entry: "topic", topicId: filter, exercise: "cloze" }}
+    selection={filter === "all" ? { entry: "mixedTopics", exercise: "cloze" } : { entry: "topic", topicId: filter, exercise: "cloze" }}
     query={search}
     onCloze={topic => { selectTopic(topic); setSearch(""); }}
     onTensePractice={() => onOpenSentences ? onOpenSentences() : openSentencePractice(locale)}
     onArrange={focus => onOpenSentences ? onOpenSentences(focus) : openSentencePractice(locale, focus)}
+    onMixedArrange={() => onOpenSentences ? onOpenSentences("mixed") : openSentencePractice(locale, "mixed")}
     onGeneralTopic={topic => {
       const next = selectGeneralTopic(loadSentenceSettings().generalFilter, topic);
       saveSentenceSettings({ filter: next, generalFilter: next, practiceMode: "arrange" });

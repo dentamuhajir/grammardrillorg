@@ -65,9 +65,16 @@ export const DEFAULT_FILTER: QuizFilter = {
   includeRare: false,
 };
 
+export const MIXED_SENTENCE_FOCUSES = [
+  "inversion", "nounClauses", "phrasalVerbs", "determiners", "questions", "pronouns",
+  "plurals", "articles", "timePrepositions", "comparisons", "gerundInfinitive", "relativeClause",
+  "reasonClause", "quantifiers", "conditionals", "frequencyAdverbs", "modals", "sentenceStructure",
+  "thereIt", "habits", "causatives", "reportedSpeech", "wishes",
+] as const;
+
 export interface MultiQuizFilter extends ModalSelection {
   gerundFamily?: GerundFamily;
-  focus?: "inversion" | "nounClauses" | "phrasalVerbs" | "determiners" | "questions" | "pronouns" | "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
+  focus?: "mixed" | typeof MIXED_SENTENCE_FOCUSES[number];
   focusPattern?: FocusPattern;
   tenses: Tense[];
   modes: Mode[];
@@ -93,6 +100,9 @@ export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
 interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern; phrasalVerbPattern?: PhrasalVerbPattern; nounClausePattern?: NounClausePattern; inversionPattern?: InversionPattern }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
+  if (filter.focus === "mixed") {
+    return [{ tense: "presentSimple", mode: "verbal", form: "positive" }];
+  }
   if (filter.focus === "inversion") {
     if (!filter.modes.includes("verbal") || !filter.forms.includes("positive")) return [];
     const patterns = INVERSION_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
@@ -193,6 +203,31 @@ export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
 
 /** Every supported combination appears once per cycle, in a shuffled order. */
 export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
+  if (filter.focus === "mixed") {
+    const subCycles = new Map<typeof MIXED_SENTENCE_FOCUSES[number], () => Question>();
+    let remainingFocuses: (typeof MIXED_SENTENCE_FOCUSES[number])[] = [];
+    let previousFocus: typeof MIXED_SENTENCE_FOCUSES[number] | undefined;
+    return () => {
+      if (!remainingFocuses.length) {
+        remainingFocuses = [...MIXED_SENTENCE_FOCUSES];
+        for (let i = remainingFocuses.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [remainingFocuses[i], remainingFocuses[j]] = [remainingFocuses[j], remainingFocuses[i]];
+        }
+        if (remainingFocuses.length > 1 && remainingFocuses[remainingFocuses.length - 1] === previousFocus) {
+          [remainingFocuses[0], remainingFocuses[remainingFocuses.length - 1]] = [remainingFocuses[remainingFocuses.length - 1], remainingFocuses[0]];
+        }
+      }
+      const nextFocus = remainingFocuses.pop()!;
+      previousFocus = nextFocus;
+      let nextForFocus = subCycles.get(nextFocus);
+      if (!nextForFocus) {
+        nextForFocus = createQuestionCycle({ ...DEFAULT_MULTI_FILTER, focus: nextFocus });
+        subCycles.set(nextFocus, nextForFocus);
+      }
+      return { ...nextForFocus(), mixedFocus: nextFocus };
+    };
+  }
   const combinations = quizCombinations(filter);
   if (!combinations.length) throw new RangeError("Filter has no supported combinations");
   let remaining: typeof combinations = [];

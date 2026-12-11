@@ -5,7 +5,7 @@ import { BASICS_LABELS } from "./labels";
 
 /** Shared topic identities; each exercise provider keeps its own question contract. */
 export type GrammarTopicId = BasicsTopic;
-export type LegacySentenceFocus = NonNullable<MultiQuizFilter["focus"]>;
+export type LegacySentenceFocus = Exclude<NonNullable<MultiQuizFilter["focus"]>, "mixed">;
 
 interface TopicCategory {
   id: string;
@@ -103,7 +103,7 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
 /** General practice is a separate entry, not a 29th topic or a topic shuffle. */
 export const GRAMMAR_PRACTICE_ENTRIES = {
   tensePractice: { label: { id: "Latihan Tense", en: "Tense practice" }, legacyMode: "sentences", practiceModes: ["arrange", "context", "translate"] },
-  mixedTopics: { label: { id: "Campuran Topik", en: "Mixed topics" }, legacyMode: "basics", legacyFilter: "all", practiceModes: ["cloze"] },
+  mixedTopics: { label: { id: "Campuran Topik", en: "Mixed topics" }, legacyMode: "basics", legacyFilter: "all", practiceModes: ["arrange", "cloze"] },
 } as const;
 
 /** Existing general exercises relate to these topics, without a dedicated focus. */

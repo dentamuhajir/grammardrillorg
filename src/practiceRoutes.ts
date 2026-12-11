@@ -22,6 +22,7 @@ const lookup = <T extends string>(values: readonly T[], segment?: string) => val
 export function practicePath(mode: "basics" | "sentences", detail?: string): string {
   if (mode === "basics") return topics.includes(detail as GrammarTopicId)
     ? `/sentences/${grammarSlug(detail!)}/fill-in` : "/sentences/mixed";
+  if (detail === "mixed") return "/sentences/mixed/build";
   const focus = focuses.find(id => id === detail);
   if (!focus) return "/";
   const binding = SENTENCE_TOPIC_BINDINGS[focus];
@@ -29,11 +30,11 @@ export function practicePath(mode: "basics" | "sentences", detail?: string): str
 }
 
 /** A legacy focus without an exercise suffix retains its original full-sentence intent. */
-export function parsePracticePath(segments: string[]): { mode: "basics" | "sentences"; detail?: GrammarTopicId | LegacySentenceFocus } {
+export function parsePracticePath(segments: string[]): { mode: "basics" | "sentences"; detail?: GrammarTopicId | LegacySentenceFocus | "mixed" } {
   const [entry, name, exercise, subtopic] = segments;
   if (entry === "topics" || entry === "basics") return { mode: "basics", detail: lookup(topics, name) };
   if (!name || name === "tenses" || name === "tense-practice") return { mode: "sentences" };
-  if (name === "mixed") return { mode: "basics" };
+  if (name === "mixed") return exercise === "build" ? { mode: "sentences", detail: "mixed" } : { mode: "basics" };
   const topic = lookup(topics, name);
   if (topic && exercise === "fill-in") return { mode: "basics", detail: topic };
   if (topic && exercise === "build") {
@@ -75,6 +76,12 @@ export function parsePracticeQuery(mode: string, detail: string | undefined, par
     const pattern = params.get("pattern");
     if (detail === "questions" && (pattern === "all" || QUESTION_PATTERNS.some(p => p.id === pattern))) options.pattern = pattern as QuestionPatternFilter;
   } else {
+    if (detail === "mixed") {
+      const canonical = practiceQuery(options);
+      const invalid = PRACTICE_QUERY_KEYS.some(key => params.getAll(key).length > 1 ||
+        params.has(key) && params.get(key) !== canonical.get(key));
+      return { options: Object.keys(options).length ? options : undefined, invalid };
+    }
     const focus = focuses.find(id => id === detail);
     const filterKeys = ["pattern", "tenses", "types", "forms", "rare", "family", "function", "time"];
     if (filterKeys.some(key => params.has(key))) {

@@ -98,6 +98,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const articleFocus = mode === "arrange" && draft.focus === "articles";
   const pluralFocus = mode === "arrange" && draft.focus === "plurals";
   const pronounFocus = mode === "arrange" && draft.focus === "pronouns";
+  const mixedFocus = mode === "arrange" && draft.focus === "mixed";
   const inversionFocus = mode === "arrange" && draft.focus === "inversion";
   const nounClauseFocus = mode === "arrange" && draft.focus === "nounClauses";
   const phrasalVerbFocus = mode === "arrange" && draft.focus === "phrasalVerbs";
@@ -177,7 +178,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
     if (reasonFocus) setReasonTenses(tenses);
     else setDraft({ ...draft, tenses });
   }
-  const empty = (!conditionalFocus && !modalFocus && !activeDraft.tenses.length) || !activeDraft.modes.length || !activeDraft.forms.length;
+  const empty = !mixedFocus && ((!conditionalFocus && !modalFocus && !activeDraft.tenses.length) || !activeDraft.modes.length || !activeDraft.forms.length);
   const supported = quizCombinations(activeDraft).length;
   const validationMessage = empty
     ? modalFocus
@@ -227,9 +228,14 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         </div>
         <GrammarPracticePicker
           query={topicQuery}
-          selection={draft.focus ? { entry: "topic", topicId: topicForSentenceFocus(draft.focus), exercise: "arrange" } : { entry: "tensePractice" }}
+          selection={draft.focus === "mixed"
+            ? { entry: "mixedTopics", exercise: "arrange" }
+            : draft.focus
+              ? { entry: "topic", topicId: topicForSentenceFocus(draft.focus), exercise: "arrange" }
+              : { entry: "tensePractice" }}
           onTensePractice={() => chooseFocus(undefined)}
           onArrange={chooseFocus}
+          onMixedArrange={() => chooseFocus("mixed")}
           onGeneralTopic={topic => {
             const next = selectGeneralTopic(generalDraft, topic);
             setDraft(next); setGeneralDraft(next); setMode("arrange"); generalMode.current = "arrange";
@@ -382,7 +388,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         </fieldset>
       </>}
       </div>
-      <div className="sentence-filter-column">
+      {!mixedFocus && <div className="sentence-filter-column">
       {!conditionalFocus && !modalFocus && <>
       <details className="sentence-tense-picker" open={tenseExpanded}
         onToggle={event => setTenseExpanded(event.currentTarget.open)}>
@@ -466,7 +472,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         </button>
         <small>{t({ en: "Randomize the order of word cues so you build sentences without relying on the shown sequence.", id: "Acak urutan bahan kata agar menyusun kalimat tidak bergantung pada urutan tampilan." })}</small>
       </fieldset>}
-      </div>
+      </div>}
     </div>;
 
   if (variant === "sidebar") return <aside className="sentence-settings-sidebar" aria-labelledby="sentence-settings-title">

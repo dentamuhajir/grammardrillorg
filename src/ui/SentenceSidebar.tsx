@@ -97,7 +97,11 @@ export function SentenceSidebar({
 
       <div className="sentence-settings-body">
           <GrammarPracticePicker
-            selection={filter.focus ? { entry: "topic", topicId: topicForSentenceFocus(filter.focus), exercise: "arrange" } : { entry: "tensePractice" }}
+            selection={filter.focus === "mixed"
+              ? { entry: "mixedTopics", exercise: "arrange" }
+              : filter.focus
+                ? { entry: "topic", topicId: topicForSentenceFocus(filter.focus), exercise: "arrange" }
+                : { entry: "tensePractice" }}
             tenseOptions={<fieldset className="sentence-filter-group sentence-sidebar-presets">
               <legend className="sentence-sidebar-subhead">{t({ en: "Quick packs", id: "Paket cepat" })}</legend>
               <div className="sentence-sidebar-preset-grid" role="radiogroup" aria-label={t({ en: "Practice packs", id: "Paket latihan" })}>
@@ -123,6 +127,7 @@ export function SentenceSidebar({
             onTensePractice={() => chooseFocus(undefined)}
             onCloze={topic => onOpenTopic ? onOpenTopic(topic) : openClozePractice(locale, topic)}
             onArrange={chooseFocus}
+            onMixedArrange={() => chooseFocus("mixed")}
             onGeneralTopic={topic => {
               const next = selectGeneralTopic(generalFilter, topic);
               onSelect(next, "arrange", next);
@@ -135,13 +140,13 @@ export function SentenceSidebar({
           <span className="sentence-sidebar-summary-label">{t({ en: "Active filter", id: "Filter aktif" })}</span>
           <span className="sentence-sidebar-summary-text" title={summaryText}>{summaryText}</span>
         </div>
-        <button
+        {filter.focus !== "mixed" && <button
           type="button"
           className="sentence-sidebar-customize-btn"
           onClick={onOpenSettings}
         >
           <span>{t({ en: "⚙ Patterns & filters…", id: "⚙ Atur pola & filter…" })}</span>
-        </button>
+        </button>}
       </div>
     </aside>
   );

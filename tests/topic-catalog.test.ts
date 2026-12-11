@@ -97,7 +97,7 @@ test("isian-only topics and general passive/question exercises are not advertise
   assert.equal(passive.sentence.generalConnection?.kind, "transformation");
   assert.ok(passive.sentence.generalConnection?.combinations.every(c => c.mode === "passive"));
   assert.deepEqual(GRAMMAR_PRACTICE_ENTRIES.tensePractice.practiceModes, Object.keys(PRACTICE_MODE_LABELS));
-  assert.deepEqual(GRAMMAR_PRACTICE_ENTRIES.mixedTopics.practiceModes, ["cloze"]);
+  assert.deepEqual(GRAMMAR_PRACTICE_ENTRIES.mixedTopics.practiceModes, ["arrange", "cloze"]);
   const general = getGrammarInventory().tensePractice;
   assert.deepEqual(general.presets.find(p => p.id === "basic")?.combinations, [
     { tense: "presentSimple", mode: "verbal", form: "positive" },

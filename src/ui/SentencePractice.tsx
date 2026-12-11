@@ -174,6 +174,7 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   const en = locale === "en";
   const formsText = en ? `${f.forms.length} ${f.forms.length === 1 ? "form" : "forms"}` : `${f.forms.length} bentuk`;
   const allPatterns = en ? "All patterns" : "Semua pola";
+  if (f.focus === "mixed") return en ? "Mixed · 23 topics (Build sentences)" : "Campuran · 23 topik (Susun kalimat)";
   if (f.focus === "inversion") return `Inversion & Emphasis · ${f.focusPattern === "negativeAdverbial" ? "Never / Rarely / Seldom" : f.focusPattern === "notOnly" ? "Not only … but also" : f.focusPattern === "cleftEmphasis" ? "It-cleft" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "nounClauses") return `Noun Clauses · ${f.focusPattern === "thatClause" ? "that-clause" : f.focusPattern === "whetherClause" ? "whether / if" : f.focusPattern === "whClause" ? "wh-clause" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "phrasalVerbs") return `Phrasal Verbs · ${f.focusPattern === "separableNoun" ? "Separable + noun" : f.focusPattern === "separablePronoun" ? "Separable + pronoun" : f.focusPattern === "inseparable" ? "Inseparable" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
@@ -318,26 +319,27 @@ export function SentencePractice({
   const reason = question.reasonClause;
   const focused = question.focused ? resolveFocused(question.focused, locale) : undefined;
   const focusLabel = relative ? "Relative clause" : reason ? t({ en: "Cause & reason", id: "Sebab dan alasan" }) : focused?.label;
-  const structureFocus = usesStructureBank(filter.focus, filter.focusPattern) ? filter.focus as StructureFocus : undefined;
+  const activeFocus = filter.focus === "mixed" ? (question.mixedFocus as MultiQuizFilter["focus"]) : filter.focus;
+  const structureFocus = usesStructureBank(activeFocus, filter.focusPattern) ? activeFocus as StructureFocus : undefined;
   const focusGuide = structureFocus
     ? getBasicsTopicGuide(structureFocus === "relativeClause" ? "relatives" : structureFocus === "reasonClause" ? "conjunctions" : structureFocus, locale)
-    : filter.focus === "gerundInfinitive" ? gerundGuide({ ...filter, focusPattern: question.focused?.pattern ?? filter.focusPattern }, locale)
-    : filter.focus === "comparisons" ? getBasicsTopicGuide("comparatives", locale)
-    : filter.focus === "inversion" ? getBasicsTopicGuide("inversion", locale)
-    : filter.focus === "nounClauses" ? getBasicsTopicGuide("nounClauses", locale)
-    : filter.focus === "phrasalVerbs" ? getBasicsTopicGuide("phrasalVerbs", locale)
-    : filter.focus === "determiners" ? getBasicsTopicGuide("determiners", locale)
-    : filter.focus === "questions" ? getBasicsTopicGuide("questions", locale)
-    : filter.focus === "pronouns" ? getBasicsTopicGuide("pronouns", locale)
-    : filter.focus === "plurals" ? getBasicsTopicGuide("plurals", locale)
-    : filter.focus === "articles" ? getBasicsTopicGuide("articles", locale)
-    : filter.focus === "timePrepositions" ? getBasicsTopicGuide("prepositions", locale)
-    : filter.focus === "modals" ? getBasicsTopicGuide("modals", locale)
-    : filter.focus === "conditionals" ? getBasicsTopicGuide("conditionals", locale)
-    : filter.focus === "quantifiers" ? getBasicsTopicGuide("quantifiers", locale)
-    : filter.focus === "frequencyAdverbs" ? getBasicsTopicGuide("adjectives", locale)
-    : filter.focus === "relativeClause" ? getBasicsTopicGuide("relatives", locale)
-    : filter.focus === "reasonClause" ? getBasicsTopicGuide("conjunctions", locale) : undefined;
+    : activeFocus === "gerundInfinitive" ? gerundGuide({ ...filter, focusPattern: question.focused?.pattern ?? filter.focusPattern }, locale)
+    : activeFocus === "comparisons" ? getBasicsTopicGuide("comparatives", locale)
+    : activeFocus === "inversion" ? getBasicsTopicGuide("inversion", locale)
+    : activeFocus === "nounClauses" ? getBasicsTopicGuide("nounClauses", locale)
+    : activeFocus === "phrasalVerbs" ? getBasicsTopicGuide("phrasalVerbs", locale)
+    : activeFocus === "determiners" ? getBasicsTopicGuide("determiners", locale)
+    : activeFocus === "questions" ? getBasicsTopicGuide("questions", locale)
+    : activeFocus === "pronouns" ? getBasicsTopicGuide("pronouns", locale)
+    : activeFocus === "plurals" ? getBasicsTopicGuide("plurals", locale)
+    : activeFocus === "articles" ? getBasicsTopicGuide("articles", locale)
+    : activeFocus === "timePrepositions" ? getBasicsTopicGuide("prepositions", locale)
+    : activeFocus === "modals" ? getBasicsTopicGuide("modals", locale)
+    : activeFocus === "conditionals" ? getBasicsTopicGuide("conditionals", locale)
+    : activeFocus === "quantifiers" ? getBasicsTopicGuide("quantifiers", locale)
+    : activeFocus === "frequencyAdverbs" ? getBasicsTopicGuide("adjectives", locale)
+    : activeFocus === "relativeClause" ? getBasicsTopicGuide("relatives", locale)
+    : activeFocus === "reasonClause" ? getBasicsTopicGuide("conjunctions", locale) : undefined;
   const translation = activePracticeMode === "translate" ? sentenceTranslation(question) : null;
   const relativeFeedback = relative && <p className="basics-explanation">
     {locale === "en" ? (

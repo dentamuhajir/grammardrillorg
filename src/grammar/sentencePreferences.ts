@@ -19,9 +19,10 @@ export interface SentenceSettings {
 const modes = ["verbal", "nominal", "passive"] as const;
 const forms = ["positive", "negative", "yesNoQuestion", "whQuestion"] as const;
 const practiceModes = ["arrange", "context", "translate"] as const;
-const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
+const focuses = [...SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value)), "mixed" as const];
 const patternValues = (items: readonly { value: string }[]) => items.map(item => item.value);
 const patterns: Record<NonNullable<MultiQuizFilter["focus"]>, readonly string[]> = {
+  mixed: [],
   inversion: patternValues(FOCUS_PATTERNS.inversion),
   nounClauses: patternValues(FOCUS_PATTERNS.nounClauses),
   phrasalVerbs: patternValues(FOCUS_PATTERNS.phrasalVerbs),
@@ -62,7 +63,7 @@ function optionalChoice<T extends string>(value: unknown, allowed: readonly T[])
  * Check both their shape and the engine's currently supported combinations. */
 export function readSentenceFilter(value: unknown): MultiQuizFilter | undefined {
   if (!record(value)) return;
-  const tenses = choices(value.tenses, TENSE_ORDER, value.focus === "modals" || value.focus === "conditionals");
+  const tenses = choices(value.tenses, TENSE_ORDER, value.focus === "modals" || value.focus === "conditionals" || value.focus === "mixed");
   const selectedModes = choices(value.modes, modes);
   const selectedForms = choices(value.forms, forms);
   if (!tenses || !selectedModes || !selectedForms || typeof value.includeRare !== "boolean"

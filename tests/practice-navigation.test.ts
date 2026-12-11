@@ -464,6 +464,8 @@ test("desktop App connects canonical topic choices to existing exercises while k
     assert.equal(env.location.pathname, "/sentences/articles/build/articles");
     assert.ok(button(r, "Build sentences"));
     choose(r, "all");
+    assert.equal(env.location.pathname, "/sentences/mixed/build");
+    click(button(r, "Fill in"));
     assert.equal(env.location.pathname, "/sentences/mixed");
     choose(r, "passiveVoice");
     click(byClass(r, "grammar-related-practice")[0]);

@@ -180,4 +180,6 @@ export interface Question {
   activePrompt?: string;
   /** True for grammatically valid but rarely-used forms (hidden from "All"). */
   rare?: boolean;
+  /** Source topic focus when generated inside Mixed Build Sentences. */
+  mixedFocus?: string;
 }

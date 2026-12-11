@@ -1,6 +1,12 @@
 ﻿# Catatan ketersediaan dan rencana susun kalimat
 
-Pemeriksaan katalog latihan, 12 Desember 2026. **Mixed topics** mencampur soal fill in dari 28 topik; susun kalimat dipilih per topik atau melalui latihan tense. Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
+Pemeriksaan katalog latihan, 12 Desember 2026. **Campuran Topik (Mixed topics)** kini default ke **Susun kalimat** (mengacak seluruh 23 fokus *Build Sentence*), sambil tetap menyediakan **Isian** (28 topik penuh). Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
+
+## Keputusan produk & batas tahap (12 Desember 2026)
+
+- **Batas fokus saat ini: 23 dari 28 topik** memiliki *Build Sentence* (semua topik yang kuat di *word order*, termasuk `determiners`, `phrasalVerbs`, `nounClauses`, dan `inversion`, sudah masuk). Lima topik sisa (`agreement`, `passiveVoice`, `participles`, `ellipsis`, `collocations`) ditunda dulu — `agreement` sudah punya generator isian 276 variasi, `passiveVoice` sudah punya transformasi di Latihan Tense, dan `collocations`/`ellipsis` paling pas di mode Isian.
+- **`Latihan Tense` dan `Campuran Topik` tetap dipisah:** `Latihan Tense` fokus ke 12 tense + Paket Cepat + mode Susun/Konteks/Terjemahkan; `Campuran Topik` fokus ke pengacakan pola grammar lintas topik.
+- **Default *Build Sentence*, tanpa menghapus *Fill-in*:** memilih topik yang memiliki fokus susun maupun memilih **Campuran Topik** langsung membuka **Susun kalimat** sebagai default. Mode **Isian** tetap dipertahankan sebagai pilihan sekunder karena banyak aturan penting (736 soal bank + 276 agreement) belum semuanya dicakup oleh *Build Sentence*.
 
 ## Sudah memiliki fill in dan fokus susun kalimat (23)
 

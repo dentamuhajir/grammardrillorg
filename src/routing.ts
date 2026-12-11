@@ -8,6 +8,7 @@ import {
   type PRACTICE_LABELS,
 } from "./grammar/labels";
 import { getSentenceFocusGroups, SENTENCE_FOCUS_GROUPS } from "./grammar/sentenceSettings";
+import type { LegacySentenceFocus } from "./grammar/topicCatalog";
 import { getTenseGuide } from "./grammar/tenseGuides";
 import type { Tense } from "./grammar/types";
 import type { PlaybookId } from "./grammar/playbooks";
@@ -67,15 +68,15 @@ export const TOPIC_SLUGS: Record<BasicsTopic, string> = Object.fromEntries(
   BASICS_TOPICS.map((topic) => [topic, camelToKebab(topic)]),
 ) as Record<BasicsTopic, string>;
 
-export const SENTENCE_FOCUSES: SentenceFocus[] = SENTENCE_FOCUS_GROUPS.flatMap((group) =>
+export const SENTENCE_FOCUSES: LegacySentenceFocus[] = SENTENCE_FOCUS_GROUPS.flatMap((group) =>
   group.items
     .map((item) => item.value)
-    .filter((value): value is SentenceFocus => value !== undefined),
+    .filter((value): value is LegacySentenceFocus => value !== undefined && value !== "mixed"),
 );
 
-export const FOCUS_SLUGS: Record<SentenceFocus, string> = Object.fromEntries(
+export const FOCUS_SLUGS: Record<LegacySentenceFocus, string> = Object.fromEntries(
   SENTENCE_FOCUSES.map((focus) => [focus, camelToKebab(focus)]),
-) as Record<SentenceFocus, string>;
+) as Record<LegacySentenceFocus, string>;
 
 export const PLAYBOOK_SLUGS: Record<PlaybookId, string> = Object.fromEntries(
   PLAYBOOK_META.map((playbook) => [playbook.id, playbook.id]),
@@ -115,7 +116,7 @@ export function isBasicsTopicId(value: unknown): value is BasicsTopic {
 }
 
 export function isSentenceFocusId(value: unknown): value is SentenceFocus {
-  return typeof value === "string" && Object.prototype.hasOwnProperty.call(FOCUS_SLUGS, value);
+  return value === "mixed" || typeof value === "string" && Object.prototype.hasOwnProperty.call(FOCUS_SLUGS, value);
 }
 
 export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description: LocalizedText }> = {
@@ -437,6 +438,18 @@ export function getRouteMeta(
         };
   }
 
+  if (mode === "sentences" && detail === "mixed") {
+    return locale === "en"
+      ? {
+          title: "Mixed Topics — Sentence Practice | Grammar Drill",
+          description: "Random sentence-building practice across 23 English grammar topics on Grammar Drill.",
+        }
+      : {
+          title: "Campuran Topik — Susun Kalimat | Grammar Drill",
+          description: "Latihan susun kalimat acak lintas 23 topik grammar bahasa Inggris di Grammar Drill.",
+        };
+  }
+
   if (mode === "sentences" && isSentenceFocusId(detail)) {
     const focusItem = getSentenceFocusGroups(locale)
       .flatMap((group) => group.items)
@@ -503,7 +516,11 @@ export function getRouteStructuredData(
       .flatMap((group) => group.items)
       .find((item) => item.value === detail);
     breadcrumbs.push({ name: hubLabel, url: toUrl("sentences") });
-    if (focusItem) breadcrumbs.push({ name: focusItem.label, url: pageUrl });
+    if (detail === "mixed") {
+      breadcrumbs.push({ name: locale === "en" ? "Mixed topics" : "Campuran Topik", url: pageUrl });
+    } else if (focusItem) {
+      breadcrumbs.push({ name: focusItem.label, url: pageUrl });
+    }
     learningResourceType = "Interactive Sentence Builder";
   } else if (mode === "articles") {
     breadcrumbs.push({ name: "Reading Lab", url: pageUrl });
