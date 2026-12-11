@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 20);
-  assert.equal(new Set(focuses).size, 20);
+  assert.equal(focuses.length, 21);
+  assert.equal(new Set(focuses).size, 21);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -2219,4 +2219,51 @@ test("Question Formation cycles direct, tag and indirect patterns through three 
     } else assert.match(q.answer, /^(What|Where|When|Who) (do|does|did|will) /);
   }
   assert.equal(seen.size, 27);
+});
+
+test("Determiner focus cycles near and far demonstratives across three simple tenses, verbal/nominal modes, and P/N/Q forms", () => {
+  const filter: MultiQuizFilter = { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "determiners"),
+    tenses: ["presentSimple", "pastSimple", "futureSimple"], modes: ["verbal", "nominal"], forms: ["positive", "negative", "yesNoQuestion"] };
+  assert.equal(quizCombinations(filter).length, 18);
+  for (const pattern of ["demonstrativeNear", "demonstrativeFar"] as const) {
+    const next = createQuestionCycle({ ...filter, focusPattern: pattern });
+    const seen = new Set<string>();
+    for (let i = 0; i < 18; i++) {
+      const q = next();
+      seen.add(`${q.tense}:${q.mode}:${q.form}`);
+      assert.ok(q.focused!.rows[0].detail.includes(TENSE_LABELS[q.tense]));
+      assert.ok(q.focused!.rows[0].detail.includes(FORM_LABELS[q.form]));
+      assert.ok(q.focused!.instruction && q.focused!.en!.instruction);
+      assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+      const guide = sentenceGuide(q);
+      assert.equal(normalize(guide.parts.map(part => part.text).join(" ")), normalize(q.answer));
+      if (pattern === "demonstrativeNear") {
+        assert.match(q.answer, /\b(this|these)\b/i);
+        const wrong = q.answer.replace(/\bthis\b/i, "that").replace(/\bthese\b/i, "those");
+        assert.equal(checkAnswer(q, wrong).correct, false, wrong);
+      } else {
+        assert.match(q.answer, /\b(that|those)\b/i);
+        const wrong = q.answer.replace(/\bthat\b/i, "this").replace(/\bthose\b/i, "these");
+        assert.equal(checkAnswer(q, wrong).correct, false, wrong);
+      }
+      if (q.form === "negative") {
+        const contracted = q.answer.replace(/does not/i, "doesn't").replace(/do not/i, "don't")
+          .replace(/did not/i, "didn't").replace(/will not/i, "won't")
+          .replace(/is not/i, "isn't").replace(/are not/i, "aren't")
+          .replace(/was not/i, "wasn't").replace(/were not/i, "weren't");
+        assert.ok(checkAnswer(q, contracted).correct, contracted);
+      }
+      if (q.form === "yesNoQuestion") {
+        assert.match(q.answer, q.mode === "verbal" ? /^(Do|Does|Did|Will) / : /^(Is|Are|Was|Were|Will) /);
+      }
+    }
+    assert.equal(seen.size, 18);
+  }
+  const markup = renderToStaticMarkup(createElement(SentenceFilters, {
+    filter, generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
+  }));
+  assert.match(markup, /this \/ these \(dekat\)/);
+  assert.match(markup, /that \/ those \(jauh\)/);
+  assert.match(markup.match(/<button\b[^>]*>Passive[^<]*<\/button>/)![0], /disabled/);
+  assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
 });

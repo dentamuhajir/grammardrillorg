@@ -1,3 +1,4 @@
+import { DETERMINER_PATTERNS, type DeterminerPattern } from "./determinerSentences";
 import { QUESTION_PATTERNS, type QuestionPattern } from "./questionSentences";
 import { PRONOUN_PATTERNS, type PronounPattern } from "./pronounSentences";
 import { conjugateNominal, conjugatePassive, conjugateVerbal, nominalClusters, passiveClusters, verbalClusters } from "./engine";
@@ -9,8 +10,9 @@ import { GERUND_PATTERNS, type GerundPattern } from "./gerundSentences";
 import { COMPARISON_PATTERNS } from "./comparisonSentences";
 import { TIME_PREPOSITION_PATTERNS } from "./timePrepositionSentences";
 
-export type FocusPattern = QuestionPattern | PronounPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "usually" | "often" | "always" | "can" | "should" | "must";
+export type FocusPattern = DeterminerPattern | QuestionPattern | PronounPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "usually" | "often" | "always" | "can" | "should" | "must";
 export const FOCUS_PATTERNS = {
+  determiners: DETERMINER_PATTERNS,
   questions: QUESTION_PATTERNS,
   pronouns: PRONOUN_PATTERNS,
   plurals: [{ value: "nounSingular", label: "Singular" }, { value: "nounPlural", label: "Plural" }],

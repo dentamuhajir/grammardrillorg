@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **15 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
+Cakupan: **28 topik**, **6 kategori**, **20 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -15,12 +15,12 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | --- | --- | --- | --- | --- | --- |
 | Struktur kalimat & pertanyaan | `sentenceStructure` | 10/10 | - | `sentenceStructure` | - |
 | Struktur kalimat & pertanyaan | `thereIt` | 12/12 | - | `thereIt` | - |
-| Struktur kalimat & pertanyaan | `questions` | 36/36 | - | - | assembly |
+| Struktur kalimat & pertanyaan | `questions` | 36/36 | - | `questions` | assembly |
 | Struktur kalimat & pertanyaan | `reportedSpeech` | 17/17 | - | `reportedSpeech` | - |
-| Kata benda & penentu | `articles` | 36/36 | - | - | - |
-| Kata benda & penentu | `plurals` | 34/34 | - | - | - |
-| Kata benda & penentu | `pronouns` | 34/34 | - | - | - |
-| Kata benda & penentu | `determiners` | 18/18 | - | - | - |
+| Kata benda & penentu | `articles` | 36/36 | - | `articles` | - |
+| Kata benda & penentu | `plurals` | 34/34 | - | `plurals` | - |
+| Kata benda & penentu | `pronouns` | 34/34 | - | `pronouns` | - |
+| Kata benda & penentu | `determiners` | 18/18 | - | `determiners` | - |
 | Kata benda & penentu | `quantifiers` | 33/33 | - | `quantifiers` | - |
 | Kata kerja & pola verb | `agreement` | 21/22 | 276 | - | - |
 | Kata kerja & pola verb | `modals` | 34/34 | - | `modals` | - |
@@ -117,7 +117,7 @@ Sumber: Bank melalui [structureSentences.ts](../src/grammar/structureSentences.t
 
 ## Question Formation (`questions`)
 
-Tujuh pilihan pola pada isian; Latihan Tense hanya terkait pertanyaan langsung Yes/No dan WH yang didukung generator umum.
+Susun WH langsung, question tags verbal, serta indirect where dan whether/if pada tiga Simple tense.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -128,6 +128,23 @@ Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (8), [basi
 Aturan pada bank isian: Question tags; Question tag khusus · I am → aren't I?; Question tag khusus · Let's → shall we?; Question tag dengan kata bermakna negatif (never/hardly); Question tag untuk Everyone / Somebody → they; Question tag untuk kalimat perintah (Imperative); Question Formation; Pertanyaan negatif; Pertanyaan tidak langsung; Pengantar opini · Do you think…?; Konfirmasi · You’re leaving?; Rencana · be going to.
 
 Pilihan pola isian: `direct` (11), `negative` (4), `indirect` (4), `opinion` (3), `tags` (8), `confirmation` (3), `plans` (3).
+
+### Fokus `questions`
+
+Sumber: Generator melalui [questionSentences.ts](../src/grammar/questionSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| questionWhat | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| questionWhere | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| questionWhen | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| questionWhoSubject | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| questionWhoObject | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| tagPositive | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| tagNegative | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| indirectWh | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
+| indirectYesNo | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
 
 Kaitan Latihan Tense: **assembly**, 56 kombinasi umum; 64 bila kombinasi langka disertakan. Ini bukan fokus khusus untuk seluruh aturan topik.
 
@@ -156,7 +173,7 @@ Sumber: Bank melalui [structureSentences.ts](../src/grammar/structureSentences.t
 
 ## Articles (`articles`)
 
-Isian a/an/the/tanpa artikel dengan konteks; belum ada fokus susun Articles khusus.
+Susun a/an/the untuk noun tunggal dengan konteks; Present Simple verbal positif. Tanpa artikel dan penggunaan lain tetap pada isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -166,11 +183,19 @@ Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (29), [basics/
 
 Aturan pada bank isian: A / an · bunyi awal; The · sudah disebut; The · satu-satunya (unik); Tanpa artikel · bahasa; Tanpa artikel · jamak umum; Institutional noun · in hospital / at school (fungsi utama); Institutional noun · the hospital (sebagai gedung spesifik); Alat musik · play the + instrument; Nama olahraga · tanpa artikel; Geografi · sungai, samudra & pegunungan (the); Geografi · gunung tunggal & danau tunggal (-); The + Adjective · kelompok masyarakat (jamak).
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `articles`
+
+Sumber: Generator melalui [articleSentences.ts](../src/grammar/articleSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple | verbal | positive | 1 | 0 |
+| articleIndefinite | Generator | - | presentSimple | verbal | positive | 1 | 0 |
+| articleDefinite | Generator | - | presentSimple | verbal | positive | 1 | 0 |
 
 ## Singular & Plural (`plurals`)
 
-Isian bentuk noun dan sebagian agreement; belum ada fokus susun plural khusus.
+Susun noun singular/plural sebagai objek berdasarkan jumlah; Present/Past/Future Simple verbal positif, negatif, dan Yes/No. Agreement subjek tetap pada latihan lain.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -180,11 +205,19 @@ Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (24), [basics/
 
 Aturan pada bank isian: Tunggal; Jamak; Subject–verb agreement; Uncountable noun · furniture / luggage / equipment; Uncountable noun · luggage / baggage; Always-plural noun · police; Benda berpasangan (-s) · scissors / trousers / glasses; Nama bidang ilmu berakhiran -ics · tunggal; Compound adjective berangka · selalu tunggal; Singular & Plural.
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `plurals`
+
+Sumber: Generator melalui [pluralSentences.ts](../src/grammar/pluralSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| nounSingular | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| nounPlural | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
 ## Pronouns & Possessives (`pronouns`)
 
-Isian pronoun, kepemilikan, dan reflexive; belum ada fokus susun dengan rujukan orang/benda khusus.
+Susun subject/object pronoun dan possessive determiner dengan rujukan orang; tiga Simple tense verbal positif/negatif/Yes-No. Reflexive tetap pada isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -194,11 +227,20 @@ Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (23), [basics/
 
 Aturan pada bank isian: Object pronoun · setelah kata kerja; Object pronoun · setelah preposisi; Possessive adjective · sebelum benda; Possessive pronoun · berdiri sendiri; Reflexive pronoun · diri sendiri; Possessive nouns; Reciprocal pronoun · each other vs themselves; Double possessive · a friend of mine; Indefinite pronoun + adjective (urutan kata); No one / Nothing + kata kerja positif; Pronouns & Possessives.
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `pronouns`
+
+Sumber: Generator melalui [pronounSentences.ts](../src/grammar/pronounSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| pronounSubject | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| pronounObject | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| pronounPossessive | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
 ## Determiners & Demonstratives (`determiners`)
 
-Isian determiner/demonstrative; belum ada fokus susun khusus.
+Susun demonstrative this/that/these/those dengan konteks jarak dan jumlah; tiga Simple tense verbal/nominal positif, negatif, dan Yes/No. Determiner lain tetap pada isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -208,7 +250,15 @@ Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (18). Peme
 
 Aturan pada bank isian: This / these; That / those; Every + singular noun; Each vs Every · dua benda; Both; Neither + singular noun; Either + singular noun; Another + singular noun; Other + plural noun; Others · berdiri sendiri; The other · sisa dari dua; The others · sisa kelompok spesifik; Another + jarak/waktu/uang sebagai satu kesatuan; The whole vs All the; All the vs The whole; No + noun vs None; None of + the/possessive.
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `determiners`
+
+Sumber: Generator melalui [determinerSentences.ts](../src/grammar/determinerSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal, nominal | positive, negative, yesNoQuestion | 18 | 0 |
+| demonstrativeNear | Generator | - | presentSimple, pastSimple, futureSimple | verbal, nominal | positive, negative, yesNoQuestion | 18 | 0 |
+| demonstrativeFar | Generator | - | presentSimple, pastSimple, futureSimple | verbal, nominal | positive, negative, yesNoQuestion | 18 | 0 |
 
 ## Quantifiers (`quantifiers`)
 

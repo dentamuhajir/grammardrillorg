@@ -1,11 +1,12 @@
 ﻿# Catatan ketersediaan dan rencana susun kalimat
 
-Pemeriksaan katalog latihan, 9 Desember 2026. **Mixed topics** mencampur soal fill in dari 28 topik; susun kalimat dipilih per topik atau melalui latihan tense. Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
+Pemeriksaan katalog latihan, 12 Desember 2026. **Mixed topics** mencampur soal fill in dari 28 topik; susun kalimat dipilih per topik atau melalui latihan tense. Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
 
-## Sudah memiliki fill in dan fokus susun kalimat (19)
+## Sudah memiliki fill in dan fokus susun kalimat (20)
 
 | Topik | Catatan cakupan susun |
 | --- | --- |
+| Determiners & Demonstratives | Susun demonstrative this/that/these/those dengan konteks jarak dan jumlah; tiga Simple tense verbal/nominal P/N/Q. |
 | Question Formation | WH langsung, question tags, dan indirect where/whether/if; tiga Simple tense. |
 | Pronouns & Possessives | Subject/object pronoun dan possessive determiner; tiga Simple tense verbal positif/negatif/Yes-No. |
 | Singular & Plural | Susun noun sebagai objek berdasarkan jumlah; tiga Simple tense, verbal positif/negatif/Yes-No. |
@@ -26,15 +27,14 @@ Pemeriksaan katalog latihan, 9 Desember 2026. **Mixed topics** mencampur soal fi
 | Reported Speech | Bank pernyataan, pertanyaan, dan permintaan/larangan; belum transformasi dinamis menyeluruh. |
 | Wishes & Unreal Past | Bank wish dan pola unreal past tertentu. |
 
-## Fill in tanpa fokus susun khusus (9)
+## Fill in tanpa fokus susun khusus (8)
 
 Semua topik berikut memungkinkan dibuatkan latihan susun kalimat. Namun, sejumlah materi memerlukan konteks atau instruksi tambahan supaya target jawaban jelas; tidak semua soal fill in dapat langsung diubah dengan mengacak kata.
 
-| Topik | Kemungkinan dan rancangan awal | Prioritas usulan |
+| Topik | Kemungkinan dan rancangan awal | Prioritas awal |
 | --- | --- | --- |
 | Subject–Verb Agreement | Susun dengan subjek tunggal/jamak dan bentuk verb yang sesuai; lanjutkan ke subjek majemuk dan kasus khusus. Agreement umum sudah muncul di latihan tense, tetapi bukan fokus khusus. | Tinggi |
 | Passive Voice | Susun pasif dari petunjuk tindakan dan objek; lanjutkan transformasi aktif → pasif. Latihan tense sudah memiliki transformasi terkait. | Tinggi |
-| Determiners & Demonstratives | Gunakan konteks jumlah, jarak, atau pilihan untuk menentukan this/these, each/every, dan sebagainya. | Sedang |
 | Noun Clauses | Susun klausa sebagai subjek atau objek, dengan petunjuk makna dan urutan kata; mulai dari what dan whether. | Sedang |
 | Participles & Reduced Clauses | Susun dari dua klausa atau situasi yang sama, lalu bentuk klausa ringkas; perlu petunjuk subjek dan hubungan waktu yang jelas. | Sedang |
 | Inversion & Emphasis | Berikan kalimat dasar dan ekspresi awal seperti never atau not only, lalu susun ulang; pisahkan pola inversion dan cleft. | Sedang |
@@ -42,7 +42,44 @@ Semua topik berikut memungkinkan dibuatkan latihan susun kalimat. Namun, sejumla
 | Collocations & Chunks | Berikan konteks makna dan pilihan pasangan kata, lalu susun kalimat. Perlu data pasangan yang terkurasi agar tidak menerima kombinasi yang tidak alami. | Sedang |
 | Phrasal Verbs & Everyday Expressions | Mulai dari phrasal verb dengan konteks dan objek jelas; data perlu menandai separability serta posisi pronoun. | Sedang |
 
-Prioritas ini adalah usulan berdasarkan kejelasan latihan awal dan manfaat penggunaan ulang pola yang sudah ada, bukan estimasi biaya implementasi. Untuk setiap topik, tentukan cakupan pola, ketersediaan tense dan bentuk, konteks yang membedakan jawaban, serta alternatif jawaban yang benar sebelum memperluas generator. Bank soal terkurasi dapat menjadi langkah awal untuk pola yang sulit digenerasikan secara aman.
+Prioritas awal di tabel ini disusun sebelum fokus baru ditambahkan; urutan terkini ada di bawah. Penilaian awal didasarkan pada kejelasan latihan awal dan manfaat penggunaan ulang pola yang sudah ada, bukan estimasi biaya implementasi. Untuk setiap topik, tentukan cakupan pola, ketersediaan tense dan bentuk, konteks yang membedakan jawaban, serta alternatif jawaban yang benar sebelum memperluas generator. Bank soal terkurasi dapat menjadi langkah awal untuk pola yang sulit digenerasikan secara aman.
+
+## Pilihan dan kombinasi yang tersedia
+
+Ringkasan ini menggambarkan cakupan saat ini, bukan jumlah soal unik. Tiga Simple berarti Present, Past, dan Future Simple; P/N/Q berarti positif, negatif, dan Yes/No Question. Angka perkalian hanya dipakai jika setiap kombinasi tersebut memang ditawarkan. Untuk bank atau pola yang punya batas berbeda, periksa [inventaris rinci](topics-sentences-inventory.md); pilihan pola, tense, jenis, dan bentuk tidak selalu dapat dikalikan bebas. Pada Question Formation, inventaris merangkum bentuk internal sebagai whQuestion, termasuk tag dan indirect; label itu bukan klaim bahwa semuanya WH langsung.
+
+| Topik | Pola dan pilihan saat ini | Batas dan kombinasi |
+| --- | --- | --- |
+| Determiners & Demonstratives | Near (this/these), far (that/those), atau semua. | Tiga Simple, verbal/nominal P/N/Q: 18 kombinasi per pola. Determiner lain (each/every, both/either, another/other) masih isian. |
+| Articles | a/an, the, atau semua. | Present Simple, verbal positif; zero article belum tersedia. |
+| Singular & Plural | Singular atau plural, termasuk regular dan irregular. | Tiga Simple, verbal P/N/Q: 9 kombinasi per kelompok noun. Noun sasaran sebagai objek. |
+| Pronouns & Possessives | Subject pronoun, object pronoun, possessive determiner. | Tiga Simple, verbal P/N/Q: 27 kombinasi pola/tense/bentuk. Mine dan reflexive belum tersedia. |
+| Question Formation | Lima WH langsung; dua question tag; indirect where dan whether/if. | Tiga Simple: 9 pola x 3 = 27 kombinasi. Pada indirect, tense untuk klausa di dalam pertanyaan. |
+| Sentence Structure & Word Order | Pola struktur dan posisi keterangan dari bank. | Pilihan tense dan bentuk bergantung butir dan pola; tidak semua kombinasi tersedia. |
+| There & It | Keberadaan, cuaca, waktu, evaluasi. | Bank per pola, dengan Present/Past dan bentuk yang tersedia pada masing-masing butir. |
+| Quantifiers | Much, many, some/any, a few/a little. | Tiga Simple; verbal/nominal/passive dan P/N/Q bergantung pola. Some/any negatif dibatasi verbal. |
+| Comparatives & Superlatives | Comparative dan superlative dari data pembanding. | Tiga Simple, nominal P/N/Q: 9 kombinasi per pola. |
+| Adjectives & Adverbs | Frequency adverbs usually, often, always. | Simple dan Perfect Simple pada present/past/future; verbal/nominal P/N/Q. Manner dan place belum masuk fokus ini. |
+| Prepositions | Preposisi waktu at/on/in atau tanpa preposisi; filter kelompok waktu. | Tiga Simple, verbal P/N/Q bila bahan mendukung. Preposisi tempat belum tersedia. |
+| Gerund & Infinitive | Keluarga gerund, infinitive, perbandingan makna, dan pola lanjutan. | Pola, tense, jenis dan bentuk saling membatasi; gunakan inventaris rinci, bukan perkalian bebas. |
+| Relative Clauses | Sisipan who/which dan bank defining clause. | Tense berlaku pada klausa utama; pilihan jenis dan bentuk bergantung pola serta pengecualian engine. |
+| Modals | Enam fungsi, waktu/konteks, pola modal, dan bentuk. | Kombinasi fungsi/waktu/pola/bentuk dibatasi makna; bukan pilihan 12 tense bebas. |
+| Conjunctions | Because, when, before, after, although dan pola bank. | Present/Past Simple; cakupan bentuk bergantung pola. Jalur because tanpa pola positif. |
+| Conditionals | Zero, first, second, third. | Jenis menentukan pasangan tense; hasil positif/negatif/Yes-No sesuai pola. Mixed belum tersedia. |
+| Used to, Would & Be Used to | Bank used to, be used to, get used to. | Tense/jenis/bentuk mengikuti butir; would untuk kebiasaan masih isian. |
+| Causative Verbs | Bank have/get/make/let. | Kombinasi tense/jenis/bentuk mengikuti butir, tidak lengkap secara bebas. |
+| Reported Speech | Bank pernyataan, pertanyaan, permintaan/larangan. | Pilihan mengikuti butir; transformasi dinamis menyeluruh belum tersedia. |
+| Wishes & Unreal Past | Bank wish dan pola unreal past tertentu. | Pilihan mengikuti butir; bentuk lampau dapat menyatakan makna tidak nyata sekarang. |
+
+## Urutan prioritas yang diusulkan
+
+1. **Phrasal Verbs & Everyday Expressions**: mulai dari pasangan terkurasi, dengan makna, objek, dan posisi pronoun yang jelas. Perlu metadata separable/inseparable sebelum memperluas kombinasi.
+2. **Noun Clauses**: susun embedded question dan klausa what/whether untuk melatih urutan kata pernyataan.
+3. **Subject-Verb Agreement khusus**: dahulukan kasus seperti everyone, subjek majemuk, dan noun utama dalam frasa; agreement sederhana sudah muncul di Latihan Tense.
+4. **Passive Voice khusus**: prioritaskan pola yang menambah manfaat di luar transformasi pasif yang sudah ada pada Latihan Tense.
+5. **Participles & Reduced Clauses, Inversion & Emphasis, Ellipsis & Substitution, Collocations & Chunks**: urutkan menurut kesiapan konteks, data, dan checker.
+
+Prioritas perluasan fokus yang sudah ada: preposisi tempat; manner/place adverbs; zero article; possessive pronouns dan reflexives. Pengurutan ini usulan pembelajaran, bukan estimasi waktu atau komitmen bahwa semua kombinasi mudah digenerasikan.
 
 ## Sumber pemeriksaan
 

@@ -1,3 +1,4 @@
+import { buildDeterminerQuestion, DETERMINER_FORMS, DETERMINER_MODES, DETERMINER_PATTERNS, DETERMINER_TENSES } from "./determinerSentences";
 import { buildDirectQuestion, QUESTION_PATTERNS, QUESTION_TENSES, type QuestionPattern } from "./questionSentences";
 import { buildPronounQuestion, PRONOUN_FORMS, PRONOUN_PATTERNS, PRONOUN_TENSES, type PronounPattern } from "./pronounSentences";
 import { buildPluralQuestion, PLURAL_FORMS, PLURAL_TENSES } from "./pluralSentences";
@@ -63,7 +64,7 @@ export const DEFAULT_FILTER: QuizFilter = {
 
 export interface MultiQuizFilter extends ModalSelection {
   gerundFamily?: GerundFamily;
-  focus?: "questions" | "pronouns" | "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
+  focus?: "determiners" | "questions" | "pronouns" | "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
   focusPattern?: FocusPattern;
   tenses: Tense[];
   modes: Mode[];
@@ -89,6 +90,12 @@ export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
 interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
+  if (filter.focus === "determiners") {
+    if (filter.focusPattern && !DETERMINER_PATTERNS.some(p => p.value === filter.focusPattern)) return [];
+    return filter.tenses.filter(t => DETERMINER_TENSES.includes(t)).flatMap(tense =>
+      filter.modes.filter(m => DETERMINER_MODES.includes(m)).flatMap(mode =>
+        filter.forms.filter(f => DETERMINER_FORMS.includes(f)).map(form => ({ tense, mode, form }))));
+  }
   if (filter.focus === "questions") {
     if (!filter.modes.includes("verbal") || !filter.forms.includes("whQuestion")) return [];
     return QUESTION_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern).flatMap(pattern =>
@@ -185,6 +192,11 @@ export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
     const combination = remaining.pop()!;
     previous = combination;
     const {tense, mode, form} = combination;
+    if (filter.focus === "determiners") {
+      const question = buildDeterminerQuestion(tense, mode, form, filter.focusPattern, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
     if (filter.focus === "questions") {
       const question = buildDirectQuestion(tense, combination.questionPattern!, previousFocusedAnswer);
       previousFocusedAnswer = question.answer;

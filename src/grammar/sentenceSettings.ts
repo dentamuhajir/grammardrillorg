@@ -1,4 +1,5 @@
 import { DEFAULT_MULTI_FILTER, quizCombinations, type MultiQuizFilter } from "./generator";
+import { DETERMINER_FORMS, DETERMINER_MODES, DETERMINER_TENSES } from "./determinerSentences";
 import { FOCUSED_FORMS, QUANTIFIER_TENSES } from "./focusedSentences";
 import { FREQUENCY_FORMS, FREQUENCY_MODES, FREQUENCY_TENSES } from "./frequencySentences";
 import { structureItems, type StructureFocus } from "./structureSentences";
@@ -63,6 +64,7 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: "articles", label: "Articles", sublabel: "a, an & the dalam konteks" },
     { value: "plurals", label: "Singular & Plural", sublabel: "Bentuk noun berdasarkan jumlah" },
     { value: "pronouns", label: "Pronouns & Possessives", sublabel: "Subjek, objek, dan kepemilikan" },
+    { value: "determiners", label: "Determiners & Demonstratives", sublabel: "this, that, these & those dalam konteks" },
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Kebiasaan dulu vs terbiasa sekarang" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Menyuruh / meminta (have, get, make)" },
@@ -92,6 +94,7 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: "articles", label: "Articles", sublabel: "a, an & the in context" },
     { value: "plurals", label: "Singular & Plural", sublabel: "Noun forms by quantity" },
     { value: "pronouns", label: "Pronouns & Possessives", sublabel: "Subject, object, and possession" },
+    { value: "determiners", label: "Determiners & Demonstratives", sublabel: "this, that, these & those in context" },
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Past habits vs being accustomed now" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Have, get, and make patterns" },
@@ -149,6 +152,10 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     }
     return next;
   }
+  if (focus === "determiners") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, DETERMINER_TENSES),
+    modes: retain(current.modes, DETERMINER_MODES),
+    forms: retain(current.forms, DETERMINER_FORMS) };
   if (focus === "questions") return { ...current, focus, focusPattern: undefined, tenses: ["presentSimple"], modes: ["verbal"], forms: ["whQuestion"] };
   if (focus === "articles" || focus === "plurals" || focus === "pronouns") return { ...current, focus, focusPattern: undefined, tenses: ["presentSimple"], modes: ["verbal"], forms: ["positive"] };
   if (focus === "modals") return { ...current, focus, focusPattern: undefined, modalFunction: "ability", modalTime: "present",
