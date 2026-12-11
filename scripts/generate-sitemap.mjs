@@ -6,7 +6,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const base = process.env.DEPLOY_TARGET === "ghpages" ? "/grammar-app-quiz/" : "/";
 const origin = new URL(process.env.SITE_URL || "https://www.grammardrill.org").origin;
-const lastmod = new Date().toISOString().slice(0, 10);
 
 await mkdir(join(root, ".tmp"), { recursive: true });
 const bundleFile = join(root, ".tmp", `sitemap-gen-${process.pid}-${Date.now()}.mjs`);
@@ -100,7 +99,6 @@ try {
       entries.push(
         `  <url>\n` +
         `    <loc>${xmlEscape(loc)}</loc>\n` +
-        `    <lastmod>${lastmod}</lastmod>\n` +
         `    <changefreq>${pair.changefreq}</changefreq>\n` +
         `    <priority>${pair.priority}</priority>\n` +
         `    <xhtml:link rel="alternate" hreflang="en" href="${xmlEscape(enUrl)}" />\n` +
