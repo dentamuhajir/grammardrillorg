@@ -1,4 +1,5 @@
 import { DEFAULT_MULTI_FILTER, quizCombinations, type MultiQuizFilter } from "./generator";
+import { NOUN_CLAUSE_FORMS, NOUN_CLAUSE_TENSES } from "./nounClauseSentences";
 import { PHRASAL_VERB_FORMS, PHRASAL_VERB_TENSES } from "./phrasalVerbSentences";
 import { DETERMINER_FORMS, DETERMINER_MODES, DETERMINER_TENSES } from "./determinerSentences";
 import { FOCUSED_FORMS, QUANTIFIER_TENSES } from "./focusedSentences";
@@ -73,6 +74,7 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
   ] },
   { label: "Hubungan antarklausa", items: [
     { value: "relativeClause", label: "Relative clause", sublabel: "Sisipan penjelas who, which & that" },
+    { value: "nounClauses", label: "Noun Clauses", sublabel: "that, whether/if & wh-clause urutan pernyataan" },
     { value: "reasonClause", label: "Penghubung antarklausa", sublabel: "Because, although, when, before, after" },
     { value: "conditionals", label: "If / Conditionals", sublabel: "Kalimat pengandaian tipe 0–3" },
     { value: "reportedSpeech", label: "Reported & Indirect Speech", sublabel: "Kalimat tidak langsung (said / asked)" },
@@ -104,6 +106,7 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
   ] },
   { label: "Clause connections", items: [
     { value: "relativeClause", label: "Relative Clauses", sublabel: "Who, which & that clauses" },
+    { value: "nounClauses", label: "Noun Clauses", sublabel: "that, whether/if & statement-order wh-clauses" },
     { value: "reasonClause", label: "Clause Connectors", sublabel: "Because, although, when, before, after" },
     { value: "conditionals", label: "If / Conditionals", sublabel: "Type 0–3 conditional sentences" },
     { value: "reportedSpeech", label: "Reported & Indirect Speech", sublabel: "Indirect statements & questions (said / asked)" },
@@ -155,6 +158,10 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     }
     return next;
   }
+  if (focus === "nounClauses") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, NOUN_CLAUSE_TENSES),
+    modes: ["verbal"],
+    forms: retain(current.forms, NOUN_CLAUSE_FORMS) };
   if (focus === "phrasalVerbs") return { ...current, focus, focusPattern: undefined,
     tenses: retain(current.tenses, PHRASAL_VERB_TENSES),
     modes: ["verbal"],

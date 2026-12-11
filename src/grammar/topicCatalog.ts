@@ -43,6 +43,7 @@ interface SentenceTopicBinding {
 
 /** Keep canonical Topics IDs: Articles/API records and Playbooks already store them. */
 export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, SentenceTopicBinding>> = {
+  nounClauses: { topicId: "nounClauses", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["nounClauseSentences.ts"] },
   phrasalVerbs: { topicId: "phrasalVerbs", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["phrasalVerbSentences.ts"] },
   determiners: { topicId: "determiners", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["determinerSentences.ts"] },
   questions: { topicId: "questions", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["questionSentences.ts"] },
@@ -93,7 +94,7 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   causatives: "Bank have/get/make/let; cakupan tense/jenis/bentuk mengikuti item, bukan perkalian semua filter.",
   determiners: "Susun demonstrative this/that/these/those dengan konteks jarak dan jumlah; tiga Simple tense verbal/nominal positif, negatif, dan Yes/No. Determiner lain tetap pada isian.",
   reportedSpeech: "Bank pernyataan, pertanyaan, dan permintaan/larangan; belum ada transformasi dinamis untuk seluruh konteks pelaporan.",
-  nounClauses: "Isian noun clauses termasuk mandative subjunctive; belum ada fokus susun khusus.",
+  nounClauses: "Susun that-clause, whether/if, dan wh-clause dengan urutan pernyataan pada tiga Simple tense; mandative subjunctive tetap pada isian.",
   participles: "Isian participles/reduced clauses; belum ada fokus susun atau transformasi khusus.",
   inversion: "Isian inversion/emphasis; belum ada fokus susun atau transformasi khusus.",
 };

@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **21 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
+Cakupan: **28 topik**, **6 kategori**, **22 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -33,7 +33,7 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Kata sifat, keterangan & preposisi | `prepositions` | 49/49 | - | `timePrepositions` | - |
 | Klausa & pengandaian | `conjunctions` | 30/30 | - | `reasonClause` | - |
 | Klausa & pengandaian | `relatives` | 39/39 | - | `relativeClause` | - |
-| Klausa & pengandaian | `nounClauses` | 19/19 | - | - | - |
+| Klausa & pengandaian | `nounClauses` | 19/19 | - | `nounClauses` | - |
 | Klausa & pengandaian | `conditionals` | 29/29 | - | `conditionals` | - |
 | Klausa & pengandaian | `wishes` | 16/16 | - | `wishes` | - |
 | Struktur lanjutan & ungkapan | `participles` | 15/15 | - | - | - |
@@ -598,7 +598,7 @@ Sumber: Campuran melalui [relativeSentences.ts](../src/grammar/relativeSentences
 
 ## Noun Clauses (`nounClauses`)
 
-Isian noun clauses termasuk mandative subjunctive; belum ada fokus susun khusus.
+Susun that-clause, whether/if, dan wh-clause dengan urutan pernyataan pada tiga Simple tense; mandative subjunctive tetap pada isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -608,7 +608,16 @@ Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (11), [bas
 
 Aturan pada bank isian: Indirect question; Whether; What clause; Urutan kata dalam Noun Clause; That-clause sebagai subjek kalimat; What-clause sebagai subjek kalimat; Whether setelah preposisi (bukan if); Whether + to-infinitive; Whoever · siapa pun yang (subjek); Whatever · apa pun yang; How + adjective/adverb dalam Noun Clause; Lanjutan · mandative subjunctive; Lanjutan · subjunctive be; Lanjutan · reporting verb lampau; Lanjutan · subjunctive negatif; Lanjutan · subjunctive passive; Lanjutan · suggest sebagai bukti; Lanjutan · demand + that-clause; Lanjutan · V1 tanpa s.
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `nounClauses`
+
+Sumber: Generator melalui [nounClauseSentences.ts](../src/grammar/nounClauseSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| thatClause | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| whetherClause | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| whClause | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
 ## Conditionals (If) (`conditionals`)
 

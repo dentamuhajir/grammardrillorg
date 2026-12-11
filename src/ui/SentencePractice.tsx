@@ -174,6 +174,7 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   const en = locale === "en";
   const formsText = en ? `${f.forms.length} ${f.forms.length === 1 ? "form" : "forms"}` : `${f.forms.length} bentuk`;
   const allPatterns = en ? "All patterns" : "Semua pola";
+  if (f.focus === "nounClauses") return `Noun Clauses · ${f.focusPattern === "thatClause" ? "that-clause" : f.focusPattern === "whetherClause" ? "whether / if" : f.focusPattern === "whClause" ? "wh-clause" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "phrasalVerbs") return `Phrasal Verbs · ${f.focusPattern === "separableNoun" ? "Separable + noun" : f.focusPattern === "separablePronoun" ? "Separable + pronoun" : f.focusPattern === "inseparable" ? "Inseparable" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "determiners") return `Determiners & Demonstratives · ${f.focusPattern === "demonstrativeNear" ? "this / these" : f.focusPattern === "demonstrativeFar" ? "that / those" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "questions") return `Question Formation \u00b7 ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} \u00b7 ${f.focusPattern === "tagPositive" || f.focusPattern === "tagNegative" ? "Question tag" : f.focusPattern === "indirectWh" || f.focusPattern === "indirectYesNo" ? "Indirect question" : f.focusPattern ? "WH-question" : allPatterns}`;
@@ -321,6 +322,7 @@ export function SentencePractice({
     ? getBasicsTopicGuide(structureFocus === "relativeClause" ? "relatives" : structureFocus === "reasonClause" ? "conjunctions" : structureFocus, locale)
     : filter.focus === "gerundInfinitive" ? gerundGuide({ ...filter, focusPattern: question.focused?.pattern ?? filter.focusPattern }, locale)
     : filter.focus === "comparisons" ? getBasicsTopicGuide("comparatives", locale)
+    : filter.focus === "nounClauses" ? getBasicsTopicGuide("nounClauses", locale)
     : filter.focus === "phrasalVerbs" ? getBasicsTopicGuide("phrasalVerbs", locale)
     : filter.focus === "determiners" ? getBasicsTopicGuide("determiners", locale)
     : filter.focus === "questions" ? getBasicsTopicGuide("questions", locale)

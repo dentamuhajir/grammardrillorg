@@ -2,10 +2,11 @@
 
 Pemeriksaan katalog latihan, 12 Desember 2026. **Mixed topics** mencampur soal fill in dari 28 topik; susun kalimat dipilih per topik atau melalui latihan tense. Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
 
-## Sudah memiliki fill in dan fokus susun kalimat (21)
+## Sudah memiliki fill in dan fokus susun kalimat (22)
 
 | Topik | Catatan cakupan susun |
 | --- | --- |
+| Noun Clauses | Susun that-clause (that opsional), whether/if, dan wh-clause berurutan pernyataan; tiga Simple tense pada noun clause, P/N/Q pada klausa utama. |
 | Phrasal Verbs & Everyday Expressions | Susun phrasal verb separable (objek noun atau pronoun di tengah) dan inseparable/three-word; tiga Simple tense verbal P/N/Q. |
 | Determiners & Demonstratives | Susun demonstrative this/that/these/those dengan konteks jarak dan jumlah; tiga Simple tense verbal/nominal P/N/Q. |
 | Question Formation | WH langsung, question tags, dan indirect where/whether/if; tiga Simple tense. |
@@ -28,7 +29,7 @@ Pemeriksaan katalog latihan, 12 Desember 2026. **Mixed topics** mencampur soal f
 | Reported Speech | Bank pernyataan, pertanyaan, dan permintaan/larangan; belum transformasi dinamis menyeluruh. |
 | Wishes & Unreal Past | Bank wish dan pola unreal past tertentu. |
 
-## Fill in tanpa fokus susun khusus (7)
+## Fill in tanpa fokus susun khusus (6)
 
 Semua topik berikut memungkinkan dibuatkan latihan susun kalimat. Namun, sejumlah materi memerlukan konteks atau instruksi tambahan supaya target jawaban jelas; tidak semua soal fill in dapat langsung diubah dengan mengacak kata.
 
@@ -36,7 +37,6 @@ Semua topik berikut memungkinkan dibuatkan latihan susun kalimat. Namun, sejumla
 | --- | --- | --- |
 | Subject–Verb Agreement | Susun dengan subjek tunggal/jamak dan bentuk verb yang sesuai; lanjutkan ke subjek majemuk dan kasus khusus. Agreement umum sudah muncul di latihan tense, tetapi bukan fokus khusus. | Tinggi |
 | Passive Voice | Susun pasif dari petunjuk tindakan dan objek; lanjutkan transformasi aktif → pasif. Latihan tense sudah memiliki transformasi terkait. | Tinggi |
-| Noun Clauses | Susun klausa sebagai subjek atau objek, dengan petunjuk makna dan urutan kata; mulai dari what dan whether. | Sedang |
 | Participles & Reduced Clauses | Susun dari dua klausa atau situasi yang sama, lalu bentuk klausa ringkas; perlu petunjuk subjek dan hubungan waktu yang jelas. | Sedang |
 | Inversion & Emphasis | Berikan kalimat dasar dan ekspresi awal seperti never atau not only, lalu susun ulang; pisahkan pola inversion dan cleft. | Sedang |
 | Ellipsis & Substitution | Gunakan dialog dua giliran agar informasi yang dihilangkan atau diganti jelas; contoh respons dengan so do I atau one. | Sedang |
@@ -50,6 +50,7 @@ Ringkasan ini menggambarkan cakupan saat ini, bukan jumlah soal unik. Tiga Simpl
 
 | Topik | Pola dan pilihan saat ini | Batas dan kombinasi |
 | --- | --- | --- |
+| Noun Clauses | that-clause, whether/if, wh-clause (urutan pernyataan), atau semua. | Tiga Simple pada noun clause; P/N/Q pada klausa utama: 27 kombinasi. Mandative subjunctive tetap pada isian. |
 | Phrasal Verbs & Everyday Expressions | Separable + noun, separable + pronoun, inseparable, atau semua. | Tiga Simple, verbal P/N/Q: 27 kombinasi pola/tense/bentuk. Separable + noun menerima kedua urutan; separable + pronoun wajib di tengah. |
 | Determiners & Demonstratives | Near (this/these), far (that/those), atau semua. | Tiga Simple, verbal/nominal P/N/Q: 18 kombinasi per pola. Determiner lain (each/every, both/either, another/other) masih isian. |
 | Articles | a/an, the, atau semua. | Present Simple, verbal positif; zero article belum tersedia. |
@@ -74,11 +75,10 @@ Ringkasan ini menggambarkan cakupan saat ini, bukan jumlah soal unik. Tiga Simpl
 
 ## Urutan prioritas yang diusulkan
 
-1. **Noun Clauses**: susun embedded question dan klausa what/whether untuk melatih urutan kata pernyataan.
-2. **Inversion & Emphasis**: susun pembalikan auxiliary + subjek (Never, Not only, Hardly) melalui bank struktur terkurasi.
-3. **Subject-Verb Agreement khusus**: dahulukan kasus seperti everyone, subjek majemuk, dan noun utama dalam frasa; agreement sederhana sudah muncul di Latihan Tense.
-4. **Passive Voice khusus**: prioritaskan pola yang menambah manfaat di luar transformasi pasif yang sudah ada pada Latihan Tense.
-5. **Participles & Reduced Clauses, Ellipsis & Substitution, Collocations & Chunks**: urutkan menurut kesiapan konteks, data, dan checker.
+1. **Inversion & Emphasis**: susun pembalikan auxiliary + subjek (Never, Not only, Hardly) melalui bank struktur terkurasi.
+2. **Subject-Verb Agreement khusus**: dahulukan kasus seperti everyone, subjek majemuk, dan noun utama dalam frasa; agreement sederhana sudah muncul di Latihan Tense.
+3. **Passive Voice khusus**: prioritaskan pola yang menambah manfaat di luar transformasi pasif yang sudah ada pada Latihan Tense.
+4. **Participles & Reduced Clauses, Ellipsis & Substitution, Collocations & Chunks**: urutkan menurut kesiapan konteks, data, dan checker.
 
 Prioritas perluasan fokus yang sudah ada: preposisi tempat; manner/place adverbs; zero article; possessive pronouns dan reflexives. Pengurutan ini usulan pembelajaran, bukan estimasi waktu atau komitmen bahwa semua kombinasi mudah digenerasikan.
 

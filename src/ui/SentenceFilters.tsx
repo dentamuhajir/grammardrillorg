@@ -1,4 +1,5 @@
 import { copySentenceFilter, getSentenceFocusGroups, getSentencePresets, matchingSentencePreset, selectGerundSettings, selectGeneralTopic, selectSentenceFocus, STARTER_SENTENCE_FILTER } from "../grammar/sentenceSettings";
+import { NOUN_CLAUSE_FORMS, NOUN_CLAUSE_TENSES } from "../grammar/nounClauseSentences";
 import { PHRASAL_VERB_FORMS, PHRASAL_VERB_TENSES } from "../grammar/phrasalVerbSentences";
 import { DETERMINER_FORMS, DETERMINER_MODES, DETERMINER_TENSES } from "../grammar/determinerSentences";
 import { QUESTION_TENSES } from "../grammar/questionSentences";
@@ -96,11 +97,12 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const articleFocus = mode === "arrange" && draft.focus === "articles";
   const pluralFocus = mode === "arrange" && draft.focus === "plurals";
   const pronounFocus = mode === "arrange" && draft.focus === "pronouns";
+  const nounClauseFocus = mode === "arrange" && draft.focus === "nounClauses";
   const phrasalVerbFocus = mode === "arrange" && draft.focus === "phrasalVerbs";
   const determinerFocus = mode === "arrange" && draft.focus === "determiners";
   const questionFocus = mode === "arrange" && draft.focus === "questions";
-  const fixedNounFocus = articleFocus || pluralFocus || pronounFocus || questionFocus || phrasalVerbFocus;
-  const patternFocus = mode === "arrange" && (draft.focus === "phrasalVerbs" || draft.focus === "determiners" || draft.focus === "questions" || draft.focus === "pronouns" || draft.focus === "plurals" || draft.focus === "articles" || draft.focus === "timePrepositions" || draft.focus === "comparisons" || draft.focus === "quantifiers" || draft.focus === "conditionals");
+  const fixedNounFocus = articleFocus || pluralFocus || pronounFocus || questionFocus || phrasalVerbFocus || nounClauseFocus;
+  const patternFocus = mode === "arrange" && (draft.focus === "nounClauses" || draft.focus === "phrasalVerbs" || draft.focus === "determiners" || draft.focus === "questions" || draft.focus === "pronouns" || draft.focus === "plurals" || draft.focus === "articles" || draft.focus === "timePrepositions" || draft.focus === "comparisons" || draft.focus === "quantifiers" || draft.focus === "conditionals");
   const timePrepositionFocus = mode === "arrange" && draft.focus === "timePrepositions";
   const comparisonFocus = mode === "arrange" && draft.focus === "comparisons";
   const gerundFocus = mode === "arrange" && draft.focus === "gerundInfinitive";
@@ -119,7 +121,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const limitedForms = patternFocus || frequencyFocus || modalFocus || structureFocus;
   const availableForms = gerundFocus ? [...new Set(gerundPool.filter(c => (!draft.tenses.length || draft.tenses.includes(c.tense))
     && (!draft.modes.length || draft.modes.includes(c.mode))).map(c => c.form))]
-    : phrasalVerbFocus ? PHRASAL_VERB_FORMS : determinerFocus ? DETERMINER_FORMS : questionFocus ? ["whQuestion"] as SentenceForm[] : articleFocus ? ["positive"] as SentenceForm[] : pronounFocus ? PRONOUN_FORMS : pluralFocus ? PLURAL_FORMS : structureFocus ? [...new Set(structurePool.map(item => item.form))] : modalFocus ? modalForms(draft)
+    : nounClauseFocus ? NOUN_CLAUSE_FORMS : phrasalVerbFocus ? PHRASAL_VERB_FORMS : determinerFocus ? DETERMINER_FORMS : questionFocus ? ["whQuestion"] as SentenceForm[] : articleFocus ? ["positive"] as SentenceForm[] : pronounFocus ? PRONOUN_FORMS : pluralFocus ? PLURAL_FORMS : structureFocus ? [...new Set(structurePool.map(item => item.form))] : modalFocus ? modalForms(draft)
     : quantifierFocus ? FOCUSED_FORMS.filter(form => !draft.modes.length || draft.modes.some(mode => supportsQuantifier(draft.focusPattern, mode, form)))
     : limitedForms ? FOCUSED_FORMS : ["positive", "negative", "yesNoQuestion", "whQuestion"] as SentenceForm[];
   function changeStructure(focus: StructureFocus, pattern?: StructurePattern) {
@@ -146,7 +148,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const activeDraft: MultiQuizFilter = reasonFocus
     ? { ...draft, tenses: reasonTenses ?? (compatible.length ? compatible : [...REASON_TENSES]), modes: ["verbal"], forms: ["positive"] }
     : { ...draft, focus: mode === "arrange" ? draft.focus : undefined, focusPattern: mode === "arrange" ? draft.focusPattern : undefined };
-  const availableTenses: readonly Tense[] = phrasalVerbFocus ? PHRASAL_VERB_TENSES : determinerFocus ? DETERMINER_TENSES : questionFocus ? QUESTION_TENSES : articleFocus ? ["presentSimple"] : pronounFocus ? PRONOUN_TENSES : pluralFocus ? PLURAL_TENSES : gerundFocus ? [...new Set(gerundPool.map(c => c.tense))] : structureFocus ? [...new Set(structurePool.map(item => item.tense))] : reasonFocus ? REASON_TENSES : timePrepositionFocus ? TIME_PREPOSITION_TENSES : comparisonFocus ? COMPARISON_TENSES : quantifierFocus ? QUANTIFIER_TENSES : frequencyFocus ? FREQUENCY_TENSES : TENSE_ORDER;
+  const availableTenses: readonly Tense[] = nounClauseFocus ? NOUN_CLAUSE_TENSES : phrasalVerbFocus ? PHRASAL_VERB_TENSES : determinerFocus ? DETERMINER_TENSES : questionFocus ? QUESTION_TENSES : articleFocus ? ["presentSimple"] : pronounFocus ? PRONOUN_TENSES : pluralFocus ? PLURAL_TENSES : gerundFocus ? [...new Set(gerundPool.map(c => c.tense))] : structureFocus ? [...new Set(structurePool.map(item => item.tense))] : reasonFocus ? REASON_TENSES : timePrepositionFocus ? TIME_PREPOSITION_TENSES : comparisonFocus ? COMPARISON_TENSES : quantifierFocus ? QUANTIFIER_TENSES : frequencyFocus ? FREQUENCY_TENSES : TENSE_ORDER;
   const availableModes: Mode[] = determinerFocus ? DETERMINER_MODES : fixedNounFocus ? ["verbal"] : gerundFocus ? [...new Set(gerundPool.filter(c => !draft.tenses.length || draft.tenses.includes(c.tense)).map(c => c.mode))] : structureFocus ? [...new Set(structurePool.map(item => item.mode))] : timePrepositionFocus ? ["verbal"] : comparisonFocus ? ["nominal"] : frequencyFocus ? FREQUENCY_MODES
     : quantifierFocus ? (["verbal", "nominal", "passive"] as Mode[]).filter(mode => !draft.forms.length || draft.forms.some(form => supportsQuantifier(draft.focusPattern, mode, form)))
     : ["verbal", "nominal", "passive"];
@@ -331,13 +333,14 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         <div className="tenses-pill-row">
           <button type="button" className={`tenses-option-pill ${!draft.focusPattern ? "active" : ""}`}
             aria-pressed={!draft.focusPattern} onClick={() => setPattern()}>{t({ en: "All patterns", id: "Semua pola" })}</button>
-          {FOCUS_PATTERNS[draft.focus as "phrasalVerbs" | "determiners" | "questions" | "pronouns" | "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "quantifiers" | "conditionals"].map(item =>
+          {FOCUS_PATTERNS[draft.focus as "nounClauses" | "phrasalVerbs" | "determiners" | "questions" | "pronouns" | "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "quantifiers" | "conditionals"].map(item =>
             <button key={item.value} type="button" aria-pressed={draft.focusPattern === item.value}
               className={`tenses-option-pill ${draft.focusPattern === item.value ? "active" : ""}`}
               onClick={() => setPattern(item.value as FocusPattern)}>
               {locale === "en" && "labelEn" in item ? item.labelEn : item.label}
             </button>)}
         </div>
+        {nounClauseFocus && <small>{t({ en: "Practice that-clauses, whether/if, and statement-order wh-clauses. The chosen tense applies to the noun clause; positive, negative, or Yes/No applies to the main clause.", id: "Latih that-clause, whether/if, dan wh-clause berurutan pernyataan. Tense pilihan berlaku pada noun clause; bentuk positif, negatif, atau Yes/No berlaku pada klausa utama." })}</small>}
         {phrasalVerbFocus && <small>{t({ en: "Practice separable phrasal verbs with nouns or pronouns (pronouns must go in the middle) and inseparable or three-word phrasal verbs.", id: "Latih phrasal verb separable dengan benda atau pronoun (pronoun wajib di tengah) serta phrasal verb inseparable dan tiga kata." })}</small>}
         {determinerFocus && <small>{t({ en: "Choose this/these for near items and that/those for far items. Match singular or plural nouns and be in nominal sentences.", id: "Pilih this/these untuk benda dekat dan that/those untuk benda jauh. Sesuaikan benda tunggal/jamak serta bentuk be pada kalimat nominal." })}</small>}
         {questionFocus && <small>{t({ en: "Practice direct WH questions, question tags, or indirect questions. For indirect questions, the chosen tense applies to the embedded clause.", id: "Latih WH langsung, question tag, atau indirect question. Pada indirect question, tense pilihan berlaku untuk klausa di dalamnya." })}</small>}

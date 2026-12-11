@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 22);
-  assert.equal(new Set(focuses).size, 22);
+  assert.equal(focuses.length, 23);
+  assert.equal(new Set(focuses).size, 23);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -2309,6 +2309,53 @@ test("Phrasal verb focus cycles separable noun/pronoun and inseparable patterns 
   assert.match(markup, /Separable \+ noun/);
   assert.match(markup, /Separable \+ pronoun/);
   assert.match(markup, /Inseparable/);
+  assert.match(markup.match(/<button\b[^>]*>Nominal[^<]*<\/button>/)![0], /disabled/);
+  assert.match(markup.match(/<button\b[^>]*>Passive[^<]*<\/button>/)![0], /disabled/);
+  assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
+});
+
+test("Noun clause focus cycles that, whether/if, and statement-order wh-clauses across three simple tenses and P/N/Q forms", () => {
+  const filter: MultiQuizFilter = { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "nounClauses"),
+    tenses: ["presentSimple", "pastSimple", "futureSimple"], modes: ["verbal"], forms: ["positive", "negative", "yesNoQuestion"] };
+  assert.equal(quizCombinations(filter).length, 27);
+  const next = createQuestionCycle(filter);
+  const seen = new Set<string>();
+  for (let i = 0; i < 27; i++) {
+    const q = next();
+    const clauseDetail = q.focused!.rows[1].detail;
+    const connector = clauseDetail.split(" ")[0];
+    const patternKey = connector === "that" ? "thatClause" : connector === "whether" ? "whetherClause" : "whClause";
+    seen.add(`${patternKey}:${q.tense}:${q.form}`);
+    assert.ok(q.focused!.instruction && q.focused!.en!.instruction);
+    assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+    const guide = sentenceGuide(q);
+    assert.equal(normalize(guide.parts.map(part => part.text).join(" ")), normalize(q.answer));
+    if (patternKey === "thatClause") {
+      assert.equal(q.focused!.alternatives.length, 1);
+      assert.ok(checkAnswer(q, q.focused!.alternatives[0]).correct, q.focused!.alternatives[0]);
+      assert.ok(!q.focused!.alternatives[0].includes(" that "));
+    } else if (patternKey === "whetherClause") {
+      assert.equal(q.focused!.alternatives.length, 1);
+      assert.ok(checkAnswer(q, q.focused!.alternatives[0]).correct, q.focused!.alternatives[0]);
+      assert.match(q.focused!.alternatives[0], /\bif\b/);
+    } else {
+      assert.equal(q.focused!.alternatives.length, 0);
+      const inverted = q.answer.replace(/\b(where|when|what) (Emma|Daniel|they) /, "$1 did $2 ");
+      assert.equal(checkAnswer(q, inverted).correct, false, inverted);
+    }
+    if (q.form === "negative") {
+      const contracted = q.answer.replace(/does not/i, "doesn't").replace(/do not/i, "don't");
+      assert.ok(checkAnswer(q, contracted).correct, contracted);
+    }
+    if (q.form === "yesNoQuestion") assert.match(q.answer, /^(Do|Does) /);
+  }
+  assert.equal(seen.size, 27);
+  const markup = renderToStaticMarkup(createElement(SentenceFilters, {
+    filter, generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
+  }));
+  assert.match(markup, /that-clause/);
+  assert.match(markup, /whether \/ if/);
+  assert.match(markup, /wh-clause \(urutan pernyataan\)/);
   assert.match(markup.match(/<button\b[^>]*>Nominal[^<]*<\/button>/)![0], /disabled/);
   assert.match(markup.match(/<button\b[^>]*>Passive[^<]*<\/button>/)![0], /disabled/);
   assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
