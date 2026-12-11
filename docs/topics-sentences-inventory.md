@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **22 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
+Cakupan: **28 topik**, **6 kategori**, **23 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -37,7 +37,7 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Klausa & pengandaian | `conditionals` | 29/29 | - | `conditionals` | - |
 | Klausa & pengandaian | `wishes` | 16/16 | - | `wishes` | - |
 | Struktur lanjutan & ungkapan | `participles` | 15/15 | - | - | - |
-| Struktur lanjutan & ungkapan | `inversion` | 16/16 | - | - | - |
+| Struktur lanjutan & ungkapan | `inversion` | 16/16 | - | `inversion` | - |
 | Struktur lanjutan & ungkapan | `ellipsis` | 19/19 | - | - | - |
 | Struktur lanjutan & ungkapan | `collocations` | 33/33 | - | - | - |
 | Struktur lanjutan & ungkapan | `phrasalVerbs` | 21/21 | - | `phrasalVerbs` | - |
@@ -682,7 +682,7 @@ Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi t
 
 ## Inversion & Emphasis (`inversion`)
 
-Isian inversion/emphasis; belum ada fokus susun atau transformasi khusus.
+Susun negative adverbial (Never/Rarely/Seldom), Not only … but also, dan It-cleft; conditional inversion dan pola lain tetap pada isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -692,7 +692,16 @@ Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (16). Peme
 
 Aturan pada bank isian: Negative adverbial · Never; Negative adverbial · Not only; Only then; Negative adverbial · Seldom / Rarely; Hardly ... when (Past Perfect inversion); No sooner ... than; Negative adverbial · Little did + S + V1; Only after + clause → inversi di klausa utama; Not until ... → inversi di klausa utama; Under no circumstances; Conditional Inversion · Type 3 (Had + S + V3); Conditional Inversion · Type 1 (Should + S + V1); Conditional Inversion · Type 2 (Were + S); It-Cleft Sentence · penekanan pelaku; What-Cleft Sentence (Pseudo-cleft); Emphatic Do / Does / Did.
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `inversion`
+
+Sumber: Generator melalui [inversionSentences.ts](../src/grammar/inversionSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, presentPerfect, pastSimple | verbal | positive | 3 | 0 |
+| negativeAdverbial | Generator | - | presentSimple, presentPerfect, pastSimple | verbal | positive | 3 | 0 |
+| notOnly | Generator | - | presentSimple, presentPerfect, pastSimple | verbal | positive | 3 | 0 |
+| cleftEmphasis | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
 
 ## Ellipsis & Substitution (`ellipsis`)
 

@@ -1,4 +1,5 @@
 import { DEFAULT_MULTI_FILTER, quizCombinations, type MultiQuizFilter } from "./generator";
+import { INVERSION_TENSES } from "./inversionSentences";
 import { NOUN_CLAUSE_FORMS, NOUN_CLAUSE_TENSES } from "./nounClauseSentences";
 import { PHRASAL_VERB_FORMS, PHRASAL_VERB_TENSES } from "./phrasalVerbSentences";
 import { DETERMINER_FORMS, DETERMINER_MODES, DETERMINER_TENSES } from "./determinerSentences";
@@ -71,6 +72,7 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: "habits", label: "Used to & Be Used to", sublabel: "Kebiasaan dulu vs terbiasa sekarang" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Menyuruh / meminta (have, get, make)" },
     { value: "phrasalVerbs", label: "Phrasal Verbs & Everyday Expressions", sublabel: "Separable, posisi pronoun & inseparable" },
+    { value: "inversion", label: "Inversion & Emphasis", sublabel: "Never/Rarely, Not only … but also & It-cleft" },
   ] },
   { label: "Hubungan antarklausa", items: [
     { value: "relativeClause", label: "Relative clause", sublabel: "Sisipan penjelas who, which & that" },
@@ -103,6 +105,7 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: "habits", label: "Used to & Be Used to", sublabel: "Past habits vs being accustomed now" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Have, get, and make patterns" },
     { value: "phrasalVerbs", label: "Phrasal Verbs & Everyday Expressions", sublabel: "Separable, pronoun placement & inseparable" },
+    { value: "inversion", label: "Inversion & Emphasis", sublabel: "Never/Rarely, Not only … but also & It-cleft" },
   ] },
   { label: "Clause connections", items: [
     { value: "relativeClause", label: "Relative Clauses", sublabel: "Who, which & that clauses" },
@@ -158,6 +161,10 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     }
     return next;
   }
+  if (focus === "inversion") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, INVERSION_TENSES),
+    modes: ["verbal"],
+    forms: ["positive"] };
   if (focus === "nounClauses") return { ...current, focus, focusPattern: undefined,
     tenses: retain(current.tenses, NOUN_CLAUSE_TENSES),
     modes: ["verbal"],

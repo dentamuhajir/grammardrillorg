@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 23);
-  assert.equal(new Set(focuses).size, 23);
+  assert.equal(focuses.length, 24);
+  assert.equal(new Set(focuses).size, 24);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -2358,5 +2358,47 @@ test("Noun clause focus cycles that, whether/if, and statement-order wh-clauses 
   assert.match(markup, /wh-clause \(urutan pernyataan\)/);
   assert.match(markup.match(/<button\b[^>]*>Nominal[^<]*<\/button>/)![0], /disabled/);
   assert.match(markup.match(/<button\b[^>]*>Passive[^<]*<\/button>/)![0], /disabled/);
+  assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
+});
+
+test("Inversion & Emphasis focus cycles negative adverbial, Not only, and It-cleft patterns with strict word order checks", () => {
+  const filter: MultiQuizFilter = { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "inversion"),
+    tenses: ["presentSimple", "pastSimple", "presentPerfect"], modes: ["verbal"], forms: ["positive"] };
+  assert.equal(quizCombinations(filter).length, 8);
+  const next = createQuestionCycle(filter);
+  const seen = new Set<string>();
+  for (let i = 0; i < 8; i++) {
+    const q = next();
+    const detail = q.focused!.rows[0].detail;
+    seen.add(detail);
+    assert.ok(q.focused!.instruction && q.focused!.en!.instruction);
+    assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+    const guide = sentenceGuide(q);
+    assert.equal(normalize(guide.parts.map(part => part.text).join(" ")), normalize(q.answer));
+    if (detail.startsWith("Negative adverbial")) {
+      assert.match(q.answer, /^(Never|Rarely|Seldom) (do|does|did|have|has) /);
+      const uninverted = q.answer.replace(/^(Never|Rarely|Seldom) (do|does|did|have|has) (I|Emma|Daniel|they) /, "$1 $3 $2 ");
+      assert.equal(checkAnswer(q, uninverted).correct, false, uninverted);
+    } else if (detail.startsWith("Not only")) {
+      assert.match(q.answer, /^Not only (do|does|did|have|has) .+, but (she|he|they) /);
+      const uninverted = q.answer.replace(/^Not only (do|does|did|have|has) (Emma|Daniel|they) /, "Not only $2 $1 ");
+      assert.equal(checkAnswer(q, uninverted).correct, false, uninverted);
+    } else {
+      assert.match(q.answer, /^It (is|was) (Emma|Daniel|Maya) who /);
+      assert.equal(q.focused!.alternatives.length, 1);
+      assert.ok(checkAnswer(q, q.focused!.alternatives[0]).correct, q.focused!.alternatives[0]);
+      assert.match(q.focused!.alternatives[0], /\bthat\b/);
+    }
+  }
+  assert.equal(seen.size, 8);
+  assert.equal(quizCombinations({ ...filter, focusPattern: "cleftEmphasis", tenses: ["presentPerfect"] }).length, 0);
+  const markup = renderToStaticMarkup(createElement(SentenceFilters, {
+    filter, generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
+  }));
+  assert.match(markup, /Never \/ Rarely \/ Seldom/);
+  assert.match(markup, /Not only … but also/);
+  assert.match(markup, /It-cleft \(penekanan\)/);
+  assert.match(markup.match(/<button\b[^>]*>Nominal[^<]*<\/button>/)![0], /disabled/);
+  assert.match(markup.match(/<button\b[^>]*>Negative[^<]*<\/button>/)![0], /disabled/);
   assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
 });

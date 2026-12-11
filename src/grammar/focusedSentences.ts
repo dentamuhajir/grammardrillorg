@@ -1,3 +1,4 @@
+import { INVERSION_PATTERNS, type InversionPattern } from "./inversionSentences";
 import { NOUN_CLAUSE_PATTERNS, type NounClausePattern } from "./nounClauseSentences";
 import { PHRASAL_VERB_PATTERNS, type PhrasalVerbPattern } from "./phrasalVerbSentences";
 import { DETERMINER_PATTERNS, type DeterminerPattern } from "./determinerSentences";
@@ -12,8 +13,9 @@ import { GERUND_PATTERNS, type GerundPattern } from "./gerundSentences";
 import { COMPARISON_PATTERNS } from "./comparisonSentences";
 import { TIME_PREPOSITION_PATTERNS } from "./timePrepositionSentences";
 
-export type FocusPattern = NounClausePattern | PhrasalVerbPattern | DeterminerPattern | QuestionPattern | PronounPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "usually" | "often" | "always" | "can" | "should" | "must";
+export type FocusPattern = InversionPattern | NounClausePattern | PhrasalVerbPattern | DeterminerPattern | QuestionPattern | PronounPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "usually" | "often" | "always" | "can" | "should" | "must";
 export const FOCUS_PATTERNS = {
+  inversion: INVERSION_PATTERNS,
   nounClauses: NOUN_CLAUSE_PATTERNS,
   phrasalVerbs: PHRASAL_VERB_PATTERNS,
   determiners: DETERMINER_PATTERNS,
