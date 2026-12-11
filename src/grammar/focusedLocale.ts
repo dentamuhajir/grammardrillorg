@@ -49,6 +49,7 @@ const ROLE_EN: Record<string, string> = {
   "Kata benda (Objek)": "Noun (Object)",
   "Kata ganti tak tentu": "Indefinite pronoun",
   Preposisi: "Preposition",
+  Partikel: "Particle",
   "Preposisi waktu": "Time preposition",
   "Adjective + preposisi": "Adjective + preposition",
   "Ungkapan + preposisi": "Expression + preposition",

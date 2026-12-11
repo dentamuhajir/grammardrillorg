@@ -1,3 +1,4 @@
+import { buildPhrasalVerbQuestion, PHRASAL_VERB_FORMS, PHRASAL_VERB_PATTERNS, PHRASAL_VERB_TENSES, type PhrasalVerbPattern } from "./phrasalVerbSentences";
 import { buildDeterminerQuestion, DETERMINER_FORMS, DETERMINER_MODES, DETERMINER_PATTERNS, DETERMINER_TENSES } from "./determinerSentences";
 import { buildDirectQuestion, QUESTION_PATTERNS, QUESTION_TENSES, type QuestionPattern } from "./questionSentences";
 import { buildPronounQuestion, PRONOUN_FORMS, PRONOUN_PATTERNS, PRONOUN_TENSES, type PronounPattern } from "./pronounSentences";
@@ -64,7 +65,7 @@ export const DEFAULT_FILTER: QuizFilter = {
 
 export interface MultiQuizFilter extends ModalSelection {
   gerundFamily?: GerundFamily;
-  focus?: "determiners" | "questions" | "pronouns" | "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
+  focus?: "phrasalVerbs" | "determiners" | "questions" | "pronouns" | "plurals" | "articles" | "timePrepositions" | "comparisons" | "gerundInfinitive" | "relativeClause" | "reasonClause" | "quantifiers" | "conditionals" | "frequencyAdverbs" | "modals" | "sentenceStructure" | "thereIt" | "habits" | "causatives" | "reportedSpeech" | "wishes";
   focusPattern?: FocusPattern;
   tenses: Tense[];
   modes: Mode[];
@@ -88,8 +89,14 @@ export const BEGINNER_FILTER: MultiQuizFilter = {
 
 export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
-interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern }
+interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern; phrasalVerbPattern?: PhrasalVerbPattern }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
+  if (filter.focus === "phrasalVerbs") {
+    if (!filter.modes.includes("verbal")) return [];
+    const patterns = PHRASAL_VERB_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
+    return patterns.flatMap(pattern => filter.tenses.filter(t => PHRASAL_VERB_TENSES.includes(t)).flatMap(tense =>
+      filter.forms.filter(f => PHRASAL_VERB_FORMS.includes(f)).map(form => ({ tense, mode: "verbal" as const, form, phrasalVerbPattern: pattern.value }))));
+  }
   if (filter.focus === "determiners") {
     if (filter.focusPattern && !DETERMINER_PATTERNS.some(p => p.value === filter.focusPattern)) return [];
     return filter.tenses.filter(t => DETERMINER_TENSES.includes(t)).flatMap(tense =>
@@ -192,6 +199,11 @@ export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
     const combination = remaining.pop()!;
     previous = combination;
     const {tense, mode, form} = combination;
+    if (filter.focus === "phrasalVerbs") {
+      const question = buildPhrasalVerbQuestion(tense, form, combination.phrasalVerbPattern!, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
     if (filter.focus === "determiners") {
       const question = buildDeterminerQuestion(tense, mode, form, filter.focusPattern, previousFocusedAnswer);
       previousFocusedAnswer = question.answer;

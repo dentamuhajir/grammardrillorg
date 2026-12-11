@@ -43,6 +43,7 @@ interface SentenceTopicBinding {
 
 /** Keep canonical Topics IDs: Articles/API records and Playbooks already store them. */
 export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, SentenceTopicBinding>> = {
+  phrasalVerbs: { topicId: "phrasalVerbs", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["phrasalVerbSentences.ts"] },
   determiners: { topicId: "determiners", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["determinerSentences.ts"] },
   questions: { topicId: "questions", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["questionSentences.ts"] },
   pronouns: { topicId: "pronouns", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["pronounSentences.ts"] },
@@ -88,7 +89,7 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   conditionals: "Generator zero/first/second/third dengan pasangan situasi terkurasi; tense internal pada penjadwalan bukan tense kedua klausa.",
   habits: "Bank susun used to/be used to/get used to; would untuk kebiasaan masih pada isian.",
   collocations: "Bank pasangan kata dan konteks; belum ada generator susun khusus atau pengacakan pasangan kata bebas.",
-  phrasalVerbs: "Bank makna dan pemakaian; generator baru memerlukan metadata objek, separability, dan posisi pronoun.",
+  phrasalVerbs: "Susun phrasal verb separable (objek noun atau pronoun di tengah) dan inseparable/three-word pada tiga Simple tense verbal P/N/Q. Ungkapan harian lain tetap pada isian.",
   causatives: "Bank have/get/make/let; cakupan tense/jenis/bentuk mengikuti item, bukan perkalian semua filter.",
   determiners: "Susun demonstrative this/that/these/those dengan konteks jarak dan jumlah; tiga Simple tense verbal/nominal positif, negatif, dan Yes/No. Determiner lain tetap pada isian.",
   reportedSpeech: "Bank pernyataan, pertanyaan, dan permintaan/larangan; belum ada transformasi dinamis untuk seluruh konteks pelaporan.",

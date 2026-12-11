@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **20 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
+Cakupan: **28 topik**, **6 kategori**, **21 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -40,7 +40,7 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Struktur lanjutan & ungkapan | `inversion` | 16/16 | - | - | - |
 | Struktur lanjutan & ungkapan | `ellipsis` | 19/19 | - | - | - |
 | Struktur lanjutan & ungkapan | `collocations` | 33/33 | - | - | - |
-| Struktur lanjutan & ungkapan | `phrasalVerbs` | 21/21 | - | - | - |
+| Struktur lanjutan & ungkapan | `phrasalVerbs` | 21/21 | - | `phrasalVerbs` | - |
 
 ## Entri Latihan Tense dan Campuran Topik
 
@@ -715,7 +715,7 @@ Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi t
 
 ## Phrasal Verbs & Everyday Expressions (`phrasalVerbs`)
 
-Bank makna dan pemakaian; generator baru memerlukan metadata objek, separability, dan posisi pronoun.
+Susun phrasal verb separable (objek noun atau pronoun di tengah) dan inseparable/three-word pada tiga Simple tense verbal P/N/Q. Ungkapan harian lain tetap pada isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -725,4 +725,13 @@ Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (14), [bas
 
 Aturan pada bank isian: Separable phrasal verb · pronoun di tengah; Inseparable phrasal verb · look after; Phrasal verb · put off (menunda); Phrasal verb · call off (membatalkan); Phrasal verb · give up + V-ing (berhenti / menyerah); Phrasal verb · look up (mencari informasi di kamus/daftar); Three-word phrasal verb · look forward to + V-ing; Three-word phrasal verb · put up with (mentoleransi); Three-word phrasal verb · come up with (menemukan ide/solusi); Intransitive phrasal verb · break down (mogok/rusak); Three-word phrasal verb · get along with (akrab/rukun); Three-word phrasal verb · cut down on (mengurangi konsumsi); Phrasal verb · bring up (mengangkat topik / membesarkan anak); Phrasal verb · set up (mendirikan / mengatur); Phrasal Verbs & Everyday Expressions.
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `phrasalVerbs`
+
+Sumber: Generator melalui [phrasalVerbSentences.ts](../src/grammar/phrasalVerbSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| separableNoun | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| separablePronoun | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| inseparable | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |

@@ -535,7 +535,7 @@ test("URL routing maps default EN at root and ID under /id across all modes and 
   }
 });
 
-test("deep-link routing covers all 12 tenses, 28 topics, and 20 sentence focuses in EN and ID", () => {
+test("deep-link routing covers all 12 tenses, 28 topics, and 21 sentence focuses in EN and ID", () => {
   assert.equal(TENSE_ORDER.length, 12);
   for (const tense of TENSE_ORDER) {
     const slug = TENSE_SLUGS[tense];
@@ -572,7 +572,7 @@ test("deep-link routing covers all 12 tenses, 28 topics, and 20 sentence focuses
     );
   }
 
-  assert.equal(SENTENCE_FOCUSES.length, 20);
+  assert.equal(SENTENCE_FOCUSES.length, 21);
   for (const focus of SENTENCE_FOCUSES) {
     const slug = FOCUS_SLUGS[focus];
     assert.match(slug, /^[a-z]+(-[a-z]+)*$/);

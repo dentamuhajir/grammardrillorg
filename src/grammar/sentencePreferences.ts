@@ -22,6 +22,7 @@ const practiceModes = ["arrange", "context", "translate"] as const;
 const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
 const patternValues = (items: readonly { value: string }[]) => items.map(item => item.value);
 const patterns: Record<NonNullable<MultiQuizFilter["focus"]>, readonly string[]> = {
+  phrasalVerbs: patternValues(FOCUS_PATTERNS.phrasalVerbs),
   determiners: patternValues(FOCUS_PATTERNS.determiners),
   questions: patternValues(FOCUS_PATTERNS.questions),
   pronouns: patternValues(FOCUS_PATTERNS.pronouns),
