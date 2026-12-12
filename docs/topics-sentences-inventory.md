@@ -310,7 +310,7 @@ Fungsi dan waktu/konteks menentukan pola serta bentuk; presentSimple pada kombin
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Modal / had better + V1; Past modals & deduksi lampau; can vs could vs was/were able to; should / had better (Saran); must vs must not · deduksi must be vs can't be; Must not vs do not have to; might / may (Kemungkinan).
+Aturan materi (ID): Modal / had better + V1; Past modals & deduksi lampau; can vs could vs was/were able to; Izin (Permission): can / may / could & be allowed to; should / had better (Saran); must vs must not · deduksi must be vs can't be; Kewajiban (have to / had to / will have to) vs must not; might / may / could (Kemungkinan).
 
 Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/extended.ts](../src/grammar/basics/extended.ts) (7), [basics/curated.ts](../src/grammar/basics/curated.ts) (7). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
@@ -491,7 +491,7 @@ Susun frequency adverbs (usually/often/always), manner adverbs (-ly), dan urutan
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Word order (OSASCOMP), too/enough & so/such; Posisi adverbs of frequency; Adjective vs Adverb (-ly); Irregular Adverb & pasangan berbeda makna; Adjective -ed vs -ing.
+Aturan materi (ID): Word order (OSASCOMP), too/enough & so/such; Posisi adverbs of frequency; Adjective vs Adverb (-ly) & posisi manner; Irregular Adverb & pasangan berbeda makna; Adjective -ed vs -ing.
 
 Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (23), [basics/extended.ts](../src/grammar/basics/extended.ts) (8), [basics/curated.ts](../src/grammar/basics/curated.ts) (3). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 

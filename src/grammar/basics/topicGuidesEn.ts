@@ -165,6 +165,16 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
     summary: "Adjectives describe nouns or the subject's state after a linking verb. Adverbs modify verbs, adjectives, or other adverbs — including manner and frequency.",
     rules: [
       rule(
+        "Word order (OSASCOMP), too/enough & so/such",
+        "Place adjectives in natural order before a noun: Opinion → Size → Age → Shape → Color → Origin → Material (a small wooden box, a nice blue coat). Place too before an adjective (too hot), enough after it (light enough), so + adjective/adverb, and such + (a/an) + adjective + noun.",
+        [t("Opinion → Size → Age → Shape → Color → Material", "adjective"), t(" + "), t("noun", "noun")],
+        [
+          ex("correct", "Size comes before material.", t("She bought "), t("a small wooden box", "noun"), t(".")),
+          ex("correct", "Enough follows the adjective.", t("The box is "), t("light enough", "adjective"), t(" to carry.")),
+          ex("correct", "Such precedes a noun phrase.", t("It was "), t("such a good movie", "noun"), t(".")),
+        ],
+      ),
+      rule(
         "Frequency adverb placement",
         "Place adverbs like usually, often, and always before the main verb (she usually eats), after be (he is always late), or after the first auxiliary (they have often finished early). In negatives, place them after not.",
         [t("Subject + "), t("adverb", "adverb"), t(" + main verb · "), t("be / aux + "), t("adverb", "adverb")],
@@ -175,21 +185,13 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
         ],
       ),
       rule(
-        "Adjective vs Adverb (-ly)",
-        "Use adjectives after linking verbs like be/seem to describe the subject (Maya is careful). Use adverbs to describe how an action is done (Maya drives carefully).",
-        [t("be + "), t("adjective", "adjective"), t(" · action verb + "), t("adverb", "adverb")],
+        "Adjective vs Adverb (-ly) & manner position",
+        "Use adjectives after linking verbs like be/seem to describe the subject (Maya is careful). Use manner adverbs to describe how an action is done, and place them after the verb and direct object (not between the verb and its object).",
+        [t("be + "), t("adjective", "adjective"), t(" · verb + "), t("object", "object"), t(" + "), t("manner adverb", "adverb")],
         [
           ex("correct", "Careful describes Maya.", t("Maya is "), t("careful", "adjective"), t(".")),
-          ex("correct", "Carefully describes how she drives.", t("Maya drives "), t("carefully", "adverb"), t(".")),
-        ],
-      ),
-      rule(
-        "Word order, too/enough & so/such",
-        "Place too before an adjective (too hot), and enough after an adjective (light enough). Use so + adjective/adverb and such + (a/an) + adjective + noun.",
-        [t("too + adj", "adverb"), t(" · "), t("adj + enough", "adverb"), t(" · "), t("so + adj", "adverb"), t(" · "), t("such + noun phrase", "determiner")],
-        [
-          ex("correct", "Enough follows the adjective.", t("The box is "), t("light enough", "adjective"), t(" to carry.")),
-          ex("correct", "Such precedes a noun phrase.", t("It was "), t("such a good movie", "noun"), t(".")),
+          ex("correct", "Manner adverb goes after the object.", t("Emma writes "), t("the report", "object"), t(" "), t("carefully", "adverb"), t(".")),
+          ex("incorrect", "Do not place the adverb between the verb and its direct object.", t("Emma writes "), t("carefully the report", "error"), t(".")),
         ],
       ),
       rule(
@@ -247,28 +249,46 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
         ],
       ),
       rule(
-        "Must not vs do not have to",
-        "Must not means prohibition (forbidden). Do/does not have to means no obligation (optional — you can if you want).",
-        [t("must not", "verb"), t(" = forbidden ≠ "), t("don't have to", "verb"), t(" = not necessary")],
+        "Permission: can / may / could & be allowed to",
+        "Use can, may (more formal), or could (polite requests) for present permission. For past or future permission, use was/were allowed to or will be allowed to.",
+        [t("Present: "), t("can / may / could", "verb"), t(" · Past/Future: "), t("be allowed to + V1", "verb")],
         [
-          ex("compare", "Prohibition: not allowed.", t("You "), t("must not", "verb"), t(" park here.")),
-          ex("compare", "No obligation: optional.", t("You "), t("do not have to", "verb"), t(" come early.")),
+          ex("correct", "Polite present permission request.", t("Could", "verb"), t(" I borrow your notes?")),
+          ex("correct", "Past permission uses was/were allowed to.", t("We "), t("were allowed to", "verb"), t(" leave early.")),
         ],
       ),
       rule(
-        "Deduction: must vs cannot",
-        "For logical deduction, must means “I'm sure it is true” and cannot (can't) means “it is impossible” (not must not).",
+        "Should / had better (Advice)",
+        "Use should for general advice and had better + V1 for urgent advice with a consequence if ignored.",
+        [t("should / had better", "verb"), t(" + "), t("V1", "verb")],
+        [
+          ex("correct", "Friendly advice.", t("You "), t("should", "verb"), t(" get some rest.")),
+          ex("correct", "Urgent warning.", t("We "), t("had better", "verb"), t(" leave before the rain starts.")),
+        ],
+      ),
+      rule(
+        "must vs must not · deduction must be vs can't be",
+        "For rules, must means obligation and must not means prohibition. For logical deduction, must means “I'm sure it is true” and cannot (can't) means “it is impossible”.",
         [t("must + V1", "verb"), t(" (sure) · "), t("cannot + V1", "verb"), t(" (impossible)")],
         [
           ex("correct", "Logical impossibility uses can't.", t("She just ate lunch, so she "), t("can't be", "verb"), t(" hungry.")),
         ],
       ),
       rule(
-        "Should / had better (Advice) & may / might (Possibility)",
-        "Use should for advice, had better + V1 for urgent advice with a consequence, and may/might/could for uncertain possibility.",
-        [t("should / might / may", "verb"), t(" + "), t("V1", "verb")],
+        "Obligation across time: have to / had to / will have to vs must not",
+        "Must not means prohibition (forbidden), while do/does not have to means no obligation (optional). Use had to (did not have to) for past obligation and will have to for future obligation.",
+        [t("must not", "verb"), t(" = forbidden · "), t("had to / will have to", "verb"), t(" = past/future obligation")],
         [
-          ex("correct", "Friendly advice.", t("You "), t("should", "verb"), t(" get some rest.")),
+          ex("compare", "Prohibition: not allowed.", t("You "), t("must not", "verb"), t(" park here.")),
+          ex("compare", "No obligation: optional.", t("You "), t("do not have to", "verb"), t(" come early.")),
+          ex("correct", "Past obligation uses had to.", t("She "), t("had to", "verb"), t(" finish the report yesterday.")),
+        ],
+      ),
+      rule(
+        "might / may / could (Possibility)",
+        "Use may, might, or could + V1 to express uncertain present or future possibility.",
+        [t("may / might / could", "verb"), t(" + "), t("V1", "verb")],
+        [
           ex("correct", "Uncertain future possibility.", t("It "), t("might", "verb"), t(" rain this evening.")),
         ],
       ),
