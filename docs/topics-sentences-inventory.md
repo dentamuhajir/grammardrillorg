@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **24 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
+Cakupan: **28 topik**, **6 kategori**, **24 fokus Sentence**, **756 soal bank tersimpan**, **755 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -13,7 +13,7 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 
 | Kategori | ID topik | Isian bank aktif/tersimpan | Variasi isian dinamis | Fokus Sentence lama | Terkait Latihan Tense |
 | --- | --- | --- | --- | --- | --- |
-| Struktur kalimat & pertanyaan | `sentenceStructure` | 10/10 | - | `sentenceStructure` | - |
+| Struktur kalimat & pertanyaan | `sentenceStructure` | 14/14 | - | `sentenceStructure` | - |
 | Struktur kalimat & pertanyaan | `thereIt` | 12/12 | - | `thereIt` | - |
 | Struktur kalimat & pertanyaan | `questions` | 36/36 | - | `questions` | assembly |
 | Struktur kalimat & pertanyaan | `reportedSpeech` | 17/17 | - | `reportedSpeech` | - |
@@ -23,15 +23,15 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Kata benda & penentu | `determiners` | 18/18 | - | `determiners` | - |
 | Kata benda & penentu | `quantifiers` | 33/33 | - | `quantifiers` | - |
 | Kata kerja & pola verb | `agreement` | 21/22 | 276 | - | - |
-| Kata kerja & pola verb | `modals` | 34/34 | - | `modals` | - |
+| Kata kerja & pola verb | `modals` | 39/39 | - | `modals` | - |
 | Kata kerja & pola verb | `gerunds` | 50/50 | - | `gerundInfinitive` | - |
-| Kata kerja & pola verb | `passiveVoice` | 19/19 | - | `passiveVoice` | transformation |
+| Kata kerja & pola verb | `passiveVoice` | 24/24 | - | `passiveVoice` | transformation |
 | Kata kerja & pola verb | `causatives` | 17/17 | - | `causatives` | - |
 | Kata kerja & pola verb | `habits` | 16/16 | - | `habits` | - |
 | Kata sifat, keterangan & preposisi | `adjectives` | 34/34 | - | `frequencyAdverbs` | - |
 | Kata sifat, keterangan & preposisi | `comparatives` | 29/29 | - | `comparisons` | - |
 | Kata sifat, keterangan & preposisi | `prepositions` | 49/49 | - | `timePrepositions` | - |
-| Klausa & pengandaian | `conjunctions` | 30/30 | - | `reasonClause` | - |
+| Klausa & pengandaian | `conjunctions` | 35/35 | - | `reasonClause` | - |
 | Klausa & pengandaian | `relatives` | 39/39 | - | `relativeClause` | - |
 | Klausa & pengandaian | `nounClauses` | 19/19 | - | `nounClauses` | - |
 | Klausa & pengandaian | `conditionals` | 29/29 | - | `conditionals` | - |
@@ -69,11 +69,11 @@ Bank kalimat lengkap per pola; pilihan tense/jenis/bentuk mengikuti item yang te
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Subjek, verb, objek, pelengkap; S–V dan S–V–O; S–V–C: pelengkap subjek; S–V–O–O: dua objek; S–V–O–C: pelengkap objek; Posisi keterangan; Cara → tempat → waktu; Klausa waktu.
+Aturan materi (ID): Subjek, verb, objek, pelengkap; S–V dan S–V–O; S–V–C: pelengkap subjek; S–V–O–O: dua objek; S–V–O–C: pelengkap objek; Posisi keterangan; Cara → tempat → waktu; Klausa waktu; Parallel structure (kesetaraan bentuk).
 
-Sumber isian: [basics/structures.ts](../src/grammar/basics/structures.ts) (10). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/structures.ts](../src/grammar/basics/structures.ts) (14). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Subjek + verb; Pelengkap subjek; Objek setelah verb; Penerima lalu benda; Benda + to + penerima; Pelengkap objek; Keterangan di awal; Cara, tempat, waktu; Klausa waktu; Fungsi pelengkap.
+Aturan pada bank isian: Subjek + verb; Pelengkap subjek; Objek setelah verb; Penerima lalu benda; Benda + to + penerima; Pelengkap objek; Keterangan di awal; Cara, tempat, waktu; Klausa waktu; Fungsi pelengkap; Parallel structure · gerund; Parallel structure · verb; Parallel structure · adjective; Parallel structure · not only … but also.
 
 ### Fokus `sentenceStructure`
 
@@ -310,11 +310,11 @@ Fungsi dan waktu/konteks menentukan pola serta bentuk; presentSimple pada kombin
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Modal / had better + V1; Past modals & deduksi lampau; can vs could vs was/were able to; Izin (Permission): can / may / could & be allowed to; should / had better (Saran); must vs must not · deduksi must be vs can't be; Kewajiban (have to / had to / will have to) vs must not; might / may / could (Kemungkinan).
+Aturan materi (ID): Modal / had better + V1; Past modals & deduksi lampau; can vs could vs was/were able to; Izin (Permission): can / may / could & be allowed to; should / had better (Saran); must vs must not · deduksi must be vs can't be; Kewajiban (have to / had to / will have to) vs must not; might / may / could (Kemungkinan); Ekspektasi (be supposed to) & permintaan sopan (Would you mind); Progressive modals (modal + be + V-ing).
 
-Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/extended.ts](../src/grammar/basics/extended.ts) (7), [basics/curated.ts](../src/grammar/basics/curated.ts) (7). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/extended.ts](../src/grammar/basics/extended.ts) (7), [basics/curated.ts](../src/grammar/basics/curated.ts) (7), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (5). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Kemampuan sekarang · can; Ketidakmampuan sekarang · cannot; Kemampuan masa lalu · could; Saran · should; Saran negatif · should not; Kewajiban · must; Larangan · must not / cannot; Kemungkinan · might / may; Permintaan sopan · could / would; Meminta izin · may / can / could; Should have + V3; Might have + V3; Must have + V3; Deduction negatif masa lalu · can't / couldn't have + V3; Deduction negatif sekarang · can't be (bukan mustn't be); Keberhasilan spesifik masa lalu · was/were able to (bukan could); Saran mendesak / peringatan · had better + V1; Modals.
+Aturan pada bank isian: Kemampuan sekarang · can; Ketidakmampuan sekarang · cannot; Kemampuan masa lalu · could; Saran · should; Saran negatif · should not; Kewajiban · must; Larangan · must not / cannot; Kemungkinan · might / may; Permintaan sopan · could / would; Meminta izin · may / can / could; Should have + V3; Might have + V3; Must have + V3; Deduction negatif masa lalu · can't / couldn't have + V3; Deduction negatif sekarang · can't be (bukan mustn't be); Keberhasilan spesifik masa lalu · was/were able to (bukan could); Saran mendesak / peringatan · had better + V1; Modals; Pengembangan · ekspektasi (be supposed to); Pengembangan · ekspektasi lampau (was supposed to); Pengembangan · permintaan sopan (Would you mind + V-ing); Pengembangan · minta izin sopan (Would you mind if I + V2); Pengembangan · progressive modal (deduksi sedang berlangsung).
 
 ### Fokus `modals`
 
@@ -418,11 +418,11 @@ Susun pasif dasar (be + V3), modal passive, get-passive, dan reporting passive; 
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Dasar · fokus dan perubahan peran; Dasar · tense dan agreement ada pada be; Dasar · negatif, pertanyaan, dan pelaku; Pengembangan · continuous, perfect, dan modal; Pengembangan · get-passive dan causative; Lanjutan · reporting passive dengan it; Lanjutan · reporting passive dengan subjek.
+Aturan materi (ID): Dasar · fokus dan perubahan peran; Dasar · tense dan agreement ada pada be; Dasar · negatif, pertanyaan, dan pelaku; Pengembangan · continuous, perfect, dan modal; Pengembangan · get-passive dan causative; Pengembangan · stative passive dan preposisi pasangan; Pengembangan · objek tidak langsung sebagai subjek pasif; Lanjutan · reporting passive dengan it; Lanjutan · reporting passive dengan subjek.
 
-Sumber isian: [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (19). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (24). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Dasar · be + V3; Dasar · agreement dalam passive; Dasar · Past Simple passive; Dasar · negasi passive; Dasar · pertanyaan passive; Pengembangan · continuous passive; Pengembangan · perfect passive; Pengembangan · future passive; Pengembangan · modal passive; Dasar · by + pelaku; Dasar · alat tindakan; Dasar · pelaku boleh dihilangkan; Pengembangan · get-passive; Lanjutan · reporting passive: it; Lanjutan · reporting passive: subjek; Lanjutan · kejadian sebelum laporan; Lanjutan · kegiatan sedang berlangsung; Lanjutan · perfect passive infinitive; Dasar · verb yang bisa dipasifkan.
+Aturan pada bank isian: Dasar · be + V3; Dasar · agreement dalam passive; Dasar · Past Simple passive; Dasar · negasi passive; Dasar · pertanyaan passive; Pengembangan · continuous passive; Pengembangan · perfect passive; Pengembangan · future passive; Pengembangan · modal passive; Dasar · by + pelaku; Dasar · alat tindakan; Dasar · pelaku boleh dihilangkan; Pengembangan · get-passive; Lanjutan · reporting passive: it; Lanjutan · reporting passive: subjek; Lanjutan · kejadian sebelum laporan; Lanjutan · kegiatan sedang berlangsung; Lanjutan · perfect passive infinitive; Dasar · verb yang bisa dipasifkan; Pengembangan · stative passive (keadaan); Pengembangan · stative passive + preposisi; Pengembangan · objek tidak langsung sebagai subjek pasif.
 
 ### Fokus `passiveVoice`
 
@@ -565,11 +565,11 @@ Bank penghubung yang dipilih dan generator because tanpa pola; batas bentuk klau
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Pertentangan: but vs although vs despite / in spite of; Sebab, Akibat & Tujuan: because vs because of/due to · so vs so that; Syarat & Konjungsi Berpasangan; Waktu: while vs until; When, before, after; Urutan klausa dan koma.
+Aturan materi (ID): Pertentangan: but vs although vs despite / in spite of; Sebab, Akibat & Tujuan: because vs because of/due to · so vs so that; Syarat & Konjungsi Berpasangan; Waktu: while vs until; When, before, after; Urutan klausa dan koma; Transitions & tanda baca: therefore, however, otherwise.
 
-Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (18), [basics/extended.ts](../src/grammar/basics/extended.ts) (4), [basics/structures.ts](../src/grammar/basics/structures.ts) (3), [basics/curated.ts](../src/grammar/basics/curated.ts) (5). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (18), [basics/extended.ts](../src/grammar/basics/extended.ts) (4), [basics/structures.ts](../src/grammar/basics/structures.ts) (3), [basics/curated.ts](../src/grammar/basics/curated.ts) (5), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (5). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Pertentangan setara · but; Pertentangan bertingkat · although; Sebab / alasan · because; Akibat / hasil · so; Syarat · if; Syarat negatif · unless; Batas waktu · until; Kejadian bersamaan · while; Pilihan · or; Despite / In spite of + noun/V-ing (vs Although + klausa); Because of / Due to + noun (vs Because + klausa); Klausa tujuan · so that + S + can/could/will/would; Correlative conjunction · not only ... but also; Before; After; When; Conjunctions.
+Aturan pada bank isian: Pertentangan setara · but; Pertentangan bertingkat · although; Sebab / alasan · because; Akibat / hasil · so; Syarat · if; Syarat negatif · unless; Batas waktu · until; Kejadian bersamaan · while; Pilihan · or; Despite / In spite of + noun/V-ing (vs Although + klausa); Because of / Due to + noun (vs Because + klausa); Klausa tujuan · so that + S + can/could/will/would; Correlative conjunction · not only ... but also; Before; After; When; Conjunctions; Pengembangan · transition akibat (therefore); Pengembangan · transition pertentangan (however); Pengembangan · transition syarat negatif (otherwise); Pengembangan · transition akibat (consequently); Pengembangan · preposition vs transition.
 
 ### Fokus `reasonClause`
 

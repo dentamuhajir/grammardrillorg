@@ -56,7 +56,7 @@ const FOCUS_PATTERN_RULE_INDICES: Partial<Record<LegacySentenceFocus, Record<str
     corePassive: [0, 1, 2],
     modalPassive: [3],
     getPassive: [4],
-    reportingPassive: [5, 6],
+    reportingPassive: [7, 8],
   },
   inversion: {
     negativeAdverbial: [0],

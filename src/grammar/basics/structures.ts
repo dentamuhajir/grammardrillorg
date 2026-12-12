@@ -13,6 +13,7 @@ export const STRUCTURE_GUIDES: Record<"sentenceStructure" | "thereIt", BasicsTop
       { visual: SENTENCE_STRUCTURE_VISUALS.position, label: "Posisi keterangan", detail: "Yesterday, they visited the museum dan They visited the museum yesterday sama-sama dapat digunakan. Keterangan pendek di awal tidak selalu memerlukan koma. Posisi dapat mengubah penekanan; tidak semua adverb bebas dipindah." },
       { visual: SENTENCE_STRUCTURE_VISUALS.adverbs, label: "Cara → tempat → waktu", detail: "Untuk beberapa keterangan di akhir, urutan umumnya adalah cara, tempat, waktu: Maya works quietly at home every morning. Ini pedoman umum; konteks dan penekanan dapat menghasilkan urutan lain." },
       { visual: SENTENCE_STRUCTURE_VISUALS.timeClause, label: "Klausa waktu", detail: "When the film started, we stopped talking memiliki klausa waktu dan klausa utama. Jika klausa when di awal, gunakan koma. Klausa waktu juga dapat di akhir: We stopped talking when the film started. Ini berbeda dari inversion seperti Never have I seen …, yang dibahas di Inversion & Emphasis." },
+      { label: "Parallel structure (kesetaraan bentuk)", detail: "Unsur yang dihubungkan oleh and, but, or, atau pasangan both…and / not only…but also harus memakai bentuk tata bahasa yang setara: semua gerund (reading, hiking, and cooking), semua adjective (clear, accurate, and helpful), atau semua V2 (opened, turned on, and sat). Hindari mencampur bentuk seperti reading, hiking, and to cook." },
     ],
     examples: ["The baby sleeps.", "Maya is a teacher.", "Maya gives her brother some books.", "They painted the door blue.", "Maya works quietly at home every morning.", "When the film started, we stopped talking."],
   },
@@ -42,6 +43,10 @@ const structureSeeds: Seed[] = [
   ["adverbs", "Cara, tempat, waktu", "Maya works ___ every morning. Gunakan urutan umum cara → tempat → waktu.", "quietly at home / at home quietly", "quietly at home", "Quietly menyatakan cara, at home tempat, dan every morning waktu. Ini urutan umum untuk keterangan di akhir."],
   ["time-clause", "Klausa waktu", "When the film started, we ___ talking.", "stopped / did stopped", "stopped", "Klausa when berada di awal dan dipisahkan koma. We stopped talking adalah klausa utama dalam Past Simple."],
   ["subject-complement", "Fungsi pelengkap", "Dalam 'Maya is happy', happy adalah ___.", "pelengkap subjek / objek", "pelengkap subjek", "Happy menerangkan keadaan Maya melalui be; bukan benda yang menerima tindakan."],
+  ["parallel-gerund", "Parallel structure · gerund", "Maya enjoys reading, hiking, and ___ on weekends.", "cooking / to cook", "cooking", "Reading dan hiking adalah gerund (V-ing), sehingga unsur ketiga setelah and juga harus memakai gerund (cooking) agar paralel."],
+  ["parallel-verb", "Parallel structure · verb", "He opened the door, turned on the light, and ___ down.", "sat / sitting", "sat", "Opened dan turned on sama-sama Past Simple (V2), sehingga kata kerja ketiga juga harus Past Simple (sat)."],
+  ["parallel-adjective", "Parallel structure · adjective", "The report is clear, accurate, and ___.", "helpful / helpfully", "helpful", "Clear dan accurate adalah adjective setelah be, sehingga unsur ketiga juga harus adjective (helpful), bukan adverb helpfully."],
+  ["parallel-paired", "Parallel structure · not only … but also", "She is not only smart but also ___.", "hard-working / works hard", "hard-working", "Setelah not only terdapat adjective (smart), maka setelah but also harus setara memakai adjective (hard-working)."],
 ];
 const thereSeeds: Seed[] = [
   ["singular", "There + benda tunggal", "There ___ a book on the desk now.", "is / are", "is", "A book tunggal memakai there is dalam Present Simple."],

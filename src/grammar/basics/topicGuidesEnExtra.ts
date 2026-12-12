@@ -273,30 +273,74 @@ export const BASICS_TOPIC_GUIDES_EN_EXTRA: Record<ExtraGuideTopic, BasicsTopicGu
     summary: "Passive voice puts the focus on the receiver of the action. The verb be carries the tense and subject agreement, while the main verb stays in past participle form (V3).",
     rules: [
       rule(
-        "Core passive structure (be + V3)",
-        "The object of the active sentence becomes the passive subject. Be agrees with the receiver and carries the tense; the main verb stays V3.",
+        "Core · focus and role shift",
+        "The object of the active sentence becomes the passive subject: Maya wrote the report → The report was written by Maya. Passive requires a transitive verb (arrive cannot become was arrived).",
         [t("Receiver", "subject"), t(" + "), t("be + V3", "verb"), t(" (+ by agent)")],
         [groupedExample("compare", "Focus shifts from doer to receiver.", { label: "Active", tokens: [t("Maya", "subject"), t(" wrote "), t("the report", "object"), t(".")] }, { label: "Passive", tokens: [t("The report", "subject"), t(" "), t("was written", "verb"), t(" by Maya.")] })],
       ),
       rule(
-        "Continuous, perfect & modal passive",
+        "Core · tense and agreement on be",
+        "Present Simple uses is/are + V3; Past Simple uses was/were + V3. Be agrees with the passive subject, while V3 never changes for plural subjects.",
+        [t("is / are / was / were", "verb"), t(" + "), t("V3", "verb")],
+        [
+          ex("correct", "Plural rooms takes are.", t("These rooms", "subject"), t(" "), t("are cleaned", "verb"), t(" daily.")),
+          ex("correct", "Singular bridge in the past takes was.", t("The bridge", "subject"), t(" "), t("was built", "verb"), t(" in 1998.")),
+        ],
+      ),
+      rule(
+        "Core · negatives, questions, and agent (by vs with)",
+        "Place not after the first auxiliary (was not sent) and invert the first auxiliary for questions (Were the documents signed?). Use by for the doer and with for the tool.",
+        [t("by + agent", "preposition"), t(" · "), t("with + tool", "preposition")],
+        [
+          ex("correct", "Not goes right after was.", t("The letter "), t("was not sent", "verb"), t(" yesterday.")),
+          ex("correct", "Maya is the doer; scissors is the tool.", t("The paper was cut "), t("by Maya", "object"), t(" "), t("with scissors", "preposition"), t(".")),
+        ],
+      ),
+      rule(
+        "Extended · continuous, perfect & modal passive",
         "Continuous passive: is/was being + V3. Perfect passive: has/have/had been + V3. Modal passive: modal + be + V3. Future passive: will be + V3.",
         [t("is being / has been / must be", "verb"), t(" + "), t("V3", "verb")],
         [
           ex("correct", "Ongoing passive action.", t("The road "), t("is being repaired", "verb"), t(" now.")),
+          ex("correct", "Completed passive action.", t("The report "), t("has been checked", "verb"), t(".")),
           ex("correct", "Modal passive uses modal + be + V3.", t("The form "), t("must be signed", "verb"), t(".")),
         ],
       ),
       rule(
-        "Agent (by) vs Instrument (with)",
-        "Use by to name the person/doer performing the action, and with to name the tool or instrument used.",
-        [t("by + agent", "preposition"), t(" · "), t("with + tool", "preposition")],
-        [ex("correct", "Maya is the doer; scissors is the tool.", t("The paper was cut "), t("by Maya", "object"), t(" "), t("with scissors", "preposition"), t("."))],
+        "Extended · get-passive vs causative",
+        "Get + V3 (got injured, got invited) is common in everyday English for events happening to the subject. Contrast this with causative have/get + thing + V3 (I had my bike repaired).",
+        [t("get + V3", "verb"), t(" · "), t("have/get + thing + V3", "chunk")],
+        [
+          ex("compare", "Event happening to the subject.", t("He "), t("got injured", "verb"), t(" during the match.")),
+          ex("compare", "Arranging a service.", t("I "), t("had my bike repaired", "chunk"), t(".")),
+        ],
       ),
       rule(
-        "Reporting passive (It is said that / Subject is believed to)",
-        "Report beliefs or claims without naming a source using “It is said/believed that …” or “Subject + is believed + to V1 / to have V3”.",
-        [t("It is believed that …", "verb"), t(" · "), t("Subject + is believed + ", "verb"), t("to V1 / to have V3", "infinitive")],
+        "Extended · stative passive & fixed prepositions",
+        "Be + V3 can also describe an existing state rather than an action (The door is locked). Many stative passives take fixed prepositions instead of by: married to, interested in, composed of, bored with, made of/from.",
+        [t("Subject", "subject"), t(" + "), t("be + V3 (state)", "verb"), t(" + "), t("fixed preposition", "preposition")],
+        [
+          ex("compare", "Describes the current state of the door.", t("The door "), t("is locked", "verb"), t(" right now.")),
+          ex("correct", "Married pairs with to, not with.", t("Maya "), t("is married", "verb"), t(" "), t("to", "preposition"), t(" an architect.")),
+          ex("correct", "Composed pairs with of.", t("The team "), t("is composed", "verb"), t(" "), t("of", "preposition"), t(" five engineers.")),
+        ],
+      ),
+      rule(
+        "Extended · indirect objects as passive subjects",
+        "With two-object verbs (give, send, offer, tell, show), the recipient commonly becomes the passive subject: They gave Maya a scholarship → Maya was given a scholarship.",
+        [t("Recipient", "subject"), t(" + "), t("be + V3", "verb"), t(" + "), t("thing", "object")],
+        [groupedExample("compare", "The recipient becomes the passive subject.", { label: "Active", tokens: [t("They", "subject"), t(" gave "), t("Maya", "object"), t(" a scholarship.")] }, { label: "Passive", tokens: [t("Maya", "subject"), t(" "), t("was given", "verb"), t(" a scholarship.")] })],
+      ),
+      rule(
+        "Advanced · reporting passive with it",
+        "Use “It is said/believed/reported that …” to share general claims or news without naming a specific source.",
+        [t("It", "subject"), t(" + "), t("is said / believed", "verb"), t(" + "), t("that-clause", "clause")],
+        [groupedExample("correct", "Impersonal reporting passive.", { label: "Report", tokens: [t("It is said", "verb")] }, { label: "Claim", tokens: [t("that the building is safe", "clause"), t(".")] })],
+      ),
+      rule(
+        "Advanced · reporting passive with a personal subject",
+        "Use Subject + be + V3 + to V1 for present states, to have + V3 for earlier events, and to have been + V3 for earlier passive actions.",
+        [t("Subject", "subject"), t(" + is believed + "), t("to V1 / to have V3", "infinitive")],
         [
           ex("compare", "Present state.", t("Maya is believed "), t("to live", "infinitive"), t(" abroad.")),
           ex("compare", "Earlier past event.", t("He is believed "), t("to have left", "infinitive"), t(" yesterday.")),
@@ -306,7 +350,8 @@ export const BASICS_TOPIC_GUIDES_EN_EXTRA: Record<ExtraGuideTopic, BasicsTopicGu
     examples: [
       "The report was written by Maya.",
       "The road is being repaired now.",
-      "The form must be signed.",
+      "The door is locked right now, and Maya is married to an architect.",
+      "Maya was given a scholarship last year.",
       "It is believed that he left yesterday. / He is believed to have left yesterday.",
     ],
   },

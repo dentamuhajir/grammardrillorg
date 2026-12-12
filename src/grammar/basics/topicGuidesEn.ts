@@ -85,6 +85,15 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
           groupedExample("correct", "Comma after a fronted time clause.", { label: "Time clause", tokens: [t("When the film started,", "clause")] }, { label: "Main clause", tokens: [t("we stopped talking.", "result")] }),
         ],
       ),
+      rule(
+        "Parallel structure",
+        "Items joined by and, but, or, or paired conjunctions (both…and, not only…but also) must share the same grammatical form: all gerunds (reading, hiking, and cooking), all adjectives (clear, accurate, and helpful), or all matching verb tenses.",
+        [t("Item A", "chunk"), t(", "), t("Item B", "chunk"), t(", and "), t("Item C (same form)", "chunk")],
+        [
+          ex("correct", "All three items are gerunds (-ing).", t("Maya enjoys "), t("reading, hiking, and cooking", "gerund"), t(".")),
+          ex("incorrect", "Do not mix gerunds with a to-infinitive in the same list.", t("Maya enjoys reading, hiking, and "), t("to cook", "error"), t(".")),
+        ],
+      ),
     ],
     examples: [
       "The baby sleeps.",
@@ -290,6 +299,25 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
         [t("may / might / could", "verb"), t(" + "), t("V1", "verb")],
         [
           ex("correct", "Uncertain future possibility.", t("It "), t("might", "verb"), t(" rain this evening.")),
+        ],
+      ),
+      rule(
+        "Expectations (be supposed to) & polite requests (Would you mind)",
+        "Use be supposed to + V1 for scheduled or expected actions (present or past unfulfilled expectations). Use Would you mind + V-ing to ask someone to do something, and Would you mind if I + V2 to ask for permission.",
+        [t("be supposed to + V1", "verb"), t(" · "), t("Would you mind + V-ing / if I + V2", "chunk")],
+        [
+          ex("correct", "Expected schedule.", t("The meeting "), t("is supposed to", "verb"), t(" start at nine.")),
+          ex("correct", "Polite request takes V-ing.", t("Would you mind "), t("closing", "gerund"), t(" the window?")),
+          ex("correct", "Asking permission with if I takes V2.", t("Would you mind if I "), t("borrowed", "verb"), t(" your notes?")),
+        ],
+      ),
+      rule(
+        "Progressive modals (modal + be + V-ing)",
+        "Use modal + be + V-ing for a deduction or possibility about an action in progress right now, and modal + have been + V-ing for an ongoing action in the past.",
+        [t("must / might + be + V-ing", "verb"), t(" · "), t("must + have been + V-ing", "verb")],
+        [
+          ex("correct", "Strong deduction about right now.", t("She isn't answering; she "), t("must be sleeping", "verb"), t(".")),
+          ex("correct", "Ongoing past deduction.", t("They "), t("must have been waiting", "verb"), t(" for hours.")),
         ],
       ),
     ],
@@ -569,33 +597,49 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
   },
 
   conjunctions: {
-    summary: "Conjunctions and clause connectors link ideas by logical relationship: cause (because), result (so), contrast (although/but), or time (when, while, before, after, until).",
+    summary: "Conjunctions, prepositions, and transitions link ideas by logical relationship: contrast, cause and effect, purpose, condition, or time.",
     rules: [
       rule(
-        "Cause & Result: because vs so",
-        "Because introduces the reason clause (S + V), whereas so introduces the result clause. Do not use both because and so in the same sentence.",
-        [t("Main clause + "), t("because", "connector"), t(" + reason · Cause, "), t("so", "connector"), t(" + result")],
-        [
-          groupedExample("correct", "Because explains why she stayed home.", { label: "Main clause", tokens: [t("Maya stayed home", "result")] }, { label: "Reason", tokens: [t("because", "connector"), t(" she was tired.")] }),
-          ex("incorrect", "Do not pair because and so together.", t("Because", "error"), t(" she was tired, "), t("so", "error"), t(" she stayed home.")),
-        ],
-      ),
-      rule(
-        "Contrast: although vs but",
-        "Although introduces a contrasting clause (S + V). Never use but in the main clause when the sentence already starts with although.",
-        [t("Although", "connector"), t(" + clause, + "), t("main clause", "result")],
+        "Contrast: but vs although vs despite / in spite of",
+        "But joins two equal clauses after a comma. Although / even though takes a full clause (S + V) — never add but after although. Despite / in spite of takes a noun phrase or V-ing.",
+        [t("Although", "connector"), t(" + S + V · "), t("Despite", "preposition"), t(" + noun / V-ing")],
         [
           ex("correct", "No but when using although.", t("Although", "connector"), t(" it rained, Maya went out.")),
+          ex("correct", "Despite is followed by a noun phrase.", t("Despite", "preposition"), t(" the heavy traffic, we arrived on time.")),
           ex("incorrect", "Avoid although … but together.", t("Although", "connector"), t(" it rained, "), t("but", "error"), t(" Maya went out.")),
         ],
       ),
       rule(
-        "Time: when, while, before, after, until",
-        "When connects events in time, while links simultaneous actions, before/after show sequence, and until sets a time limit.",
-        [t("when / while / before / after / until", "connector"), t(" + "), t("clause", "clause")],
+        "Cause, Result & Purpose: because vs because of · so vs so that",
+        "Because takes a clause (S + V), while because of / due to takes a noun phrase. So introduces a result, while so that + S + can/could/will expresses purpose. Do not use both because and so together.",
+        [t("because", "connector"), t(" + S + V · "), t("because of", "preposition"), t(" + noun · "), t("so that", "connector"), t(" + purpose")],
+        [
+          groupedExample("correct", "Because explains why she stayed home.", { label: "Main clause", tokens: [t("Maya stayed home", "result")] }, { label: "Reason", tokens: [t("because", "connector"), t(" she was tired.")] }),
+          ex("correct", "So that expresses purpose.", t("She spoke slowly "), t("so that", "connector"), t(" everyone could understand.")),
+        ],
+      ),
+      rule(
+        "Conditions & Paired Conjunctions",
+        "Use if for a condition and unless for “if … not”. Paired (correlative) conjunctions connect balanced elements: both … and, not only … but also, either … or, neither … nor.",
+        [t("unless", "connector"), t(" (= if not) · "), t("not only … but also / either … or", "connector")],
+        [
+          ex("correct", "Unless already carries negative meaning.", t("You will miss the train "), t("unless", "connector"), t(" you leave now.")),
+        ],
+      ),
+      rule(
+        "Time: while vs until",
+        "While links two simultaneous actions happening at the same time; until marks the stopping point or time limit.",
+        [t("while", "connector"), t(" (during the same time) · "), t("until", "connector"), t(" (up to that time)")],
+        [
+          ex("correct", "Until marks the stopping point.", t("We waited "), t("until", "connector"), t(" the rain stopped.")),
+        ],
+      ),
+      rule(
+        "Sequence: when, before, after",
+        "When connects events in time, while before and after show clear sequence between two actions.",
+        [t("when / before / after", "connector"), t(" + "), t("clause", "clause")],
         [
           ex("correct", "Before marks the later action.", t("Maya washed her hands "), t("before", "connector"), t(" she ate lunch.")),
-          ex("correct", "Until marks the stopping point.", t("We waited "), t("until", "connector"), t(" the rain stopped.")),
         ],
       ),
       rule(
@@ -607,12 +651,22 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
           ex("compare", "No comma when connector clause is second.", t("Maya washed her hands "), t("before she ate lunch.", "clause")),
         ],
       ),
+      rule(
+        "Transitions & punctuation: therefore, however, otherwise",
+        "Transitions link two complete sentences and take a period (.) or semicolon (;) before them and a comma (,) after: therefore / consequently (result), however / nevertheless (contrast), and otherwise (negative condition = “if not”).",
+        [t("Sentence 1; ", "clause"), t("therefore / however / otherwise,", "connector"), t(" Sentence 2.")],
+        [
+          ex("correct", "Therefore introduces a result between two sentences.", t("It rained heavily; "), t("therefore,", "connector"), t(" the match was canceled.")),
+          ex("correct", "However introduces contrast after a period or semicolon.", t("The exam was hard. "), t("However,", "connector"), t(" Maya passed easily.")),
+          ex("correct", "Otherwise introduces a negative condition.", t("Submit the form today; "), t("otherwise,", "connector"), t(" your spot will be canceled.")),
+        ],
+      ),
     ],
     examples: [
-      "Maya stayed home because she was tired.",
       "Although it was raining heavily, they continued the match.",
-      "Before she ate lunch, Maya washed her hands.",
-      "We waited until the train arrived.",
+      "Despite the heavy traffic, we arrived on time.",
+      "It rained heavily; therefore, the outdoor match was canceled.",
+      "Submit the form today; otherwise, your registration will be canceled.",
     ],
   },
 

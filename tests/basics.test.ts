@@ -177,7 +177,7 @@ test("retired writing packs retain all recognition exercises, article cues and m
 });
 
 test("new topics provide independent decks and progressive visual guides through advanced patterns", () => {
-  const expected = { agreement: 22, passiveVoice: 19, wishes: 16, ellipsis: 19 } as const;
+  const expected = { agreement: 22, passiveVoice: 24, wishes: 16, ellipsis: 19 } as const;
   for (const [topic, count] of Object.entries(expected)) {
     const deck = createDeck(topic as BasicsTopic);
     assert.equal(deck.length, count, topic);
@@ -190,7 +190,7 @@ test("new topics provide independent decks and progressive visual guides through
     assert.ok(guide.rules.some(rule => rule.visual!.examples.some(example => example.tokens.some(t => t.kind)
       || example.groups?.some(group => group.tokens.some(t => t.kind)))));
   }
-  assert.equal(EXPANSION_QUESTIONS.length, 84);
+  assert.equal(EXPANSION_QUESTIONS.length, 99);
   for (const item of EXPANSION_QUESTIONS) {
     assert.equal(checkBasicsAnswer(item, "  " + item.answer.toUpperCase() + "!  "), "correct");
     for (const accepted of item.acceptedAnswers ?? []) assert.equal(checkBasicsAnswer(item, accepted), "correct");
