@@ -1,4 +1,5 @@
 import { DEFAULT_MULTI_FILTER, quizCombinations, type MultiQuizFilter } from "./generator";
+import { PASSIVE_VOICE_FORMS, PASSIVE_VOICE_TENSES } from "./passiveVoiceSentences";
 import { INVERSION_TENSES } from "./inversionSentences";
 import { NOUN_CLAUSE_FORMS, NOUN_CLAUSE_TENSES } from "./nounClauseSentences";
 import { PHRASAL_VERB_FORMS, PHRASAL_VERB_TENSES } from "./phrasalVerbSentences";
@@ -59,9 +60,10 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: "questions", label: "Question Formation", sublabel: "Pertanyaan WH dan fungsi who" },
   ] },
   { label: "Pola kata", items: [
-    { value: "frequencyAdverbs", label: "Adverbs of Frequency", sublabel: "Posisi usually, often, always" },
+    { value: "frequencyAdverbs", label: "Adjectives & Adverbs", sublabel: "Frekuensi, manner (-ly) & urutan adjective" },
     { value: "modals", label: "Modals", sublabel: "Can, must, should, have to & able to" },
-    { value: "timePrepositions", label: "Preposisi waktu", sublabel: "Kapan memakai at, on, in, atau tanpa preposisi" },
+    { value: "passiveVoice", label: "Passive Voice", sublabel: "Be + V3, modal passive, get-passive & reporting" },
+    { value: "timePrepositions", label: "Preposisi waktu & tempat", sublabel: "At, on, in untuk waktu dan tempat" },
     { value: "comparisons", label: "Comparatives & Superlatives", sublabel: "Perbandingan dua hal & kelompok" },
     { value: "gerundInfinitive", label: "Gerund & To-infinitive", sublabel: "32 pola V-ing vs to + V1" },
     { value: "articles", label: "Articles", sublabel: "a, an & the dalam konteks" },
@@ -92,9 +94,10 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: "questions", label: "Question Formation", sublabel: "WH questions and roles of who" },
   ] },
   { label: "Word patterns", items: [
-    { value: "frequencyAdverbs", label: "Adverbs of Frequency", sublabel: "Placing usually, often, always" },
+    { value: "frequencyAdverbs", label: "Adjectives & Adverbs", sublabel: "Frequency, manner (-ly) & adjective order" },
     { value: "modals", label: "Modals", sublabel: "Can, must, should, have to & able to" },
-    { value: "timePrepositions", label: "Time Prepositions", sublabel: "When to use at, on, in, or no preposition" },
+    { value: "passiveVoice", label: "Passive Voice", sublabel: "Be + V3, modal passive, get-passive & reporting" },
+    { value: "timePrepositions", label: "Prepositions of Time & Place", sublabel: "At, on, in for time and place" },
     { value: "comparisons", label: "Comparatives & Superlatives", sublabel: "Comparing two things & groups" },
     { value: "gerundInfinitive", label: "Gerund & To-infinitive", sublabel: "32 V-ing vs to + V1 patterns" },
     { value: "articles", label: "Articles", sublabel: "a, an & the in context" },
@@ -162,6 +165,10 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     }
     return next;
   }
+  if (focus === "passiveVoice") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, PASSIVE_VOICE_TENSES),
+    modes: ["passive"],
+    forms: retain(current.forms, PASSIVE_VOICE_FORMS) };
   if (focus === "inversion") return { ...current, focus, focusPattern: undefined,
     tenses: retain(current.tenses, INVERSION_TENSES),
     modes: ["verbal"],

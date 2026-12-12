@@ -43,6 +43,7 @@ interface SentenceTopicBinding {
 
 /** Keep canonical Topics IDs: Articles/API records and Playbooks already store them. */
 export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, SentenceTopicBinding>> = {
+  passiveVoice: { topicId: "passiveVoice", scope: "topic", source: "generator", tenseControl: "selectable", providers: ["passiveVoiceSentences.ts"] },
   inversion: { topicId: "inversion", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["inversionSentences.ts"] },
   nounClauses: { topicId: "nounClauses", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["nounClauseSentences.ts"] },
   phrasalVerbs: { topicId: "phrasalVerbs", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["phrasalVerbSentences.ts"] },
@@ -73,17 +74,17 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   sentenceStructure: "Bank kalimat lengkap per pola; pilihan tense/jenis/bentuk mengikuti item yang tersedia.",
   thereIt: "Bank keberadaan, cuaca, jam, dan evaluasi; bukan seluruh kombinasi there/it lintas tense.",
   articles: "Susun a/an/the untuk noun tunggal dengan konteks; Present Simple verbal positif. Tanpa artikel dan penggunaan lain tetap pada isian.",
-  prepositions: "Susun hanya preposisi waktu; tempat, durasi, arah, dan pasangan tetap masih ditangani bank isian.",
+  prepositions: "Susun preposisi waktu (at/on/in/tanpa preposisi) dan preposisi tempat (at/on/in); durasi, arah, dan pasangan tetap masih ditangani bank isian.",
   questions: "Susun WH langsung, question tags verbal, serta indirect where dan whether/if pada tiga Simple tense.",
   plurals: "Susun noun singular/plural sebagai objek berdasarkan jumlah; Present/Past/Future Simple verbal positif, negatif, dan Yes/No. Agreement subjek tetap pada latihan lain.",
   pronouns: "Susun subject/object pronoun dan possessive determiner dengan rujukan orang; tiga Simple tense verbal positif/negatif/Yes-No. Reflexive tetap pada isian.",
   quantifiers: "Susun much/many/some-any/a few-a little; filter bergantung pola, jenis, dan bentuk. Frasa kuantitas pada cue bukan selalu target pemilihan kata.",
   comparatives: "Susun comparative/superlative dari data pembanding; cakupan isian lebih luas daripada dua pola susun.",
-  adjectives: "Susun hanya frequency adverbs usually/often/always; manner, adjective/adverb, dan pola lain tetap isian.",
+  adjectives: "Susun frequency adverbs (usually/often/always), manner adverbs (-ly), dan urutan adjective; pola adjective/adverb lain tetap pada isian.",
   gerunds: "Generator konstruksi khusus dengan keluarga, pola, template, konteks, dan alternatif; tense berlaku pada predikat utama.",
   relatives: "Generator sisipan who/which dan bank defining clause; tense pilihan pada generator sisipan berlaku pada klausa utama.",
   agreement: "Isian dinamis be/verb/have Present Simple, positif/negatif/Yes-No; kasus khusus tetap terkurasi. Agreement pada Latihan Tense bukan fokus khusus kasus lanjutan.",
-  passiveVoice: "Transformasi aktif-pasif sudah ada pada Latihan Tense; reporting passive dan cakupan khusus lain tetap isian.",
+  passiveVoice: "Susun pasif dasar (be + V3), modal passive, get-passive, dan reporting passive; transformasi aktif-pasif penuh juga tersedia pada Latihan Tense.",
   wishes: "Bank wish sekarang/lampau dan would rather/high time; bentuk lampau dapat menyatakan makna tidak nyata sekarang.",
   ellipsis: "Isian ellipsis/substitution; belum ada fokus susun atau transformasi khusus.",
   modals: "Fungsi dan waktu/konteks menentukan pola serta bentuk; presentSimple pada kombinasi internal bukan pilihan tense bebas.",

@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **23 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
+Cakupan: **28 topik**, **6 kategori**, **24 fokus Sentence**, **737 soal bank tersimpan**, **736 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -25,7 +25,7 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Kata kerja & pola verb | `agreement` | 21/22 | 276 | - | - |
 | Kata kerja & pola verb | `modals` | 34/34 | - | `modals` | - |
 | Kata kerja & pola verb | `gerunds` | 50/50 | - | `gerundInfinitive` | - |
-| Kata kerja & pola verb | `passiveVoice` | 19/19 | - | - | transformation |
+| Kata kerja & pola verb | `passiveVoice` | 19/19 | - | `passiveVoice` | transformation |
 | Kata kerja & pola verb | `causatives` | 17/17 | - | `causatives` | - |
 | Kata kerja & pola verb | `habits` | 16/16 | - | `habits` | - |
 | Kata sifat, keterangan & preposisi | `adjectives` | 34/34 | - | `frequencyAdverbs` | - |
@@ -414,7 +414,7 @@ Pilihan keluarga: `gerund` (Gerund), `infinitive` (To-infinitive), `contrast` (P
 
 ## Passive Voice (`passiveVoice`)
 
-Transformasi aktif-pasif sudah ada pada Latihan Tense; reporting passive dan cakupan khusus lain tetap isian.
+Susun pasif dasar (be + V3), modal passive, get-passive, dan reporting passive; transformasi aktif-pasif penuh juga tersedia pada Latihan Tense.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -423,6 +423,18 @@ Aturan materi (ID): Dasar · fokus dan perubahan peran; Dasar · tense dan agree
 Sumber isian: [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (19). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
 Aturan pada bank isian: Dasar · be + V3; Dasar · agreement dalam passive; Dasar · Past Simple passive; Dasar · negasi passive; Dasar · pertanyaan passive; Pengembangan · continuous passive; Pengembangan · perfect passive; Pengembangan · future passive; Pengembangan · modal passive; Dasar · by + pelaku; Dasar · alat tindakan; Dasar · pelaku boleh dihilangkan; Pengembangan · get-passive; Lanjutan · reporting passive: it; Lanjutan · reporting passive: subjek; Lanjutan · kejadian sebelum laporan; Lanjutan · kegiatan sedang berlangsung; Lanjutan · perfect passive infinitive; Dasar · verb yang bisa dipasifkan.
+
+### Fokus `passiveVoice`
+
+Sumber: Generator melalui [passiveVoiceSentences.ts](../src/grammar/passiveVoiceSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, presentContinuous, presentPerfect, pastSimple, futureSimple | passive | positive, negative, yesNoQuestion | 15 | 0 |
+| corePassive | Generator | - | presentSimple, presentContinuous, presentPerfect, pastSimple, futureSimple | passive | positive, negative, yesNoQuestion | 15 | 0 |
+| modalPassive | Generator | - | presentSimple | passive | positive, negative, yesNoQuestion | 3 | 0 |
+| getPassive | Generator | - | presentSimple, pastSimple, futureSimple | passive | positive, negative, yesNoQuestion | 9 | 0 |
+| reportingPassive | Generator | - | presentSimple, pastSimple | passive | positive | 2 | 0 |
 
 Kaitan Latihan Tense: **transformation**, 32 kombinasi umum; 48 bila kombinasi langka disertakan. Ini bukan fokus khusus untuk seluruh aturan topik.
 
@@ -475,7 +487,7 @@ Sumber: Bank melalui [structureSentences.ts](../src/grammar/structureSentences.t
 
 ## Adjectives & Adverbs (`adjectives`)
 
-Susun hanya frequency adverbs usually/often/always; manner, adjective/adverb, dan pola lain tetap isian.
+Susun frequency adverbs (usually/often/always), manner adverbs (-ly), dan urutan adjective; pola adjective/adverb lain tetap pada isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -495,6 +507,8 @@ Sumber: Generator melalui [frequencySentences.ts](../src/grammar/frequencySenten
 | usually | Generator | - | presentSimple, presentPerfect, pastSimple, pastPerfect, futureSimple, futurePerfect | verbal, nominal | positive, negative, yesNoQuestion | 36 | 0 |
 | often | Generator | - | presentSimple, presentPerfect, pastSimple, pastPerfect, futureSimple, futurePerfect | verbal, nominal | positive, negative, yesNoQuestion | 36 | 0 |
 | always | Generator | - | presentSimple, presentPerfect, pastSimple, pastPerfect, futureSimple, futurePerfect | verbal, nominal | positive, negative, yesNoQuestion | 36 | 0 |
+| mannerAdverb | Generator | - | presentSimple, presentPerfect, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 12 | 0 |
+| adjectiveOrder | Generator | - | presentSimple, pastSimple, futureSimple | verbal, nominal | positive, negative, yesNoQuestion | 18 | 0 |
 
 ## Comparatives & Superlatives (`comparatives`)
 
@@ -520,7 +534,7 @@ Sumber: Generator melalui [comparisonSentences.ts](../src/grammar/comparisonSent
 
 ## Prepositions (`prepositions`)
 
-Susun hanya preposisi waktu; tempat, durasi, arah, dan pasangan tetap masih ditangani bank isian.
+Susun preposisi waktu (at/on/in/tanpa preposisi) dan preposisi tempat (at/on/in); durasi, arah, dan pasangan tetap masih ditangani bank isian.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -541,6 +555,9 @@ Sumber: Generator melalui [timePrepositionSentences.ts](../src/grammar/timePrepo
 | timeDay | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | timePeriod | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | timeBare | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeAt | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeOn | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeIn | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
 ## Conjunctions (`conjunctions`)
 

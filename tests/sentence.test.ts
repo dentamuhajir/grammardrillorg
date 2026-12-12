@@ -522,8 +522,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 24);
-  assert.equal(new Set(focuses).size, 24);
+  assert.equal(focuses.length, 25);
+  assert.equal(new Set(focuses).size, 25);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -687,13 +687,17 @@ test("SentenceSidebar groups all 28 topics and separates tense and mixed practic
   }
 });
 
-test("time prepositions match the raw time cue, tense, and both supported positions", () => {
+test("time and place prepositions match raw cues, tense, and supported positions", () => {
   const at = ["7 a.m.", "9 p.m.", "noon", "midnight"];
   const on = ["Mondays", "Friday mornings", "Monday", "May 20"];
   const inside = ["March", "July", "the morning", "the afternoon", "the evening", "2020"];
   const bare = ["today", "this week", "every Monday", "every evening", "yesterday", "last night", "last week", "tomorrow", "next Monday", "next year"];
+  const placeAt = ["the bus stop", "the station", "the entrance", "the office"];
+  const placeOn = ["the second floor", "the table", "the desk", "the shelf"];
+  const placeIn = ["the library", "the kitchen", "Jakarta", "the park"];
   const seen = new Set<string>();
   for (const { value: pattern } of TIME_PREPOSITION_PATTERNS) {
+    const isPlacePattern = pattern.startsWith("place");
     for (const tense of TIME_PREPOSITION_TENSES) {
       for (const form of TIME_PREPOSITION_FORMS) {
         const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "timePrepositions", focusPattern: pattern,
@@ -705,27 +709,41 @@ test("time prepositions match the raw time cue, tense, and both supported positi
         assert.equal(fromCycle.mode, "verbal");
         for (let i = 0; i < 48; i++) {
           const q = withRandom(i / 48, () => buildTimePrepositionQuestion(tense, form, pattern));
-          const raw = q.focused!.rows[0].cues.time!;
+          const raw = isPlacePattern ? q.focused!.rows[0].cues.place! : q.focused!.rows[0].cues.time!;
           seen.add(raw);
-          const prep = at.includes(raw) ? "at" : on.includes(raw) ? "on" : inside.includes(raw) ? "in" : "";
-          assert.ok(prep || bare.includes(raw), raw);
-          assert.equal(pattern, prep === "at" ? "timeClock" : prep === "on" ? "timeDay" : prep === "in" ? "timePeriod" : "timeBare");
-          assert.equal(q.timeSignal, prep ? `${prep} ${raw}` : raw);
-          if (["yesterday", "last night", "last week", "2020"].includes(raw)) assert.equal(tense, "pastSimple");
-          if (["tomorrow", "next Monday", "next year"].includes(raw)) assert.equal(tense, "futureSimple");
-          if (["every Monday", "every evening", "Mondays", "Friday mornings"].includes(raw)) assert.equal(tense, "presentSimple");
-          assert.ok(q.focused!.rows[0].detail.includes(TENSE_LABELS[tense]));
-          assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
-          const wrongPhrase = `${prep === "at" ? "on" : prep === "on" ? "in" : "at"} ${raw}`;
-          const wrong = q.answer.replace(q.timeSignal!, wrongPhrase);
-          assert.equal(checkAnswer(q, wrong).correct, false, wrong);
-          if (prep) assert.equal(checkAnswer(q, q.answer.replace(q.timeSignal!, raw)).correct, false);
-          for (const answer of [q.answer, ...q.focused!.alternatives]) {
-            assert.equal(checkAnswer(q, answer).correct, true, answer);
-            const guide = sentenceGuide({ ...q, answer });
-            assert.equal(normalize(guide.parts.map(part => part.text).join(" ")), normalize(answer));
-            assert.ok(guide.parts.every(part => part.role !== "Penghubung / preposisi"), answer);
-            assert.ok(guide.parts.some(part => part.role === "Keterangan waktu"));
+          if (isPlacePattern) {
+            const prep = placeAt.includes(raw) ? "at" : placeOn.includes(raw) ? "on" : placeIn.includes(raw) ? "in" : "";
+            assert.ok(prep, raw);
+            assert.equal(pattern, prep === "at" ? "placeAt" : prep === "on" ? "placeOn" : "placeIn");
+            assert.equal(q.focused!.alternatives.length, 0);
+            const phrase = `${prep} ${raw}`;
+            assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+            const wrongPhrase = `${prep === "at" ? "on" : prep === "on" ? "in" : "at"} ${raw}`;
+            assert.equal(checkAnswer(q, q.answer.replace(phrase, wrongPhrase)).correct, false);
+            const guide = sentenceGuide(q);
+            assert.equal(normalize(guide.parts.map(part => part.text).join(" ")), normalize(q.answer));
+            assert.ok(guide.parts.some(part => part.role === "Keterangan tempat"));
+          } else {
+            const prep = at.includes(raw) ? "at" : on.includes(raw) ? "on" : inside.includes(raw) ? "in" : "";
+            assert.ok(prep || bare.includes(raw), raw);
+            assert.equal(pattern, prep === "at" ? "timeClock" : prep === "on" ? "timeDay" : prep === "in" ? "timePeriod" : "timeBare");
+            assert.equal(q.timeSignal, prep ? `${prep} ${raw}` : raw);
+            if (["yesterday", "last night", "last week", "2020"].includes(raw)) assert.equal(tense, "pastSimple");
+            if (["tomorrow", "next Monday", "next year"].includes(raw)) assert.equal(tense, "futureSimple");
+            if (["every Monday", "every evening", "Mondays", "Friday mornings"].includes(raw)) assert.equal(tense, "presentSimple");
+            assert.ok(q.focused!.rows[0].detail.includes(TENSE_LABELS[tense]));
+            assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+            const wrongPhrase = `${prep === "at" ? "on" : prep === "on" ? "in" : "at"} ${raw}`;
+            const wrong = q.answer.replace(q.timeSignal!, wrongPhrase);
+            assert.equal(checkAnswer(q, wrong).correct, false, wrong);
+            if (prep) assert.equal(checkAnswer(q, q.answer.replace(q.timeSignal!, raw)).correct, false);
+            for (const answer of [q.answer, ...q.focused!.alternatives]) {
+              assert.equal(checkAnswer(q, answer).correct, true, answer);
+              const guide = sentenceGuide({ ...q, answer });
+              assert.equal(normalize(guide.parts.map(part => part.text).join(" ")), normalize(answer));
+              assert.ok(guide.parts.every(part => part.role !== "Penghubung / preposisi"), answer);
+              assert.ok(guide.parts.some(part => part.role === "Keterangan waktu"));
+            }
           }
           if (form === "negative") {
             const contracted = q.answer.replace(/does not/i, "doesn't").replace(/do not/i, "don't")
@@ -736,7 +754,7 @@ test("time prepositions match the raw time cue, tense, and both supported positi
       }
     }
   }
-  assert.equal(seen.size, 24);
+  assert.equal(seen.size, 36);
   const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "timePrepositions" };
   const cycle = createQuestionCycle(filter);
   assert.equal(quizCombinations(filter).length, 9);
@@ -766,13 +784,14 @@ test("time-preposition UI hides the preposition in cues and keeps meaningful phr
   assert.match(page, /class="chip chip-time">Monday<\/span>/);
   assert.doesNotMatch(page, /class="chip chip-time">on Monday<\/span>/);
   assert.match(page, /Preposisi waktu/);
-  assert.match(page, /Hari &amp; tanggal/);
+  assert.match(page, /Waktu · hari &amp; tanggal/);
   assert.doesNotMatch(page, /timeDay/);
   const markup = renderToStaticMarkup(createElement(SentenceFilters, {
     filter, generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
   }));
-  assert.match(markup, /Jam &amp; titik waktu/);
-  assert.match(markup, /Tanpa preposisi/);
+  assert.match(markup, /Waktu · jam &amp; titik/);
+  assert.match(markup, /Waktu · tanpa preposisi/);
+  assert.match(markup, /Tempat · titik &amp; lokasi/);
   assert.match(markup.match(/<button\b[^>]*>Nominal[^<]*<\/button>/)![0], /disabled/);
   assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
   const future = withRandom(0.99, () => buildTimePrepositionQuestion("futureSimple", "yesNoQuestion", "timeBare"));
@@ -2403,17 +2422,63 @@ test("Inversion & Emphasis focus cycles negative adverbial, Not only, and It-cle
   assert.match(markup.match(/<button\b[^>]*>WH[^<]*<\/button>/)![0], /disabled/);
 });
 
-test("Mixed Build Sentences cycles through all 23 topic focuses with valid answers and topic metadata", () => {
+test("Adjectives & Adverbs focus supports manner adverbs and adjective order patterns", () => {
+  const mannerFilter = { ...DEFAULT_MULTI_FILTER, focus: "frequencyAdverbs" as const, focusPattern: "mannerAdverb" as const };
+  const mannerCombos = quizCombinations(mannerFilter);
+  assert.equal(mannerCombos.length, 12);
+  assert.ok(mannerCombos.every(c => c.mode === "verbal"));
+  const mannerCycle = createQuestionCycle(mannerFilter);
+  for (let i = 0; i < 6; i++) {
+    const q = mannerCycle();
+    assert.ok(q.focused?.rows[0].cues.manner);
+    assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+  }
+  const adjFilter = { ...DEFAULT_MULTI_FILTER, focus: "frequencyAdverbs" as const, focusPattern: "adjectiveOrder" as const };
+  const adjCombos = quizCombinations(adjFilter);
+  assert.equal(adjCombos.length, 18);
+  const adjCycle = createQuestionCycle(adjFilter);
+  for (let i = 0; i < 6; i++) {
+    const q = adjCycle();
+    assert.ok(checkAnswer(q, q.answer).correct, q.answer);
+  }
+});
+
+test("Passive Voice dedicated focus supports core, modal, get-passive, and reporting passive", () => {
+  for (const pattern of ["corePassive", "modalPassive", "getPassive", "reportingPassive"] as const) {
+    const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "passiveVoice", focusPattern: pattern };
+    const combos = quizCombinations(filter);
+    assert.ok(combos.length > 0, pattern);
+    assert.ok(combos.every(c => c.mode === "passive"), pattern);
+    const cycle = createQuestionCycle(filter);
+    for (let i = 0; i < combos.length; i++) {
+      const q = cycle();
+      assert.equal(q.mode, "passive");
+      assert.ok(checkAnswer(q, q.answer).correct, `${pattern}: ${q.answer}`);
+      for (const alt of q.focused?.alternatives ?? []) {
+        assert.ok(checkAnswer(q, alt).correct, `${pattern} alt: ${alt}`);
+      }
+    }
+  }
+  const markup = renderToStaticMarkup(createElement(SentenceFilters, {
+    filter: selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "passiveVoice"),
+    generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
+  }));
+  assert.match(markup, /Modal passive/);
+  assert.match(markup, /Get-passive/);
+  assert.match(markup, /Reporting passive/);
+});
+
+test("Mixed Build Sentences cycles through all 24 topic focuses with valid answers and topic metadata", () => {
   const filter = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "mixed");
   assert.equal(filter.focus, "mixed");
   assert.equal(quizCombinations(filter).length, 1);
   const next = createQuestionCycle(filter);
   const seen = new Set<string>();
-  for (let i = 0; i < 23; i++) {
+  for (let i = 0; i < 24; i++) {
     const q = next();
     assert.ok(q.mixedFocus);
     seen.add(q.mixedFocus);
     assert.ok(checkAnswer(q, q.answer).correct, `${q.mixedFocus}: ${q.answer}`);
   }
-  assert.equal(seen.size, 23);
+  assert.equal(seen.size, 24);
 });

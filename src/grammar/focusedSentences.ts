@@ -1,3 +1,4 @@
+import { PASSIVE_VOICE_PATTERNS, type PassiveVoicePattern } from "./passiveVoiceSentences";
 import { INVERSION_PATTERNS, type InversionPattern } from "./inversionSentences";
 import { NOUN_CLAUSE_PATTERNS, type NounClausePattern } from "./nounClauseSentences";
 import { PHRASAL_VERB_PATTERNS, type PhrasalVerbPattern } from "./phrasalVerbSentences";
@@ -11,10 +12,12 @@ import type { StructurePattern } from "./structureSentences";
 import { INDEFINITE_PERSONS, PERSON_SUBJECTS } from "./data/subjects";
 import { GERUND_PATTERNS, type GerundPattern } from "./gerundSentences";
 import { COMPARISON_PATTERNS } from "./comparisonSentences";
+import { ADJECTIVE_ADVERB_PATTERNS, type AdjectiveAdverbPattern } from "./frequencySentences";
 import { TIME_PREPOSITION_PATTERNS } from "./timePrepositionSentences";
 
-export type FocusPattern = InversionPattern | NounClausePattern | PhrasalVerbPattern | DeterminerPattern | QuestionPattern | PronounPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "usually" | "often" | "always" | "can" | "should" | "must";
+export type FocusPattern = PassiveVoicePattern | InversionPattern | NounClausePattern | PhrasalVerbPattern | DeterminerPattern | QuestionPattern | PronounPattern | AdjectiveAdverbPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "can" | "should" | "must";
 export const FOCUS_PATTERNS = {
+  passiveVoice: PASSIVE_VOICE_PATTERNS,
   inversion: INVERSION_PATTERNS,
   nounClauses: NOUN_CLAUSE_PATTERNS,
   phrasalVerbs: PHRASAL_VERB_PATTERNS,
@@ -24,6 +27,7 @@ export const FOCUS_PATTERNS = {
   plurals: [{ value: "nounSingular", label: "Singular" }, { value: "nounPlural", label: "Plural" }],
   articles: [{ value: "articleIndefinite", label: "a / an" }, { value: "articleDefinite", label: "the" }],
   timePrepositions: TIME_PREPOSITION_PATTERNS,
+  frequencyAdverbs: ADJECTIVE_ADVERB_PATTERNS,
   comparisons: COMPARISON_PATTERNS,
   gerundInfinitive: GERUND_PATTERNS,
   quantifiers: [

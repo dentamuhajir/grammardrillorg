@@ -3,7 +3,7 @@ import { TENSE_ORDER } from "./labels";
 import { copySentenceFilter, SENTENCE_FOCUS_GROUPS, STARTER_SENTENCE_FILTER } from "./sentenceSettings";
 import { loadPracticeMode, type SentencePracticeMode } from "./practiceMode";
 import { FOCUS_PATTERNS } from "./focusedSentences";
-import { FREQUENCY_ADVERBS } from "./frequencySentences";
+import { ADJECTIVE_ADVERB_PATTERNS } from "./frequencySentences";
 import { GERUND_FAMILIES } from "./gerundSentences";
 import { MODAL_FUNCTIONS, MODAL_TIMES, MODAL_PATTERNS } from "./modalSentences";
 import { STRUCTURE_PATTERNS } from "./structureSentences";
@@ -23,6 +23,7 @@ const focuses = [...SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item 
 const patternValues = (items: readonly { value: string }[]) => items.map(item => item.value);
 const patterns: Record<NonNullable<MultiQuizFilter["focus"]>, readonly string[]> = {
   mixed: [],
+  passiveVoice: patternValues(FOCUS_PATTERNS.passiveVoice),
   inversion: patternValues(FOCUS_PATTERNS.inversion),
   nounClauses: patternValues(FOCUS_PATTERNS.nounClauses),
   phrasalVerbs: patternValues(FOCUS_PATTERNS.phrasalVerbs),
@@ -36,7 +37,7 @@ const patterns: Record<NonNullable<MultiQuizFilter["focus"]>, readonly string[]>
   gerundInfinitive: patternValues(FOCUS_PATTERNS.gerundInfinitive),
   quantifiers: patternValues(FOCUS_PATTERNS.quantifiers),
   conditionals: patternValues(FOCUS_PATTERNS.conditionals),
-  frequencyAdverbs: FREQUENCY_ADVERBS,
+  frequencyAdverbs: patternValues(ADJECTIVE_ADVERB_PATTERNS),
   sentenceStructure: patternValues(STRUCTURE_PATTERNS.sentenceStructure),
   thereIt: patternValues(STRUCTURE_PATTERNS.thereIt),
   reasonClause: patternValues(STRUCTURE_PATTERNS.reasonClause),

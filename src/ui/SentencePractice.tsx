@@ -18,6 +18,8 @@ import type { ClauseCues, Question } from "../grammar/types";
 import { SentenceFilters } from "./SentenceFilters";
 import { SentenceSidebar } from "./SentenceSidebar";
 import { timePrepositionPatternLabel } from "../grammar/timePrepositionSentences";
+import { adjectiveAdverbPatternLabel } from "../grammar/frequencySentences";
+import { passiveVoicePatternLabel } from "../grammar/passiveVoiceSentences";
 import { SentenceExplanation } from "./SentenceExplanation";
 import { BottomSheet } from "./BottomSheet";
 import { useSwipeCard } from "./useSwipeCard";
@@ -174,7 +176,8 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   const en = locale === "en";
   const formsText = en ? `${f.forms.length} ${f.forms.length === 1 ? "form" : "forms"}` : `${f.forms.length} bentuk`;
   const allPatterns = en ? "All patterns" : "Semua pola";
-  if (f.focus === "mixed") return en ? "Mixed · 23 topics (Build sentences)" : "Campuran · 23 topik (Susun kalimat)";
+  if (f.focus === "mixed") return en ? "Mixed · 24 topics (Build sentences)" : "Campuran · 24 topik (Susun kalimat)";
+  if (f.focus === "passiveVoice") return `Passive Voice · ${passiveVoicePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "inversion") return `Inversion & Emphasis · ${f.focusPattern === "negativeAdverbial" ? "Never / Rarely / Seldom" : f.focusPattern === "notOnly" ? "Not only … but also" : f.focusPattern === "cleftEmphasis" ? "It-cleft" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "nounClauses") return `Noun Clauses · ${f.focusPattern === "thatClause" ? "that-clause" : f.focusPattern === "whetherClause" ? "whether / if" : f.focusPattern === "whClause" ? "wh-clause" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "phrasalVerbs") return `Phrasal Verbs · ${f.focusPattern === "separableNoun" ? "Separable + noun" : f.focusPattern === "separablePronoun" ? "Separable + pronoun" : f.focusPattern === "inseparable" ? "Inseparable" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
@@ -183,7 +186,7 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   if (f.focus === "pronouns") return `Pronouns & Possessives \u00b7 ${f.focusPattern === "pronounSubject" ? "Subject pronoun" : f.focusPattern === "pronounObject" ? "Object pronoun" : f.focusPattern === "pronounPossessive" ? "Possessive determiner" : allPatterns} \u00b7 ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} \u00b7 ${formsText}`;
   if (f.focus === "plurals") return `Singular & Plural · ${f.focusPattern === "nounSingular" ? "Singular" : f.focusPattern === "nounPlural" ? "Plural" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "articles") return `Articles · ${f.focusPattern === "articleIndefinite" ? "a / an" : f.focusPattern === "articleDefinite" ? "the" : allPatterns} · Present Simple · ${formsText}`;
-  if (f.focus === "timePrepositions") return `${en ? "Time Prepositions" : "Preposisi waktu"} · ${timePrepositionPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
+  if (f.focus === "timePrepositions") return `${en ? "Prepositions (Time & Place)" : "Preposisi (Waktu & Tempat)"} · ${timePrepositionPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "comparisons") return `Comparatives & Superlatives · ${f.focusPattern ?? allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "gerundInfinitive") return `Gerund & To-infinitive · ${f.gerundFamily ? gerundFamilyInfo(f.gerundFamily, locale).label : (en ? "Mixed" : "Campuran")} · ${gerundPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (usesStructureBank(f.focus, f.focusPattern)) {
@@ -202,7 +205,7 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
     f.forms.length === 4 ? (en ? "All forms" : "Semua bentuk")
       : f.forms.length === 1 ? FORM_LABELS[f.forms[0]].replace(/\s*\(.*\)/, "") : formsText,
   ];
-  if (f.focus) parts.unshift(f.focus === "frequencyAdverbs" ? `Adverbs of Frequency · ${f.focusPattern ?? (en ? "All adverbs" : "Semua adverb")}` : "Relative clause");
+  if (f.focus) parts.unshift(f.focus === "frequencyAdverbs" ? `Adjectives & Adverbs · ${adjectiveAdverbPatternLabel(f.focusPattern, locale)}` : "Relative clause");
   return parts.join(" · ");
 }
 
@@ -325,6 +328,7 @@ export function SentencePractice({
     ? getBasicsTopicGuide(structureFocus === "relativeClause" ? "relatives" : structureFocus === "reasonClause" ? "conjunctions" : structureFocus, locale)
     : activeFocus === "gerundInfinitive" ? gerundGuide({ ...filter, focusPattern: question.focused?.pattern ?? filter.focusPattern }, locale)
     : activeFocus === "comparisons" ? getBasicsTopicGuide("comparatives", locale)
+    : activeFocus === "passiveVoice" ? getBasicsTopicGuide("passiveVoice", locale)
     : activeFocus === "inversion" ? getBasicsTopicGuide("inversion", locale)
     : activeFocus === "nounClauses" ? getBasicsTopicGuide("nounClauses", locale)
     : activeFocus === "phrasalVerbs" ? getBasicsTopicGuide("phrasalVerbs", locale)

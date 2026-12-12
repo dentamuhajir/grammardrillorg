@@ -1,17 +1,18 @@
 ﻿# Catatan ketersediaan dan rencana susun kalimat
 
-Pemeriksaan katalog latihan, 12 Desember 2026. **Campuran Topik (Mixed topics)** kini default ke **Susun kalimat** (mengacak seluruh 23 fokus *Build Sentence*), sambil tetap menyediakan **Isian** (28 topik penuh). Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
+Pemeriksaan katalog latihan, 12 Desember 2026. **Campuran Topik (Mixed topics)** kini default ke **Susun kalimat** (mengacak seluruh 24 fokus *Build Sentence*), sambil tetap menyediakan **Isian** (28 topik penuh). Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
 
 ## Keputusan produk & batas tahap (12 Desember 2026)
 
-- **Batas fokus saat ini: 23 dari 28 topik** memiliki *Build Sentence* (semua topik yang kuat di *word order*, termasuk `determiners`, `phrasalVerbs`, `nounClauses`, dan `inversion`, sudah masuk). Lima topik sisa (`agreement`, `passiveVoice`, `participles`, `ellipsis`, `collocations`) ditunda dulu — `agreement` sudah punya generator isian 276 variasi, `passiveVoice` sudah punya transformasi di Latihan Tense, dan `collocations`/`ellipsis` paling pas di mode Isian.
+- **Batas fokus saat ini: 24 dari 28 topik** memiliki *Build Sentence* (termasuk `passiveVoice`, `determiners`, `phrasalVerbs`, `nounClauses`, dan `inversion`, serta perluasan preposisi tempat pada `prepositions` dan manner/urutan adjective pada `adjectives`). Empat topik sisa (`agreement`, `participles`, `ellipsis`, `collocations`) ditunda dulu — `agreement` sudah punya generator isian 276 variasi, dan `collocations`/`ellipsis` paling pas di mode Isian.
 - **`Latihan Tense` dan `Campuran Topik` tetap dipisah:** `Latihan Tense` fokus ke 12 tense + Paket Cepat + mode Susun/Konteks/Terjemahkan; `Campuran Topik` fokus ke pengacakan pola grammar lintas topik.
 - **Default *Build Sentence*, tanpa menghapus *Fill-in*:** memilih topik yang memiliki fokus susun maupun memilih **Campuran Topik** langsung membuka **Susun kalimat** sebagai default. Mode **Isian** tetap dipertahankan sebagai pilihan sekunder karena banyak aturan penting (736 soal bank + 276 agreement) belum semuanya dicakup oleh *Build Sentence*.
 
-## Sudah memiliki fill in dan fokus susun kalimat (23)
+## Sudah memiliki fill in dan fokus susun kalimat (24)
 
 | Topik | Catatan cakupan susun |
 | --- | --- |
+| Passive Voice | Susun pasif dasar (be + V3), modal passive (modal + be + V3), get-passive, dan reporting passive (It is said / Subject is expected to). |
 | Inversion & Emphasis | Susun negative adverbial (Never/Rarely/Seldom), Not only … but also, dan It-cleft; Present/Past Simple dan Present Perfect (It-cleft Present/Past Simple). |
 | Noun Clauses | Susun that-clause (that opsional), whether/if, dan wh-clause berurutan pernyataan; tiga Simple tense pada noun clause, P/N/Q pada klausa utama. |
 | Phrasal Verbs & Everyday Expressions | Susun phrasal verb separable (objek noun atau pronoun di tengah) dan inseparable/three-word; tiga Simple tense verbal P/N/Q. |
@@ -24,8 +25,8 @@ Pemeriksaan katalog latihan, 12 Desember 2026. **Campuran Topik (Mixed topics)**
 | There & It | Keberadaan, cuaca, waktu, dan evaluasi; belum seluruh kombinasi tense. |
 | Quantifiers | Much, many, some/any, a few/a little; pilihan bergantung pada pola dan bentuk. |
 | Comparatives & Superlatives | Membentuk perbandingan dari data; cakupan fill in lebih luas. |
-| Adjectives & Adverbs | Baru frequency adverbs: usually, often, always. |
-| Prepositions | Baru preposisi waktu; tempat dan penggunaan lain masih di fill in. |
+| Adjectives & Adverbs | Frequency adverbs (usually/often/always), manner adverbs (-ly), dan urutan adjective sebelum kata benda. |
+| Prepositions | Preposisi waktu (at/on/in/tanpa preposisi) dan preposisi tempat (at/on/in); durasi, arah, dan pasangan tetap masih di fill in. |
 | Gerund & Infinitive | Generator berdasarkan kelompok dan pola; tense mengacu pada predikat utama. |
 | Relative Clauses | Generator sisipan who/which dan bank defining clause. |
 | Modals | Fungsi, waktu/konteks, pola, dan bentuk menentukan soal yang tersedia. |
@@ -36,14 +37,13 @@ Pemeriksaan katalog latihan, 12 Desember 2026. **Campuran Topik (Mixed topics)**
 | Reported Speech | Bank pernyataan, pertanyaan, dan permintaan/larangan; belum transformasi dinamis menyeluruh. |
 | Wishes & Unreal Past | Bank wish dan pola unreal past tertentu. |
 
-## Fill in tanpa fokus susun khusus (5)
+## Fill in tanpa fokus susun khusus (4)
 
 Semua topik berikut memungkinkan dibuatkan latihan susun kalimat. Namun, sejumlah materi memerlukan konteks atau instruksi tambahan supaya target jawaban jelas; tidak semua soal fill in dapat langsung diubah dengan mengacak kata.
 
 | Topik | Kemungkinan dan rancangan awal | Prioritas awal |
 | --- | --- | --- |
 | Subject–Verb Agreement | Susun dengan subjek tunggal/jamak dan bentuk verb yang sesuai; lanjutkan ke subjek majemuk dan kasus khusus. Agreement umum sudah muncul di latihan tense, tetapi bukan fokus khusus. | Tinggi |
-| Passive Voice | Susun pasif dari petunjuk tindakan dan objek; lanjutkan transformasi aktif → pasif. Latihan tense sudah memiliki transformasi terkait. | Tinggi |
 | Participles & Reduced Clauses | Susun dari dua klausa atau situasi yang sama, lalu bentuk klausa ringkas; perlu petunjuk subjek dan hubungan waktu yang jelas. | Sedang |
 | Ellipsis & Substitution | Gunakan dialog dua giliran agar informasi yang dihilangkan atau diganti jelas; contoh respons dengan so do I atau one. | Sedang |
 | Collocations & Chunks | Berikan konteks makna dan pilihan pasangan kata, lalu susun kalimat. Perlu data pasangan yang terkurasi agar tidak menerima kombinasi yang tidak alami. | Sedang |
@@ -56,6 +56,7 @@ Ringkasan ini menggambarkan cakupan saat ini, bukan jumlah soal unik. Tiga Simpl
 
 | Topik | Pola dan pilihan saat ini | Batas dan kombinasi |
 | --- | --- | --- |
+| Passive Voice | Pasif dasar (be + V3), modal passive, get-passive, reporting passive, atau semua. | Pasif dasar (5 tense, P/N/Q), modal passive (Present Simple, P/N/Q), get-passive (tiga Simple, P/N/Q), reporting passive (Present/Past Simple, positif). |
 | Inversion & Emphasis | Never/Rarely/Seldom, Not only … but also, It-cleft, atau semua. | Present/Past Simple dan Present Perfect (It-cleft Present/Past Simple), verbal positif: 8 kombinasi. Conditional inversion tetap pada isian. |
 | Noun Clauses | that-clause, whether/if, wh-clause (urutan pernyataan), atau semua. | Tiga Simple pada noun clause; P/N/Q pada klausa utama: 27 kombinasi. Mandative subjunctive tetap pada isian. |
 | Phrasal Verbs & Everyday Expressions | Separable + noun, separable + pronoun, inseparable, atau semua. | Tiga Simple, verbal P/N/Q: 27 kombinasi pola/tense/bentuk. Separable + noun menerima kedua urutan; separable + pronoun wajib di tengah. |
@@ -68,8 +69,8 @@ Ringkasan ini menggambarkan cakupan saat ini, bukan jumlah soal unik. Tiga Simpl
 | There & It | Keberadaan, cuaca, waktu, evaluasi. | Bank per pola, dengan Present/Past dan bentuk yang tersedia pada masing-masing butir. |
 | Quantifiers | Much, many, some/any, a few/a little. | Tiga Simple; verbal/nominal/passive dan P/N/Q bergantung pola. Some/any negatif dibatasi verbal. |
 | Comparatives & Superlatives | Comparative dan superlative dari data pembanding. | Tiga Simple, nominal P/N/Q: 9 kombinasi per pola. |
-| Adjectives & Adverbs | Frequency adverbs usually, often, always. | Simple dan Perfect Simple pada present/past/future; verbal/nominal P/N/Q. Manner dan place belum masuk fokus ini. |
-| Prepositions | Preposisi waktu at/on/in atau tanpa preposisi; filter kelompok waktu. | Tiga Simple, verbal P/N/Q bila bahan mendukung. Preposisi tempat belum tersedia. |
+| Adjectives & Adverbs | Frequency adverbs (usually/often/always), manner adverbs (-ly), dan urutan adjective. | Frequency (Simple & Perfect Simple, verbal/nominal P/N/Q); manner (Simple & Present Perfect, verbal P/N/Q); urutan adjective (tiga Simple, verbal/nominal P/N/Q). |
+| Prepositions | Preposisi waktu (at/on/in/tanpa preposisi) dan preposisi tempat (at/on/in). | Tiga Simple, verbal P/N/Q bila bahan mendukung. |
 | Gerund & Infinitive | Keluarga gerund, infinitive, perbandingan makna, dan pola lanjutan. | Pola, tense, jenis dan bentuk saling membatasi; gunakan inventaris rinci, bukan perkalian bebas. |
 | Relative Clauses | Sisipan who/which dan bank defining clause. | Tense berlaku pada klausa utama; pilihan jenis dan bentuk bergantung pola serta pengecualian engine. |
 | Modals | Enam fungsi, waktu/konteks, pola modal, dan bentuk. | Kombinasi fungsi/waktu/pola/bentuk dibatasi makna; bukan pilihan 12 tense bebas. |

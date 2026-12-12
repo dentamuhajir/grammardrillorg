@@ -468,12 +468,10 @@ test("desktop App connects canonical topic choices to existing exercises while k
     click(button(r, "Fill in"));
     assert.equal(env.location.pathname, "/sentences/mixed");
     choose(r, "passiveVoice");
-    click(byClass(r, "grammar-related-practice")[0]);
-    assert.equal(env.location.pathname, "/");
-    assert.deepEqual(loadSentenceSettings().filter.modes, ["passive"]);
-    assert.equal(loadSentenceSettings().practiceMode, "arrange");
+    click(button(r, "Build sentences"));
+    assert.equal(env.location.pathname, "/sentences/passive-voice/build");
     assert.ok(r.root.findByProps({ id: "sentence-answer" }));
-    assert.match(text(byClass(r, "prompt")[0]), /passive voice/);
+    assert.match(text(byClass(r, "tag-clickable")[0]), /Passive Voice/);
   } finally { if (r) act(() => r!.unmount()); env.restore(); }
 });
 

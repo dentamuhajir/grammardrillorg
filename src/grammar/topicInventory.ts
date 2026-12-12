@@ -10,7 +10,7 @@ import { AGREEMENT_PATTERNS } from "./basics/agreementBlueprint";
 import { REPLACED_AGREEMENT_IDS } from "./basics/topicCycle";
 import { getBasicsTopicGuide } from "./basics/topicGuidesEn";
 import { FOCUS_PATTERNS } from "./focusedSentences";
-import { FREQUENCY_ADVERBS } from "./frequencySentences";
+import { ADJECTIVE_ADVERB_PATTERNS } from "./frequencySentences";
 import { GERUND_FAMILIES, GERUND_PATTERNS, type GerundFamily } from "./gerundSentences";
 import { MODAL_FUNCTIONS, MODAL_TIMES, MODAL_PATTERNS, type ModalSelection } from "./modalSentences";
 import { STRUCTURE_PATTERNS, usesStructureBank } from "./structureSentences";
@@ -43,10 +43,10 @@ function sentencePatterns(focus: LegacySentenceFocus): PatternSelection[] {
         ];
       case "gerundInfinitive":
         return GERUND_PATTERNS.map(p => ({ id: p.value, label: p.label, focusPattern: p.value, gerundFamily: p.family }));
-      case "inversion": case "nounClauses": case "phrasalVerbs": case "determiners": case "questions": case "pronouns": case "plurals": case "articles": case "timePrepositions": case "comparisons": case "quantifiers": case "conditionals":
+      case "passiveVoice": case "inversion": case "nounClauses": case "phrasalVerbs": case "determiners": case "questions": case "pronouns": case "plurals": case "articles": case "timePrepositions": case "comparisons": case "quantifiers": case "conditionals":
         return FOCUS_PATTERNS[focus].map(p => ({ id: p.value, label: p.label, focusPattern: p.value }));
       case "frequencyAdverbs":
-        return FREQUENCY_ADVERBS.map(p => ({ id: p, label: p, focusPattern: p }));
+        return ADJECTIVE_ADVERB_PATTERNS.map(p => ({ id: p.value, label: p.label, focusPattern: p.value }));
       case "modals":
         return MODAL_PATTERNS.map(p => ({ id: p.value, label: p.label, modalPattern: p.value, modalFunction: p.function, modalTime: p.time }));
     }
