@@ -1,4 +1,5 @@
 import { BASICS_LABELS } from "../labels";
+import { topicsForMixedLevel, type MixedTopicLevel } from "../topicCatalog";
 import { SUBJECTS } from "../data/subjects";
 import { AGREEMENT_FORMS, AGREEMENT_PATTERNS, AGREEMENT_SUBJECTS } from "./agreementBlueprint";
 import { agreementSelections, generateAgreementQuestion } from "./agreementGenerator";
@@ -61,9 +62,11 @@ function agreementCycle(random: () => number): () => BasicsQuestion {
 }
 
 /** Session-owned stream. Call only to advance; retain its current result across renders. */
-export function createTopicQuestionCycle(filter: BasicsFilter, random: () => number = Math.random, pattern: QuestionPatternFilter = "all"): () => BasicsQuestion {
+export function createTopicQuestionCycle(filter: BasicsFilter, random: () => number = Math.random, pattern: QuestionPatternFilter = "all", mixedLevel: MixedTopicLevel = "all"): () => BasicsQuestion {
   if (pattern !== "all" && filter !== "questions") throw new RangeError("Question patterns require the Questions topic");
-  const topics = filter === "all" ? Object.keys(BASICS_LABELS) as BasicsTopic[] : [filter];
+  const topics = filter === "all"
+    ? (mixedLevel === "all" ? Object.keys(BASICS_LABELS) as BasicsTopic[] : [...topicsForMixedLevel(mixedLevel)])
+    : [filter];
   const nextTopic = shuffledBag(topics, random);
   const curated = new Map(topics.map(topic => [topic, shuffledBag(BASICS_POOL.filter(q =>
     q.topic === topic && !(topic === "agreement" && REPLACED_AGREEMENT_IDS.has(q.id))

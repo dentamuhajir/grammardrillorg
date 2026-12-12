@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
 import type { BasicsFilter } from "../grammar/basics/engine";
 import { BASICS_LABELS, getBasicsSublabel } from "../grammar/labels";
-import { GENERAL_TOPIC_CONNECTIONS, GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, getGrammarTopic,
-  type GeneralGrammarTopic, type GrammarTopicId, type LegacySentenceFocus } from "../grammar/topicCatalog";
+import { GENERAL_TOPIC_CONNECTIONS, GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, MIXED_TOPIC_LEVELS, getGrammarTopic,
+  type GeneralGrammarTopic, type GrammarTopicId, type LegacySentenceFocus, type MixedTopicLevel } from "../grammar/topicCatalog";
 import { getSentenceFocusGroups } from "../grammar/sentenceSettings";
 import { useLocale } from "../i18n/LocaleContext";
 
@@ -12,13 +12,15 @@ export type GrammarPracticeSelection =
   | { entry: "topic"; topicId: GrammarTopicId; exercise: "cloze" | "arrange" };
 
 /** Shared topic navigation. Each choice still opens an existing exercise provider. */
-export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, onGeneralTopic, tenseOptions }: {
+export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, mixedLevel = "all", onMixedLevel, onGeneralTopic, tenseOptions }: {
   selection: GrammarPracticeSelection;
   query?: string;
   onTensePractice: () => void;
   onCloze: (topic: BasicsFilter) => void;
   onArrange: (focus: LegacySentenceFocus) => void;
   onMixedArrange?: () => void;
+  mixedLevel?: MixedTopicLevel;
+  onMixedLevel?: (level: MixedTopicLevel) => void;
   onGeneralTopic?: (topic: GeneralGrammarTopic) => void;
   tenseOptions?: ReactNode;
 }) {
@@ -70,6 +72,16 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
           aria-pressed={(selection.exercise ?? "cloze") === "arrange"} onClick={() => { if ((selection.exercise ?? "cloze") !== "arrange") onMixedArrange(); }}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
         <button type="button" className={`tenses-option-pill ${(selection.exercise ?? "cloze") === "cloze" ? "active" : ""}`}
           aria-pressed={(selection.exercise ?? "cloze") === "cloze"} onClick={() => { if ((selection.exercise ?? "cloze") !== "cloze") onCloze("all"); }}>{t({ en: "Fill in", id: "Isian" })}</button>
+      </div>
+    </fieldset>}
+
+    {selection.entry === "mixedTopics" && onMixedLevel && <fieldset className="sentence-filter-group sentence-sidebar-presets mixed-level-presets">
+      <legend className="sentence-sidebar-subhead">{t({ en: "Topic level", id: "Level topik" })}</legend>
+      <div className="sentence-sidebar-preset-grid" role="group" aria-label={t({ en: "Mixed topics level", id: "Level campuran topik" })}>
+        {MIXED_TOPIC_LEVELS.map(level => <button key={level.id} type="button"
+          className={`sentence-sidebar-preset-chip ${mixedLevel === level.id ? "active" : ""}${level.id === "all" ? " is-full-span" : ""}`}
+          aria-pressed={mixedLevel === level.id}
+          onClick={() => onMixedLevel(level.id)}><span>{level.label[locale]}</span></button>)}
       </div>
     </fieldset>}
 

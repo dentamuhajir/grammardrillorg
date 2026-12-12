@@ -246,6 +246,8 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
           onTensePractice={() => chooseFocus(undefined)}
           onArrange={chooseFocus}
           onMixedArrange={() => chooseFocus("mixed")}
+          mixedLevel={draft.mixedLevel ?? "all"}
+          onMixedLevel={mixedLevel => setDraft({ ...draft, mixedLevel })}
           onGeneralTopic={topic => {
             const next = selectGeneralTopic(generalDraft, topic);
             setDraft(next); setGeneralDraft(next); setMode("arrange"); generalMode.current = "arrange";

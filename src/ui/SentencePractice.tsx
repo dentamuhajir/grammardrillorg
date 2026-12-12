@@ -41,6 +41,7 @@ import { TopicGuide } from "./TopicGuide";
 import { modalSummary } from "../grammar/modalSentences";
 import { GERUND_PATTERNS, gerundFamilyInfo, gerundGuide, gerundPatternLabel } from "../grammar/gerundSentences";
 import { matchingGuideRuleIndices } from "../grammar/guidePatternMatch";
+import { focusesForMixedLevel, mixedTopicLevelInfo } from "../grammar/topicCatalog";
 import { resolveFocused } from "../grammar/focusedLocale";
 import { useDesktopLayout } from "./useDesktopLayout";
 import { SentenceStudyPanel, type SentenceStudyView } from "./SentenceStudyPanel";
@@ -177,7 +178,13 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   const en = locale === "en";
   const formsText = en ? `${f.forms.length} ${f.forms.length === 1 ? "form" : "forms"}` : `${f.forms.length} bentuk`;
   const allPatterns = en ? "All patterns" : "Semua pola";
-  if (f.focus === "mixed") return en ? "Mixed · 24 topics (Build sentences)" : "Campuran · 24 topik (Susun kalimat)";
+  if (f.focus === "mixed") {
+    const level = f.mixedLevel ?? "all";
+    const count = focusesForMixedLevel(level).length;
+    if (level === "all") return en ? `Mixed · ${count} topics (Build sentences)` : `Campuran · ${count} topik (Susun kalimat)`;
+    const label = mixedTopicLevelInfo(level).label[locale];
+    return en ? `Mixed · ${label} (${count} topics)` : `Campuran · ${label} (${count} topik)`;
+  }
   if (f.focus === "passiveVoice") return `Passive Voice · ${passiveVoicePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "inversion") return `Inversion & Emphasis · ${f.focusPattern === "negativeAdverbial" ? "Never / Rarely / Seldom" : f.focusPattern === "notOnly" ? "Not only … but also" : f.focusPattern === "cleftEmphasis" ? "It-cleft" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "nounClauses") return `Noun Clauses · ${f.focusPattern === "thatClause" ? "that-clause" : f.focusPattern === "whetherClause" ? "whether / if" : f.focusPattern === "whClause" ? "wh-clause" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;

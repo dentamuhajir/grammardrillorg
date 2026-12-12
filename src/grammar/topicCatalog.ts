@@ -132,3 +132,63 @@ export function getGrammarTopic(topicId: GrammarTopicId) {
 export function topicForSentenceFocus(focus: LegacySentenceFocus): GrammarTopicId {
   return SENTENCE_TOPIC_BINDINGS[focus].topicId;
 }
+
+export type MixedTopicLevel = "starter" | "intermediate" | "all";
+
+export const MIXED_TOPIC_LEVELS: readonly {
+  id: MixedTopicLevel;
+  label: LocalizedText;
+  description: LocalizedText;
+}[] = [
+  {
+    id: "starter",
+    label: { id: "Dasar", en: "Starter" },
+    description: {
+      id: "Dasar (A2–B1): struktur kalimat, there & it, articles, plurals, pronouns, determiners, quantifiers, preposisi, adjectives & comparatives.",
+      en: "Starter (A2–B1): sentence structure, there & it, articles, plurals, pronouns, determiners, quantifiers, prepositions, adjectives & comparatives.",
+    },
+  },
+  {
+    id: "intermediate",
+    label: { id: "Menengah", en: "Intermediate" },
+    description: {
+      id: "Menengah (B1–B2): mencakup Dasar + questions, modals, gerunds, passive voice, habits, conjunctions, relatives, conditionals, reported speech & phrasal verbs.",
+      en: "Intermediate (B1–B2): includes Starter + questions, modals, gerunds, passive voice, habits, conjunctions, relatives, conditionals, reported speech & phrasal verbs.",
+    },
+  },
+  {
+    id: "all",
+    label: { id: "Semua topik", en: "All topics" },
+    description: {
+      id: "Semua topik (A2–C1): mencakup seluruh topik termasuk inversion, noun clauses, wishes, causatives, participles & ellipsis.",
+      en: "All topics (A2–C1): includes every topic such as inversion, noun clauses, wishes, causatives, participles & ellipsis.",
+    },
+  },
+];
+
+const MIXED_STARTER_TOPICS: readonly GrammarTopicId[] = [
+  "sentenceStructure", "thereIt", "articles", "plurals", "pronouns",
+  "determiners", "quantifiers", "prepositions", "adjectives", "comparatives",
+];
+
+const MIXED_INTERMEDIATE_TOPICS: readonly GrammarTopicId[] = [
+  ...MIXED_STARTER_TOPICS,
+  "agreement", "questions", "modals", "gerunds", "passiveVoice",
+  "habits", "conjunctions", "relatives", "conditionals", "reportedSpeech", "phrasalVerbs",
+];
+
+export function topicsForMixedLevel(level: MixedTopicLevel = "all"): readonly GrammarTopicId[] {
+  if (level === "starter") return MIXED_STARTER_TOPICS;
+  if (level === "intermediate") return MIXED_INTERMEDIATE_TOPICS;
+  return GRAMMAR_TOPIC_CATEGORIES.flatMap(group => [...group.topics]);
+}
+
+export function focusesForMixedLevel(level: MixedTopicLevel = "all"): LegacySentenceFocus[] {
+  const allowed = new Set(topicsForMixedLevel(level));
+  return (Object.keys(SENTENCE_TOPIC_BINDINGS) as LegacySentenceFocus[])
+    .filter(focus => allowed.has(SENTENCE_TOPIC_BINDINGS[focus].topicId));
+}
+
+export function mixedTopicLevelInfo(level: MixedTopicLevel = "all") {
+  return MIXED_TOPIC_LEVELS.find(item => item.id === level) ?? MIXED_TOPIC_LEVELS[2];
+}

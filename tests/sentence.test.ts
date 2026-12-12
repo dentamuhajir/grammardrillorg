@@ -28,7 +28,9 @@ import { buildTimePrepositionQuestion, TIME_PREPOSITION_PATTERNS, TIME_PREPOSITI
 import { matchingGuideRuleIndices } from "../src/grammar/guidePatternMatch";
 import { getBasicsTopicGuide } from "../src/grammar/basics/topicGuidesEn";
 import { TopicGuide } from "../src/ui/TopicGuide";
-import { SENTENCE_TOPIC_BINDINGS, type LegacySentenceFocus } from "../src/grammar/topicCatalog";
+import { SENTENCE_TOPIC_BINDINGS, focusesForMixedLevel, topicsForMixedLevel, type LegacySentenceFocus } from "../src/grammar/topicCatalog";
+import { createTopicQuestionCycle } from "../src/grammar/basics/topicCycle";
+import { readSentenceFilter } from "../src/grammar/sentencePreferences";
 import { getSentenceFocusInventory } from "../src/grammar/topicInventory";
 import { LocaleProvider } from "../src/i18n/LocaleContext";
 import { buildConditionalQuestion, buildFocusedQuestion, FOCUS_PATTERNS } from "../src/grammar/focusedSentences";
@@ -2526,4 +2528,38 @@ test("TopicGuide pattern-aware highlight resolves valid rule indices for all 24 
   }));
   assert.match(htmlGerund, /is-active-pattern/);
   assert.match(htmlGerund, /Pola aktif/);
+});
+
+test("Mixed Topics level packs filter Build Sentences and Fill-in cleanly across starter, intermediate, and all", () => {
+  for (const level of ["starter", "intermediate", "all"] as const) {
+    const expectedFocuses = focusesForMixedLevel(level);
+    const filter: MultiQuizFilter = { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "mixed"), mixedLevel: level };
+    assert.equal(readSentenceFilter(filter)?.mixedLevel, level);
+    const next = createQuestionCycle(filter);
+    const seen = new Set<string>();
+    for (let i = 0; i < expectedFocuses.length; i++) {
+      const q = next();
+      assert.ok(q.mixedFocus && expectedFocuses.includes(q.mixedFocus as LegacySentenceFocus), `${level}: ${q.mixedFocus}`);
+      seen.add(q.mixedFocus);
+    }
+    assert.equal(seen.size, expectedFocuses.length, level);
+
+    const expectedTopics = topicsForMixedLevel(level);
+    const nextCloze = createTopicQuestionCycle("all", Math.random, "all", level);
+    const seenTopics = new Set<string>();
+    for (let i = 0; i < expectedTopics.length; i++) {
+      const q = nextCloze();
+      assert.ok(expectedTopics.includes(q.topic), `cloze ${level}: ${q.topic}`);
+      seenTopics.add(q.topic);
+    }
+    assert.equal(seenTopics.size, expectedTopics.length, `cloze ${level}`);
+  }
+  const markup = renderToStaticMarkup(createElement(SentenceFilters, {
+    filter: { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "mixed"), mixedLevel: "starter" },
+    generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
+  }));
+  assert.match(markup, /Level topik/);
+  assert.match(markup, /Dasar/);
+  assert.match(markup, /Menengah/);
+  assert.match(markup, /Semua topik/);
 });

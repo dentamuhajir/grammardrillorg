@@ -7,6 +7,7 @@ import { ADJECTIVE_ADVERB_PATTERNS } from "./frequencySentences";
 import { GERUND_FAMILIES } from "./gerundSentences";
 import { MODAL_FUNCTIONS, MODAL_TIMES, MODAL_PATTERNS } from "./modalSentences";
 import { STRUCTURE_PATTERNS } from "./structureSentences";
+import { MIXED_TOPIC_LEVELS, type MixedTopicLevel } from "./topicCatalog";
 
 export const SENTENCE_SETTINGS_STORAGE_KEY = "grammar-drill.sentence-settings.v1";
 export interface SentenceSettings {
@@ -74,6 +75,10 @@ export function readSentenceFilter(value: unknown): MultiQuizFilter | undefined 
     filter.focus = value.focus;
     if (!optionalChoice(value.focusPattern, patterns[filter.focus])) return;
     filter.focusPattern = value.focusPattern as MultiQuizFilter["focusPattern"];
+  }
+  if (filter.focus === "mixed") {
+    if (!optionalChoice(value.mixedLevel, MIXED_TOPIC_LEVELS.map(level => level.id))) return;
+    if (value.mixedLevel) filter.mixedLevel = value.mixedLevel as MixedTopicLevel;
   }
   if (filter.focus === "gerundInfinitive") {
     if (!optionalChoice(value.gerundFamily, GERUND_FAMILIES.map(family => family.value))) return;

@@ -91,6 +91,6 @@ export function usePracticeQuestionKey(question: object) {
 export function sentencePracticeKey(filter: MultiQuizFilter, mode: SentencePracticeMode): string {
   return "sentence:" + JSON.stringify({ focus: filter.focus ?? "general", mode,
     tenses: [...filter.tenses].sort(), modes: [...filter.modes].sort(), forms: [...filter.forms].sort(), includeRare: filter.includeRare,
-    focusPattern: filter.focusPattern, gerundFamily: filter.gerundFamily,
+    focusPattern: filter.focusPattern, mixedLevel: filter.focus === "mixed" ? (filter.mixedLevel ?? "all") : undefined, gerundFamily: filter.gerundFamily,
     modalFunction: filter.modalFunction, modalTime: filter.modalTime, modalPattern: filter.modalPattern });
 }

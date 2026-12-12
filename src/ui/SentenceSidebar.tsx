@@ -128,6 +128,8 @@ export function SentenceSidebar({
             onCloze={topic => onOpenTopic ? onOpenTopic(topic) : openClozePractice(locale, topic)}
             onArrange={chooseFocus}
             onMixedArrange={() => chooseFocus("mixed")}
+            mixedLevel={filter.mixedLevel ?? "all"}
+            onMixedLevel={mixedLevel => onSelect({ ...filter, focus: "mixed", mixedLevel }, "arrange", generalFilter)}
             onGeneralTopic={topic => {
               const next = selectGeneralTopic(generalFilter, topic);
               onSelect(next, "arrange", next);

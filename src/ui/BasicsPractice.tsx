@@ -26,7 +26,7 @@ import type { Locale } from "../i18n";
 import { ApplyPractice } from "./ApplyPractice";
 import { topicApplyFocus } from "../grammar/applyPractice";
 import { questionPattern, questionPatternGuide, questionPatternLabel, type QuestionPatternFilter } from "../grammar/basics/questionPatterns";
-import { GRAMMAR_TOPIC_CATEGORIES, type LegacySentenceFocus } from "../grammar/topicCatalog";
+import { GRAMMAR_TOPIC_CATEGORIES, mixedTopicLevelInfo, topicsForMixedLevel, type LegacySentenceFocus, type MixedTopicLevel } from "../grammar/topicCatalog";
 import { GrammarPracticePicker } from "./GrammarPracticePicker";
 import { openSentencePractice } from "./practiceNavigation";
 import { selectGeneralTopic } from "../grammar/sentenceSettings";
@@ -43,26 +43,27 @@ export function getTopicGroups(locale: Locale = "id") {
   return locale === "en" ? TOPIC_GROUPS_EN : TOPIC_GROUPS;
 }
 
-export function BasicsSession({ filter, routePattern, routeGuide, onPatternRoute, onGuideChange }: {
-  filter: BasicsFilter; routePattern?: QuestionPatternFilter; routeGuide?: boolean;
+export function BasicsSession({ filter, mixedLevel = "all", routePattern, routeGuide, onPatternRoute, onGuideChange }: {
+  filter: BasicsFilter; mixedLevel?: MixedTopicLevel; routePattern?: QuestionPatternFilter; routeGuide?: boolean;
   onPatternRoute?: (pattern: QuestionPatternFilter, replace?: boolean) => void; onGuideChange?: (open: boolean) => void;
 }) {
   useEffect(() => {
     if (filter === "questions" && routePattern && routePattern !== "all") onPatternRoute?.("all", true);
   }, [routePattern]);
-  return <BasicsSessionContent key={filter} filter={filter} routeGuide={routeGuide} onGuideChange={onGuideChange} />;
+  return <BasicsSessionContent key={`${filter}:${mixedLevel}`} filter={filter} mixedLevel={mixedLevel} routeGuide={routeGuide} onGuideChange={onGuideChange} />;
 }
 
-function BasicsSessionContent({ filter, routeGuide, onGuideChange }: {
+function BasicsSessionContent({ filter, mixedLevel = "all", routeGuide, onGuideChange }: {
   filter: BasicsFilter;
+  mixedLevel?: MixedTopicLevel;
   routeGuide?: boolean; onGuideChange?: (open: boolean) => void;
 }) {
   const desktop = useDesktopLayout();
   const { locale, t } = useLocale();
   const pattern = "all";
-  const scope = `cloze:${filter}:${pattern}`;
+  const scope = filter === "all" ? `cloze:all:${mixedLevel}` : `cloze:${filter}:${pattern}`;
   const [source, setSource] = usePracticeState(scope, "source", () => {
-    const next = createTopicQuestionCycle(filter, Math.random, pattern);
+    const next = createTopicQuestionCycle(filter, Math.random, pattern, mixedLevel);
     return { next, question: next() };
   });
   const [input, setInput] = usePracticeState(scope, "input", "");
@@ -398,6 +399,7 @@ export function BasicsPractice({
   const desktop = useDesktopLayout();
   const { locale, t } = useLocale();
   const [filter, setFilter] = useState<BasicsFilter>(routeTopic ?? "all");
+  const [mixedLevel, setMixedLevel] = useState<MixedTopicLevel>("all");
   const workspace = usePracticeWorkspace();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -414,8 +416,14 @@ export function BasicsPractice({
     onTopicChange?.(topic);
   }
 
-  const summary =
-    filter === "all" ? t({ en: "Mixed · all topics", id: "Campuran · semua topik" }) : BASICS_LABELS[filter];
+  const summary = filter === "all"
+    ? (mixedLevel === "all"
+      ? t({ en: "Mixed · all topics", id: "Campuran · semua topik" })
+      : t({
+          en: `Mixed · ${mixedTopicLevelInfo(mixedLevel).label.en} (${topicsForMixedLevel(mixedLevel).length} topics)`,
+          id: `Campuran · ${mixedTopicLevelInfo(mixedLevel).label.id} (${topicsForMixedLevel(mixedLevel).length} topik)`,
+        }))
+    : BASICS_LABELS[filter];
   const searchPlaceholder = t({ en: "Search topics (e.g. modals, passive, if)…", id: "Cari topik (mis. modal, pasif, if)…" });
   const searchAria = t({ en: "Search grammar topics", id: "Cari topik grammar" });
   const picker = <GrammarPracticePicker
@@ -425,6 +433,8 @@ export function BasicsPractice({
     onTensePractice={() => onOpenSentences ? onOpenSentences() : openSentencePractice(locale)}
     onArrange={focus => onOpenSentences ? onOpenSentences(focus) : openSentencePractice(locale, focus)}
     onMixedArrange={() => onOpenSentences ? onOpenSentences("mixed") : openSentencePractice(locale, "mixed")}
+    mixedLevel={mixedLevel}
+    onMixedLevel={setMixedLevel}
     onGeneralTopic={topic => {
       const next = selectGeneralTopic(loadSentenceSettings().generalFilter, topic);
       saveSentenceSettings({ filter: next, generalFilter: next, practiceMode: "arrange" });
@@ -472,7 +482,7 @@ export function BasicsPractice({
             {picker}
           </div>
         </aside>}
-        <BasicsSession key={filter} filter={filter} routePattern={routePattern} routeGuide={routeGuide} onPatternRoute={onPatternRoute} onGuideChange={onGuideChange} />
+        <BasicsSession key={`${filter}:${mixedLevel}`} filter={filter} mixedLevel={mixedLevel} routePattern={routePattern} routeGuide={routeGuide} onPatternRoute={onPatternRoute} onGuideChange={onGuideChange} />
       </section>
 
       <BottomSheet

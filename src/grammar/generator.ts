@@ -1,4 +1,5 @@
 import { buildPassiveVoiceQuestion, PASSIVE_VOICE_PATTERNS, passiveVoiceFormsForPattern, passiveVoiceTensesForPattern, type PassiveVoicePattern } from "./passiveVoiceSentences";
+import { focusesForMixedLevel, type MixedTopicLevel } from "./topicCatalog";
 import { buildInversionQuestion, INVERSION_PATTERNS, inversionTensesForPattern, type InversionPattern } from "./inversionSentences";
 import { buildNounClauseQuestion, NOUN_CLAUSE_FORMS, NOUN_CLAUSE_PATTERNS, NOUN_CLAUSE_TENSES, type NounClausePattern } from "./nounClauseSentences";
 import { buildPhrasalVerbQuestion, PHRASAL_VERB_FORMS, PHRASAL_VERB_PATTERNS, PHRASAL_VERB_TENSES, type PhrasalVerbPattern } from "./phrasalVerbSentences";
@@ -77,6 +78,7 @@ export interface MultiQuizFilter extends ModalSelection {
   gerundFamily?: GerundFamily;
   focus?: "mixed" | typeof MIXED_SENTENCE_FOCUSES[number];
   focusPattern?: FocusPattern;
+  mixedLevel?: MixedTopicLevel;
   tenses: Tense[];
   modes: Mode[];
   forms: SentenceForm[];
@@ -215,12 +217,13 @@ export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
 /** Every supported combination appears once per cycle, in a shuffled order. */
 export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
   if (filter.focus === "mixed") {
+    const activeFocuses = focusesForMixedLevel(filter.mixedLevel);
     const subCycles = new Map<typeof MIXED_SENTENCE_FOCUSES[number], () => Question>();
     let remainingFocuses: (typeof MIXED_SENTENCE_FOCUSES[number])[] = [];
     let previousFocus: typeof MIXED_SENTENCE_FOCUSES[number] | undefined;
     return () => {
       if (!remainingFocuses.length) {
-        remainingFocuses = [...MIXED_SENTENCE_FOCUSES];
+        remainingFocuses = [...activeFocuses];
         for (let i = remainingFocuses.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [remainingFocuses[i], remainingFocuses[j]] = [remainingFocuses[j], remainingFocuses[i]];

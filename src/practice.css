@@ -202,8 +202,15 @@
   .practice-redesign .qa-composer-tools .voice-aux-btn:active:not(:disabled) { transform: none; }
 }
 .practice-redesign .topics-group-count { background: var(--surface-alt); border: 0; color: var(--ink-soft); }
+.practice-redesign .mixed-level-presets { padding-bottom: .5rem; border-bottom: 1px solid var(--line); margin-bottom: .15rem; }
+.practice-redesign .mixed-level-presets .sentence-sidebar-subhead { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.practice-redesign .mixed-level-presets .sentence-sidebar-preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+.practice-redesign .mixed-level-presets .sentence-sidebar-preset-chip { display: flex; align-items: center; justify-content: center; width: 100%; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 20px; background: transparent; color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; box-shadow: none; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.practice-redesign .mixed-level-presets .sentence-sidebar-preset-chip:hover { background: var(--surface-alt); }
+.practice-redesign .mixed-level-presets .sentence-sidebar-preset-chip.is-full-span { grid-column: 1 / -1; }
 .practice-redesign .sentence-sidebar-preset-chip { box-shadow: none; }
-.practice-redesign .sentence-sidebar-preset-chip.active { background: var(--practice-active); border-color: var(--practice-active); color: var(--practice-active-ink); }
+.practice-redesign .sentence-sidebar-preset-chip.active,
+.practice-redesign .mixed-level-presets .sentence-sidebar-preset-chip.active { background: var(--practice-active); border-color: var(--practice-active); color: var(--practice-active-ink); }
 .practice-redesign .bottom-nav { background: var(--surface); border-color: var(--line); box-shadow: 0 6px 20px #0002; }
 .practice-redesign .bottom-nav-item[aria-current="page"] { background: var(--practice-active); color: var(--practice-active-ink); border-color: transparent; box-shadow: none; }
 @media (min-width: 1024px) {
