@@ -109,6 +109,84 @@ const AZAR_TIER1_QUESTIONS_EN: Record<string, BasicsQuestionEn> = {
     hint: "Not only is followed by an adjective (smart), so but also must take an adjective too.",
     explanation: "Paired conjunctions require matching grammatical forms: not only smart (adj) but also hard-working (adj).",
   },
+  "topic-gerunds-perception-ing": {
+    rule: "Extended · verb of perception (in progress)",
+    hint: "The speaker saw her while the crossing was in progress.",
+    explanation: "After see/hear/watch + object, use V-ing (crossing) for an action observed in progress.",
+  },
+  "topic-gerunds-perception-base": {
+    rule: "Extended · verb of perception (complete action)",
+    hint: "The action was watched from start to finish.",
+    explanation: "After watch/see/hear + object, use bare V1 (set) when the entire action is observed from start to finish.",
+  },
+  "topic-gerunds-go-hiking": {
+    rule: "Extended · go + V-ing",
+    hint: "Recreational activities after go take the -ing form.",
+    explanation: "Use go + V-ing (go hiking, go shopping, go swimming) for recreational activities.",
+  },
+  "topic-gerunds-spend-time-ing": {
+    rule: "Extended · spend time + V-ing",
+    hint: "After spend + time/money, the following verb takes V-ing.",
+    explanation: "Use spend/waste + time + V-ing (spent two hours preparing), not a to-infinitive.",
+  },
+  "topic-nounClauses-wh-inf-what": {
+    rule: "Extended · question word + to-infinitive",
+    hint: "The question word what can be followed directly by a to-infinitive to shorten a noun clause.",
+    explanation: "Use what + to V1 (what to do) as a concise form of “what I should do”.",
+  },
+  "topic-nounClauses-wh-inf-how": {
+    rule: "Extended · question word + to-infinitive",
+    hint: "How asks about method and takes to + V1 directly.",
+    explanation: "Use how + to V1 (how to fix) after verbs like know, show, learn, or explain.",
+  },
+  "topic-nounClauses-wh-inf-where": {
+    rule: "Extended · question word + to-infinitive",
+    hint: "Where is followed directly by to + V1 to express a choice.",
+    explanation: "Use where + to V1 (where to go) as a concise form of “where they should go”.",
+  },
+  "topic-conditionals-progressive-unreal": {
+    rule: "Extended · progressive conditional",
+    cue: "not rain · in progress",
+    hint: "It is raining right now, and we are imagining the opposite ongoing situation.",
+    explanation: "Progressive conditionals use were(n't) + V-ing to imagine an ongoing unreal situation right now.",
+  },
+  "topic-conditionals-implied-without": {
+    rule: "Extended · implied condition (Without…)",
+    cue: "miss · unreal past",
+    hint: "“Without your help yesterday” implies a past condition (“If you hadn't helped me”).",
+    explanation: "Implied past conditions take the Third Conditional result form: would have + V3 (would have missed).",
+  },
+  "topic-conditionals-implied-but": {
+    rule: "Extended · implied condition (but…)",
+    cue: "go · unreal past",
+    hint: "“but I had to work late” implies the unreal past condition (“If I hadn't had to work late”).",
+    explanation: "Use would have + V3 (would have gone) for an unreal past result with an implied condition.",
+  },
+  "topic-collocations-trouble-raise": {
+    rule: "Extended · troublesome verbs (raise vs rise)",
+    hint: "There is a direct object (your hand) right after the verb.",
+    explanation: "Raise is transitive and takes an object (raise your hand); rise is intransitive and takes no object.",
+  },
+  "topic-collocations-trouble-rise": {
+    rule: "Extended · troublesome verbs (raise vs rise)",
+    hint: "There is no direct object after the verb; the sun goes up by itself.",
+    explanation: "Rise is intransitive with no object (the sun rises); raise requires a direct object.",
+  },
+  "topic-collocations-trouble-lay": {
+    rule: "Extended · troublesome verbs (lay vs lie)",
+    hint: "There is a direct object (the keys) in Past Simple (“a minute ago”).",
+    explanation: "Lay (to put down, transitive) has the past form laid (laid the keys); lay is the past form of intransitive lie.",
+  },
+  "topic-quantifiers-double-neg-any": {
+    rule: "Core · avoid double negatives",
+    hint: "The sentence already has a negative verb (don't), so do not add a second negative word.",
+    explanation: "Avoid double negatives: use “don't have any” (not “don't have no”).",
+  },
+  "topic-quantifiers-double-neg-anything": {
+    rule: "Core · avoid double negatives",
+    hint: "The sentence already uses didn't (negative), so use the any- pronoun.",
+    explanation: "Use “didn't say anything” (not “didn't say nothing”) to avoid a double negative.",
+  },
 };
 
 export const BASICS_QUESTIONS_EN: Record<string, BasicsQuestionEn> = {

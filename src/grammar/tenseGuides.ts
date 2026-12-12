@@ -102,6 +102,7 @@ export const TENSE_GUIDES: Record<Tense, TenseGuideInfo> = {
       { label: "Sedang terjadi saat berbicara", example: "She is cooking right now.", meaning: "Dia sedang memasak sekarang." },
       { label: "Sementara", example: "I am staying with my aunt this month.", meaning: "Bulan ini saya menginap di rumah bibi." },
       { label: "Rencana pasti yang dekat", example: "We are meeting Tom tomorrow.", meaning: "Kami (sudah janji) bertemu Tom besok." },
+      { label: "Kebiasaan yang mengganggu (always)", example: "He is always leaving his keys on the table.", meaning: "Dia selalu saja meninggalkan kuncinya di meja (nada mengeluh)." },
     ],
     signals: ["right now", "at the moment", "today"],
     pitfalls: [

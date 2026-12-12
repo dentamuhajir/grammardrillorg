@@ -190,7 +190,7 @@ test("new topics provide independent decks and progressive visual guides through
     assert.ok(guide.rules.some(rule => rule.visual!.examples.some(example => example.tokens.some(t => t.kind)
       || example.groups?.some(group => group.tokens.some(t => t.kind)))));
   }
-  assert.equal(EXPANSION_QUESTIONS.length, 99);
+  assert.equal(EXPANSION_QUESTIONS.length, 114);
   for (const item of EXPANSION_QUESTIONS) {
     assert.equal(checkBasicsAnswer(item, "  " + item.answer.toUpperCase() + "!  "), "correct");
     for (const accepted of item.acceptedAnswers ?? []) assert.equal(checkBasicsAnswer(item, accepted), "correct");
@@ -199,7 +199,7 @@ test("new topics provide independent decks and progressive visual guides through
   }
   assert.equal(Object.keys(EXPANSION_GUIDES).length, 4);
   assert.ok(BASICS_TOPIC_GUIDES.nounClauses.rules.some(r => /subjunctive/.test(r.label)));
-  assert.equal(createDeck("nounClauses").filter(q => q.id.startsWith("topic-")).length, 8);
+  assert.equal(createDeck("nounClauses").filter(q => q.id.startsWith("topic-")).length, 11);
 });
 
 test("new topic answer keys distinguish agreement, passive time, unreal meaning and conversational context", () => {

@@ -2596,6 +2596,8 @@ export const BASICS_TOPIC_GUIDES: Record<BasicsTopic, BasicsTopicGuide> = {
       { visual: GERUND_GUIDE_VISUALS.stop, label: "Stop: kegiatan berakhir atau jeda untuk tujuan lain", detail: "We stopped talking berarti kami berhenti mengobrol; kegiatan talking berakhir. We stopped to talk berarti kami menjeda kegiatan lain untuk mengobrol. Bentuk setelah stop mengubah kegiatan mana yang dihentikan dan apa tujuannya." },
       { visual: GERUND_GUIDE_VISUALS.remember, label: "Remember: ingatan atau tugas yang perlu dilakukan", detail: "I remember locking the door berarti saya ingat pernah mengunci pintu; tindakannya sudah terjadi sebelum diingat. Remember to lock the door mengingatkan agar pintu dikunci; tugasnya perlu dilakukan setelah pengingat." },
       { visual: GERUND_GUIDE_VISUALS.try, label: "Try: mencoba cara atau berusaha", detail: "Try restarting the app menyarankan memulai ulang sebagai cara yang mungkin menyelesaikan masalah. Try to restart the app meminta seseorang berusaha memulai ulang; keberhasilannya belum pasti. V-ing menyoroti cara yang dicoba, sedangkan to V1 menyoroti upaya." },
+      { label: "Verbs of perception: see / hear / watch + O + V1 vs V-ing", detail: "Setelah see, hear, watch, atau feel + objek: gunakan V1 jika menyaksikan aksi dari awal sampai selesai (We watched the sun set), dan gunakan V-ing jika melihat aksi yang sedang berlangsung (I saw her crossing the street)." },
+      { label: "Go + V-ing & ungkapan khusus + V-ing", detail: "Kegiatan rekreasi memakai go + V-ing (go shopping, go hiking, go swimming). Ungkapan have fun/trouble/a hard time dan spend/waste time/money juga selalu diikuti V-ing (spent two hours preparing; had trouble finding the address)." },
     ],
     examples: [
       "Swimming every morning keeps my body fit.",
@@ -2676,6 +2678,7 @@ export const BASICS_TOPIC_GUIDES: Record<BasicsTopic, BasicsTopicGuide> = {
       { visual: CONDITIONAL_GUIDE_VISUALS.third, label: "Third Conditional (Pengandaian Masa Lalu)", detail: "If + had + V3, would have + V3 membayangkan syarat dan hasil masa lalu yang berbeda dari kejadian sebenarnya. Contoh: If I had studied harder, I would have passed the exam." },
       { visual: CONDITIONAL_GUIDE_VISUALS.mixed, label: "Mixed Conditional (Sebab Lampau, Hasil Sekarang)", detail: "Salah satu pola mixed adalah If + had + V3, would + V1 now. Syarat membayangkan masa lalu yang berbeda, sedangkan hasilnya tentang sekarang: If I had slept well, I would not be tired now." },
       { visual: CONDITIONAL_GUIDE_VISUALS.order, label: "Urutan syarat, hasil, dan koma", detail: "Klausa if boleh di awal atau akhir. Jika syarat di awal, gunakan koma sebelum hasil: If I have time, I will study. Jika syarat di akhir, biasanya tanpa koma: I will study if I have time." },
+      { label: "Progressive & implied conditionals", detail: "Progressive conditional menggambarkan situasi yang sedang berlangsung saat ini (If it weren't raining right now, we would eat outside). Syarat juga dapat tersirat tanpa kata if, misalnya lewat Without… atau but… (Without your help, I would have missed the deadline; I would have gone, but I had to work late)." },
     ],
     examples: [
       "Zero: If you heat ice, it melts.",
@@ -2696,6 +2699,7 @@ export const BASICS_TOPIC_GUIDES: Record<BasicsTopic, BasicsTopicGuide> = {
       { visual: COLLOCATION_GUIDE_VISUALS.responses, label: "Chunks untuk merespons", detail: "It depends on the weather menyebut faktor penentu. Would you mind closing the door? meminta bantuan dengan sopan. Ganti kegiatan setelah mind untuk membuat permintaan baru." },
       { visual: COLLOCATION_GUIDE_VISUALS.get, label: "Common Verbs in Context · get", detail: "Get tired berarti menjadi lelah, get home berarti sampai di rumah, dan I get it berarti saya paham. Dalam I got a ticket at the station, get bisa berarti memperoleh atau membeli." },
       { visual: COLLOCATION_GUIDE_VISUALS.everyday, label: "Common Verbs in Context · have, take, go", detail: "Pada have a chat dan take a look, kata benda menyebut tindakan utamanya. Go for a walk berarti pergi berjalan kaki. Pelajari seluruh frasa agar bisa memakainya dalam situasi baru." },
+      { label: "Verb sering tertukar: raise/rise, set/sit, lay/lie", detail: "Raise, set, dan lay adalah transitive (wajib diikuti objek): raise your hand, set the book down, lay the keys on the table (V2: laid). Rise, sit, dan lie adalah intransitive (tanpa objek): the sun rises, sit down, lie on the sofa (V2: lay)." },
     ],
     examples: [
       "You will make great progress if you practice every day.",

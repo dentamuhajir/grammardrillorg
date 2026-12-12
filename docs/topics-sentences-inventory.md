@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **24 fokus Sentence**, **756 soal bank tersimpan**, **755 soal bank aktif**.
+Cakupan: **28 topik**, **6 kategori**, **24 fokus Sentence**, **771 soal bank tersimpan**, **770 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -21,10 +21,10 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Kata benda & penentu | `plurals` | 34/34 | - | `plurals` | - |
 | Kata benda & penentu | `pronouns` | 34/34 | - | `pronouns` | - |
 | Kata benda & penentu | `determiners` | 18/18 | - | `determiners` | - |
-| Kata benda & penentu | `quantifiers` | 33/33 | - | `quantifiers` | - |
+| Kata benda & penentu | `quantifiers` | 35/35 | - | `quantifiers` | - |
 | Kata kerja & pola verb | `agreement` | 21/22 | 276 | - | - |
 | Kata kerja & pola verb | `modals` | 39/39 | - | `modals` | - |
-| Kata kerja & pola verb | `gerunds` | 50/50 | - | `gerundInfinitive` | - |
+| Kata kerja & pola verb | `gerunds` | 54/54 | - | `gerundInfinitive` | - |
 | Kata kerja & pola verb | `passiveVoice` | 24/24 | - | `passiveVoice` | transformation |
 | Kata kerja & pola verb | `causatives` | 17/17 | - | `causatives` | - |
 | Kata kerja & pola verb | `habits` | 16/16 | - | `habits` | - |
@@ -33,13 +33,13 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Kata sifat, keterangan & preposisi | `prepositions` | 49/49 | - | `timePrepositions` | - |
 | Klausa & pengandaian | `conjunctions` | 35/35 | - | `reasonClause` | - |
 | Klausa & pengandaian | `relatives` | 39/39 | - | `relativeClause` | - |
-| Klausa & pengandaian | `nounClauses` | 19/19 | - | `nounClauses` | - |
-| Klausa & pengandaian | `conditionals` | 29/29 | - | `conditionals` | - |
+| Klausa & pengandaian | `nounClauses` | 22/22 | - | `nounClauses` | - |
+| Klausa & pengandaian | `conditionals` | 32/32 | - | `conditionals` | - |
 | Klausa & pengandaian | `wishes` | 16/16 | - | `wishes` | - |
 | Struktur lanjutan & ungkapan | `participles` | 15/15 | - | - | - |
 | Struktur lanjutan & ungkapan | `inversion` | 16/16 | - | `inversion` | - |
 | Struktur lanjutan & ungkapan | `ellipsis` | 19/19 | - | - | - |
-| Struktur lanjutan & ungkapan | `collocations` | 33/33 | - | - | - |
+| Struktur lanjutan & ungkapan | `collocations` | 36/36 | - | - | - |
 | Struktur lanjutan & ungkapan | `phrasalVerbs` | 21/21 | - | `phrasalVerbs` | - |
 
 ## Entri Latihan Tense dan Campuran Topik
@@ -268,9 +268,9 @@ Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topi
 
 Aturan materi (ID): Countable vs uncountable nouns; many vs much vs plenty of / a lot of; a few vs a little; some vs any · most vs most of the; A few / a little vs few / little.
 
-Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (23), [basics/extended.ts](../src/grammar/basics/extended.ts) (3), [basics/curated.ts](../src/grammar/basics/curated.ts) (7). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (23), [basics/extended.ts](../src/grammar/basics/extended.ts) (3), [basics/curated.ts](../src/grammar/basics/curated.ts) (7), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (2). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Much vs Many · uncountable; Much vs Many · countable jamak; Some vs Any · kalimat positif; Some vs Any · tawaran sopan; Some vs Any · kalimat negatif; Some vs Any · kalimat tanya; A few vs A little · countable jamak; A few vs A little · uncountable; Countable nouns; Uncountable nouns; Most + noun (umum) vs Most of the + noun (spesifik); Most of + the/these/my + noun (kelompok spesifik); Plenty of / A lot of (cukup/banyak untuk countable & uncountable); Quantifiers.
+Aturan pada bank isian: Much vs Many · uncountable; Much vs Many · countable jamak; Some vs Any · kalimat positif; Some vs Any · tawaran sopan; Some vs Any · kalimat negatif; Some vs Any · kalimat tanya; A few vs A little · countable jamak; A few vs A little · uncountable; Countable nouns; Uncountable nouns; Most + noun (umum) vs Most of the + noun (spesifik); Most of + the/these/my + noun (kelompok spesifik); Plenty of / A lot of (cukup/banyak untuk countable & uncountable); Quantifiers; Dasar · hindari double negative.
 
 ### Fokus `quantifiers`
 
@@ -364,11 +364,11 @@ Generator konstruksi khusus dengan keluarga, pola, template, konteks, dan altern
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Gerund sebagai subjek; Bedakan gerund dari continuous; Preposition + gerund (V-ing); Dua fungsi to; Verb + gerund (V-ing); Verb + to-infinitive (to + V1); Verb + orang + to V1; To-infinitive untuk tujuan tindakan; Tugas atau sasaran + be + to V1; Adjective + to V1; Verb yang menerima kedua bentuk; Stop: kegiatan berakhir atau jeda untuk tujuan lain; Remember: ingatan atau tugas yang perlu dilakukan; Try: mencoba cara atau berusaha.
+Aturan materi (ID): Gerund sebagai subjek; Bedakan gerund dari continuous; Preposition + gerund (V-ing); Dua fungsi to; Verb + gerund (V-ing); Verb + to-infinitive (to + V1); Verb + orang + to V1; To-infinitive untuk tujuan tindakan; Tugas atau sasaran + be + to V1; Adjective + to V1; Verb yang menerima kedua bentuk; Stop: kegiatan berakhir atau jeda untuk tujuan lain; Remember: ingatan atau tugas yang perlu dilakukan; Try: mencoba cara atau berusaha; Verbs of perception: see / hear / watch + O + V1 vs V-ing; Go + V-ing & ungkapan khusus + V-ing.
 
-Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (29), [basics/extended.ts](../src/grammar/basics/extended.ts) (3), [basics/curated.ts](../src/grammar/basics/curated.ts) (18). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (29), [basics/extended.ts](../src/grammar/basics/extended.ts) (3), [basics/curated.ts](../src/grammar/basics/curated.ts) (18), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (4). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Gerund · subjek kalimat; Setelah preposisi (at + V-ing); Setelah preposisi (for + V-ing); Setelah preposisi (without + V-ing); Setelah preposisi (about + V-ing); Setelah preposisi (before + V-ing); Setelah preposisi (after + V-ing); Setelah preposisi (by + V-ing); Verb + Gerund (enjoy + V-ing); Verb + Gerund (finish + V-ing); Verb + Gerund (avoid + V-ing); Verb + Gerund (keep + V-ing); Verb + Gerund (mind + V-ing); Verb + Gerund (suggest + V-ing); Verb + Gerund (miss + V-ing); Verb + Gerund (practice + V-ing); Verb + To-Infinitive (decide + to V1); Verb + To-Infinitive (plan + to V1); Verb + To-Infinitive (promise + to V1); Verb + To-Infinitive (hope + to V1); Verb + To-Infinitive (agree + to V1); Verb + To-Infinitive (want + to V1); Verb + To-Infinitive (need + to V1); Verb + To-Infinitive (refuse + to V1); Passive Gerund · being + V3; Passive Infinitive · to be + V3; Regret + V-ing (menyesali perbuatan masa lalu); Bentuk kata kerja setelah preposisi; Gerund & Infinitive.
+Aturan pada bank isian: Gerund · subjek kalimat; Setelah preposisi (at + V-ing); Setelah preposisi (for + V-ing); Setelah preposisi (without + V-ing); Setelah preposisi (about + V-ing); Setelah preposisi (before + V-ing); Setelah preposisi (after + V-ing); Setelah preposisi (by + V-ing); Verb + Gerund (enjoy + V-ing); Verb + Gerund (finish + V-ing); Verb + Gerund (avoid + V-ing); Verb + Gerund (keep + V-ing); Verb + Gerund (mind + V-ing); Verb + Gerund (suggest + V-ing); Verb + Gerund (miss + V-ing); Verb + Gerund (practice + V-ing); Verb + To-Infinitive (decide + to V1); Verb + To-Infinitive (plan + to V1); Verb + To-Infinitive (promise + to V1); Verb + To-Infinitive (hope + to V1); Verb + To-Infinitive (agree + to V1); Verb + To-Infinitive (want + to V1); Verb + To-Infinitive (need + to V1); Verb + To-Infinitive (refuse + to V1); Passive Gerund · being + V3; Passive Infinitive · to be + V3; Regret + V-ing (menyesali perbuatan masa lalu); Bentuk kata kerja setelah preposisi; Gerund & Infinitive; Pengembangan · verb of perception (sedang berlangsung); Pengembangan · verb of perception (selesai utuh); Pengembangan · go + V-ing; Pengembangan · spend time + V-ing.
 
 ### Fokus `gerundInfinitive`
 
@@ -619,11 +619,11 @@ Susun that-clause, whether/if, dan wh-clause dengan urutan pernyataan pada tiga 
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Fungsi seluruh klausa; That clause; Pertanyaan tidak langsung (Embedded question); Whether / if: apakah; What, whatever, whoever; Lanjutan · mandative subjunctive; Lanjutan · negasi, passive, dan perbedaan makna.
+Aturan materi (ID): Fungsi seluruh klausa; That clause; Pertanyaan tidak langsung (Embedded question); Whether / if: apakah; What, whatever, whoever; Question words + to-infinitive; Lanjutan · mandative subjunctive; Lanjutan · negasi, passive, dan perbedaan makna.
 
-Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (11), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (8). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (11), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (11). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Indirect question; Whether; What clause; Urutan kata dalam Noun Clause; That-clause sebagai subjek kalimat; What-clause sebagai subjek kalimat; Whether setelah preposisi (bukan if); Whether + to-infinitive; Whoever · siapa pun yang (subjek); Whatever · apa pun yang; How + adjective/adverb dalam Noun Clause; Lanjutan · mandative subjunctive; Lanjutan · subjunctive be; Lanjutan · reporting verb lampau; Lanjutan · subjunctive negatif; Lanjutan · subjunctive passive; Lanjutan · suggest sebagai bukti; Lanjutan · demand + that-clause; Lanjutan · V1 tanpa s.
+Aturan pada bank isian: Indirect question; Whether; What clause; Urutan kata dalam Noun Clause; That-clause sebagai subjek kalimat; What-clause sebagai subjek kalimat; Whether setelah preposisi (bukan if); Whether + to-infinitive; Whoever · siapa pun yang (subjek); Whatever · apa pun yang; How + adjective/adverb dalam Noun Clause; Pengembangan · question word + to-infinitive; Lanjutan · mandative subjunctive; Lanjutan · subjunctive be; Lanjutan · reporting verb lampau; Lanjutan · subjunctive negatif; Lanjutan · subjunctive passive; Lanjutan · suggest sebagai bukti; Lanjutan · demand + that-clause; Lanjutan · V1 tanpa s.
 
 ### Fokus `nounClauses`
 
@@ -642,11 +642,11 @@ Generator zero/first/second/third dengan pasangan situasi terkurasi; tense inter
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Zero Conditional (Fakta & Kebiasaan); First Conditional & konektor syarat (in case, as long as); Second Conditional (Pengandaian Kini / Mendatang); Third Conditional (Pengandaian Masa Lalu); Mixed Conditional (Sebab Lampau, Hasil Sekarang); Urutan syarat, hasil, dan koma.
+Aturan materi (ID): Zero Conditional (Fakta & Kebiasaan); First Conditional & konektor syarat (in case, as long as); Second Conditional (Pengandaian Kini / Mendatang); Third Conditional (Pengandaian Masa Lalu); Mixed Conditional (Sebab Lampau, Hasil Sekarang); Urutan syarat, hasil, dan koma; Progressive & implied conditionals.
 
-Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/extended.ts](../src/grammar/basics/extended.ts) (2), [basics/curated.ts](../src/grammar/basics/curated.ts) (7). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/extended.ts](../src/grammar/basics/extended.ts) (2), [basics/curated.ts](../src/grammar/basics/curated.ts) (7), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (3). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Zero Conditional · fakta ilmiah; Zero Conditional · fakta umum; First Conditional · rencana/kemungkinan nyata; First Conditional · klausa If; First Conditional · klausa hasil; Second Conditional · pengandaian masa kini; Second Conditional · klausa If (V2); Second Conditional · If I were you; Second Conditional · klausa hasil; Third Conditional · penyesalan masa lalu; Third Conditional · klausa If (had + V3); Third Conditional · klausa hasil; Mixed Conditional · sebab lampau, akibat sekarang; In case (antisipasi/persiapan) vs If (syarat setelah kejadian); Syarat tegas · as long as / provided that; Conditionals (If).
+Aturan pada bank isian: Zero Conditional · fakta ilmiah; Zero Conditional · fakta umum; First Conditional · rencana/kemungkinan nyata; First Conditional · klausa If; First Conditional · klausa hasil; Second Conditional · pengandaian masa kini; Second Conditional · klausa If (V2); Second Conditional · If I were you; Second Conditional · klausa hasil; Third Conditional · penyesalan masa lalu; Third Conditional · klausa If (had + V3); Third Conditional · klausa hasil; Mixed Conditional · sebab lampau, akibat sekarang; In case (antisipasi/persiapan) vs If (syarat setelah kejadian); Syarat tegas · as long as / provided that; Conditionals (If); Pengembangan · progressive conditional; Pengembangan · implied condition (Without…); Pengembangan · implied condition (but…).
 
 ### Fokus `conditionals`
 
@@ -740,11 +740,11 @@ Bank pasangan kata dan konteks; belum ada generator susun khusus atau pengacakan
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): make + hasil / keputusan / kemajuan; do + tugas / aktivitas / bantuan; take + tindakan / jeda / tanggung jawab; Ungkapan penting lainnya; Chunks untuk merespons; Common Verbs in Context · get; Common Verbs in Context · have, take, go.
+Aturan materi (ID): make + hasil / keputusan / kemajuan; do + tugas / aktivitas / bantuan; take + tindakan / jeda / tanggung jawab; Ungkapan penting lainnya; Chunks untuk merespons; Common Verbs in Context · get; Common Verbs in Context · have, take, go; Verb sering tertukar: raise/rise, set/sit, lay/lie.
 
-Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/curated.ts](../src/grammar/basics/curated.ts) (13). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/curated.ts](../src/grammar/basics/curated.ts) (13), [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (3). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Collocation · give feedback; Collocation · make a decision; Collocation · make progress; Collocation · pay attention; Collocation · gain experience; Collocation · take responsibility; Collocation · make a mistake; Collocation · do homework/assignments; Collocation · do someone a favor; Collocation · do your best; Collocation · make an effort; Collocation · take a break; Collocation · take notes; Collocation · take a risk; Collocation · keep a promise; Collocation · catch a cold; Collocation · save time; Collocation · break a habit; Collocation · reach/achieve a goal; Collocation · meet a deadline; Collocations & Chunks.
+Aturan pada bank isian: Collocation · give feedback; Collocation · make a decision; Collocation · make progress; Collocation · pay attention; Collocation · gain experience; Collocation · take responsibility; Collocation · make a mistake; Collocation · do homework/assignments; Collocation · do someone a favor; Collocation · do your best; Collocation · make an effort; Collocation · take a break; Collocation · take notes; Collocation · take a risk; Collocation · keep a promise; Collocation · catch a cold; Collocation · save time; Collocation · break a habit; Collocation · reach/achieve a goal; Collocation · meet a deadline; Collocations & Chunks; Pengembangan · verb sering tertukar (raise vs rise); Pengembangan · verb sering tertukar (lay vs lie).
 
 Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
 

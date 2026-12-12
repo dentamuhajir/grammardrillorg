@@ -84,6 +84,7 @@ export const TENSE_GUIDES_EN: Record<Tense, TenseGuideInfo> = {
       { label: "Happening right now", example: "She is cooking right now.", meaning: "" },
       { label: "Temporary situations", example: "I am staying with my aunt this month.", meaning: "" },
       { label: "Fixed near-future plans", example: "We are meeting Tom tomorrow.", meaning: "" },
+      { label: "Repeated annoying habits (with always)", example: "He is always leaving his keys on the table.", meaning: "" },
     ],
     signals: ["right now", "at the moment", "today"],
     pitfalls: [

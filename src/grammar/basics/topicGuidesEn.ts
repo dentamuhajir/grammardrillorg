@@ -709,6 +709,15 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
           ex("compare", "No comma when if-clause is second.", t("I will study", "result"), t(" "), t("if I have time.", "condition")),
         ],
       ),
+      rule(
+        "Progressive & implied conditionals",
+        "Use progressive forms in conditionals for ongoing unreal situations (If it weren't raining right now, we would eat outside). Conditions can also be implied without if using Without… or but… (Without your help, I would have missed the deadline).",
+        [t("If + were + V-ing", "condition"), t(" · "), t("Without + noun, would (have) …", "result")],
+        [
+          ex("correct", "Ongoing unreal situation right now.", t("If it "), t("weren't raining", "condition"), t(" right now, we would eat outside.")),
+          ex("correct", "Implied condition using Without.", t("Without your help,", "condition"), t(" I "), t("would have missed", "result"), t(" the deadline.")),
+        ],
+      ),
     ],
     examples: [
       "Zero: If you heat ice, it melts.",
@@ -823,6 +832,8 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
       { visual: GERUND_GUIDE_VISUALS_EN.stop, label: "Stop: quit vs pause for another purpose", detail: "Stop + V-ing quits the activity; stop + to V1 pauses something else in order to do the new action." },
       { visual: GERUND_GUIDE_VISUALS_EN.remember, label: "Remember: memory vs task", detail: "Remember + V-ing recalls a past event; remember + to V1 reminds you to do a task." },
       { visual: GERUND_GUIDE_VISUALS_EN.try, label: "Try: test a method vs make an effort", detail: "Try + V-ing tests a solution; try + to V1 emphasizes making an effort." },
+      { label: "Verbs of perception: see / hear / watch + O + V1 vs V-ing", detail: "After see, hear, watch, or feel + object, use V1 for a complete action from start to finish (We watched the sun set) and V-ing for an action in progress (I saw her crossing the street)." },
+      { label: "Go + V-ing & special expressions + V-ing", detail: "Recreational activities use go + V-ing (go shopping, go hiking, go swimming). Expressions like have fun/trouble/a hard time and spend/waste time also take V-ing (spent two hours preparing)." },
     ],
     examples: [
       "Swimming every morning keeps my body fit.",

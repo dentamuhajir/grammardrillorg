@@ -425,6 +425,15 @@ export const BASICS_TOPIC_GUIDES_EN_EXTRA: Record<ExtraGuideTopic, BasicsTopicGu
         [t("meet a deadline", "chunk"), t(" · "), t("pay attention", "chunk"), t(" · "), t("get home", "chunk")],
         [ex("correct", "Deadlines pair with meet.", t("Our team worked hard to "), t("meet the deadline", "chunk"), t("."))],
       ),
+      rule(
+        "Troublesome verbs: raise/rise, set/sit, lay/lie",
+        "Raise, set, and lay are transitive (they take a direct object): raise your hand, set the book down, lay the keys on the table (past: laid). Rise, sit, and lie are intransitive (no object): the sun rises, sit down, lie on the sofa (past: lay).",
+        [t("Transitive (+ object): ", "verb"), t("raise / set / lay", "verb"), t(" · Intransitive: "), t("rise / sit / lie", "verb")],
+        [
+          ex("compare", "Raise takes an object (your hand).", t("Please "), t("raise", "verb"), t(" "), t("your hand", "object"), t(".")),
+          ex("compare", "Rise takes no object.", t("The sun "), t("rises", "verb"), t(" in the east.")),
+        ],
+      ),
     ],
     examples: [
       "You will make great progress if you practice every day.",
@@ -528,6 +537,14 @@ export const BASICS_TOPIC_GUIDES_EN_EXTRA: Record<ExtraGuideTopic, BasicsTopicGu
         "Both whether and if introduce indirect Yes/No clauses, but ONLY whether is used after a preposition (depends on whether…) or before a to-infinitive (whether to accept).",
         [t("preposition + "), t("whether", "connector"), t(" · "), t("whether + to V1", "connector")],
         [ex("correct", "Use whether (not if) after the preposition on.", t("Our decision depends on "), t("whether", "connector"), t(" the budget is approved."))],
+      ),
+      rule(
+        "Question words + to-infinitive",
+        "Question words (what, where, when, how, whether) can be followed directly by to + V1 to shorten a noun clause: I don't know what to do, Can you show me how to fix this?, They haven't decided where to go.",
+        [t("what / where / how / whether", "wh"), t(" + "), t("to + V1", "infinitive")],
+        [
+          ex("correct", "Shortened noun clause with how + to V1.", t("Can you show me "), t("how", "wh"), t(" "), t("to fix", "infinitive"), t(" this printer?")),
+        ],
       ),
       rule(
         "What / whoever & Mandative subjunctive",
