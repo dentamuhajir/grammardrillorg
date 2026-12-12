@@ -39,7 +39,8 @@ import { structureLabel, structurePatternLabel, usesStructureBank, type Structur
 import { getBasicsTopicGuide } from "../grammar/basics/topicGuidesEn";
 import { TopicGuide } from "./TopicGuide";
 import { modalSummary } from "../grammar/modalSentences";
-import { gerundFamilyInfo, gerundGuide, gerundPatternLabel } from "../grammar/gerundSentences";
+import { GERUND_PATTERNS, gerundFamilyInfo, gerundGuide, gerundPatternLabel } from "../grammar/gerundSentences";
+import { matchingGuideRuleIndices } from "../grammar/guidePatternMatch";
 import { resolveFocused } from "../grammar/focusedLocale";
 import { useDesktopLayout } from "./useDesktopLayout";
 import { SentenceStudyPanel, type SentenceStudyView } from "./SentenceStudyPanel";
@@ -324,9 +325,18 @@ export function SentencePractice({
   const focusLabel = relative ? "Relative clause" : reason ? t({ en: "Cause & reason", id: "Sebab dan alasan" }) : focused?.label;
   const activeFocus = filter.focus === "mixed" ? (question.mixedFocus as MultiQuizFilter["focus"]) : filter.focus;
   const structureFocus = usesStructureBank(activeFocus, filter.focusPattern) ? activeFocus as StructureFocus : undefined;
+  const gerundGuideSelection = activeFocus === "gerundInfinitive"
+    ? (() => {
+        const explicitPattern = filter.focusPattern;
+        const patternFamily = explicitPattern
+          ? GERUND_PATTERNS.find(p => p.value === explicitPattern)?.family
+          : undefined;
+        return { gerundFamily: filter.gerundFamily ?? patternFamily };
+      })()
+    : undefined;
   const focusGuide = structureFocus
     ? getBasicsTopicGuide(structureFocus === "relativeClause" ? "relatives" : structureFocus === "reasonClause" ? "conjunctions" : structureFocus, locale)
-    : activeFocus === "gerundInfinitive" ? gerundGuide({ ...filter, focusPattern: question.focused?.pattern ?? filter.focusPattern }, locale)
+    : activeFocus === "gerundInfinitive" ? gerundGuide(gerundGuideSelection, locale)
     : activeFocus === "comparisons" ? getBasicsTopicGuide("comparatives", locale)
     : activeFocus === "passiveVoice" ? getBasicsTopicGuide("passiveVoice", locale)
     : activeFocus === "inversion" ? getBasicsTopicGuide("inversion", locale)
@@ -413,7 +423,15 @@ export function SentencePractice({
     setGuideOpen(false);
   }, [desktop, materialOpen, guideOpen]);
 
-  const material = (focused?.analysis || relative || reason) && focusGuide ? <TopicGuide guide={focusGuide} />
+  const activeGuidePattern = activeFocus === "modals"
+    ? (filter.modalPattern ?? (solved ? question.focused?.pattern : undefined))
+    : (filter.focusPattern ?? (solved ? (question.focused?.pattern ?? relative?.pronoun) : undefined));
+  const activeGuideRuleIndices = focusGuide && activeFocus && activeFocus !== "mixed"
+    ? matchingGuideRuleIndices(activeFocus, activeGuidePattern, focusGuide.rules)
+    : [];
+  const guideScrollKey = `${activeFocus ?? ""}:${activeGuidePattern ?? ""}:${materialOpen ? 1 : 0}:${studyOpen ? 1 : 0}:${studyView}`;
+  const material = (focused?.analysis || relative || reason) && focusGuide
+    ? <TopicGuide guide={focusGuide} activeRuleIndices={activeGuideRuleIndices} scrollKey={guideScrollKey} />
     : focused ? <p className="note">{focused.explanation}</p>
     : <SentenceMaterial question={reviewed} solved={solved} attempted={hasIncorrectAttempt}
       onExplore={selected => { setMaterialOpen(false); onExplore(selected); }} />;

@@ -25,6 +25,12 @@ import { buildReasonQuestion } from "../src/grammar/reasonSentences";
 import { buildGerundQuestion, GERUND_PATTERNS, GERUND_TEMPLATES, GERUND_FAMILIES, gerundCombinations, gerundGuide, nonfinite } from "../src/grammar/gerundSentences";
 import { buildComparisonQuestion, COMPARISON_PATTERNS, COMPARISON_TENSES, COMPARISON_FORMS } from "../src/grammar/comparisonSentences";
 import { buildTimePrepositionQuestion, TIME_PREPOSITION_PATTERNS, TIME_PREPOSITION_TENSES, TIME_PREPOSITION_FORMS } from "../src/grammar/timePrepositionSentences";
+import { matchingGuideRuleIndices } from "../src/grammar/guidePatternMatch";
+import { getBasicsTopicGuide } from "../src/grammar/basics/topicGuidesEn";
+import { TopicGuide } from "../src/ui/TopicGuide";
+import { SENTENCE_TOPIC_BINDINGS, type LegacySentenceFocus } from "../src/grammar/topicCatalog";
+import { getSentenceFocusInventory } from "../src/grammar/topicInventory";
+import { LocaleProvider } from "../src/i18n/LocaleContext";
 import { buildConditionalQuestion, buildFocusedQuestion, FOCUS_PATTERNS } from "../src/grammar/focusedSentences";
 import { buildStructureQuestion, STRUCTURE_ITEMS, STRUCTURE_PATTERNS, type StructureFocus } from "../src/grammar/structureSentences";
 import { normalize } from "../src/grammar/check/normalize";
@@ -2481,4 +2487,43 @@ test("Mixed Build Sentences cycles through all 24 topic focuses with valid answe
     assert.ok(checkAnswer(q, q.answer).correct, `${q.mixedFocus}: ${q.answer}`);
   }
   assert.equal(seen.size, 24);
+});
+
+test("TopicGuide pattern-aware highlight resolves valid rule indices for all 24 focuses and renders active badge in ID/EN", () => {
+  for (const focus of Object.keys(SENTENCE_TOPIC_BINDINGS) as LegacySentenceFocus[]) {
+    const inventory = getSentenceFocusInventory(focus);
+    const guide = focus === "gerundInfinitive"
+      ? gerundGuide({}, "id")
+      : getBasicsTopicGuide(SENTENCE_TOPIC_BINDINGS[focus].topicId, "id");
+    for (const pattern of inventory.patterns) {
+      if (!pattern.id) continue;
+      const indices = matchingGuideRuleIndices(focus, pattern.id, guide.rules);
+      assert.ok(indices.length > 0, `Expected guide match for ${focus}:${pattern.id}`);
+      for (const idx of indices) {
+        assert.ok(idx >= 0 && idx < guide.rules.length, `Out-of-bounds rule index for ${focus}:${pattern.id}`);
+      }
+    }
+  }
+  const articlesGuideEn = getBasicsTopicGuide("articles", "en");
+  const htmlEn = renderToStaticMarkup(createElement(LocaleProvider, {
+    initialLocale: "en",
+    children: createElement(TopicGuide, {
+      guide: articlesGuideEn,
+      activeRuleIndices: matchingGuideRuleIndices("articles", "articleDefinite", articlesGuideEn.rules),
+    }),
+  }));
+  assert.match(htmlEn, /is-active-pattern/);
+  assert.match(htmlEn, /Active pattern/);
+  assert.doesNotMatch(htmlEn, /Pola aktif/);
+
+  const gerundContrast = gerundGuide({ gerundFamily: "contrast" }, "id");
+  const htmlGerund = renderToStaticMarkup(createElement(LocaleProvider, {
+    initialLocale: "id",
+    children: createElement(TopicGuide, {
+      guide: gerundContrast,
+      activeRuleIndices: matchingGuideRuleIndices("gerundInfinitive", "stopMeaning", gerundContrast.rules),
+    }),
+  }));
+  assert.match(htmlGerund, /is-active-pattern/);
+  assert.match(htmlGerund, /Pola aktif/);
 });

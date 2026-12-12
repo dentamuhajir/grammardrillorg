@@ -159,8 +159,10 @@
 .practice-redesign .tense-signal-chip.active { background: var(--practice-sage); }
 .page.practice-redesign .topic-guide-stack > .note { background: var(--brand-soft); border: 0; border-radius: 14px; box-shadow: none; color: var(--ink); padding: .85rem; font-weight: 500; }
 .page.practice-redesign .topic-guide-stack .topic-guide-rule-card { padding: .85rem 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
-.page.practice-redesign .topic-guide-stack .topic-guide-section:last-child .topic-guide-rule-card:last-child { border-bottom: 0; }
-.page.practice-redesign .topic-guide-stack .topic-guide-rule-card > strong { font-size: .95rem; font-weight: 600; }
+.page.practice-redesign .topic-guide-stack .topic-guide-rule-card.is-active-pattern { padding: .85rem .95rem; margin-block: .25rem; border: 1.5px solid var(--focus-ring); border-radius: 14px; background: var(--brand-soft); }
+.page.practice-redesign .topic-guide-stack .topic-guide-section:last-child .topic-guide-rule-card:last-child:not(.is-active-pattern) { border-bottom: 0; }
+.page.practice-redesign .topic-guide-stack .topic-guide-rule-card > strong,
+.page.practice-redesign .topic-guide-stack .topic-guide-rule-card .guide-rule-title-row > strong { font-size: .95rem; font-weight: 600; }
 .page.practice-redesign .topic-guide-stack .topic-guide-rule-card p { font-size: .9rem; line-height: 1.65; }
 .page.practice-redesign .topic-guide-stack .guide-formula { background: var(--surface-alt); border: 0; border-radius: 14px; }
 .page.practice-redesign .topic-guide-stack .guide-formula-label { color: var(--ink-soft); font-weight: 500; }

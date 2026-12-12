@@ -4979,6 +4979,47 @@ button:focus-visible {
   border: 2px solid var(--border);
   background: var(--surface);
   box-shadow: 0 3px 0 0 var(--shadow);
+  scroll-margin-block: 0.75rem;
+}
+
+.topic-guide-rule-card.is-active-pattern {
+  border-color: var(--focus-ring);
+  background: var(--brand-soft);
+}
+
+.guide-rule-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.18rem;
+}
+
+.topic-guide-visual .topic-guide-rule-card > .guide-rule-title-row {
+  margin-bottom: 0.7rem;
+}
+
+.guide-rule-title-row strong {
+  margin-bottom: 0;
+}
+
+.guide-active-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--focus-ring);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .guide-active-badge {
+  color: #1b1c1f;
 }
 
 .topic-guide-rule-card strong {

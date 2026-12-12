@@ -1,0 +1,195 @@
+import type { BasicsTopicGuide } from "./basics/engine";
+import type { LegacySentenceFocus } from "./topicCatalog";
+
+/**
+ * Maps a Build Sentence focus + subtopic/pattern to the 0-based indices of
+ * matching rule cards in `getBasicsTopicGuide(topic, locale)`.
+ *
+ * Indices are locale-independent because ID and EN guides share identical rule order.
+ * For `gerundInfinitive`, rules carry their own `pattern` ID directly.
+ */
+const FOCUS_PATTERN_RULE_INDICES: Partial<Record<LegacySentenceFocus, Record<string, readonly number[]>>> = {
+  articles: {
+    articleIndefinite: [0, 1], // a + consonant sound, an + vowel sound
+    articleDefinite: [2],      // the (specific, unique, instruments & groups)
+  },
+  plurals: {
+    nounSingular: [0],
+    nounPlural: [1, 2, 3],
+  },
+  pronouns: {
+    pronounSubject: [1],
+    pronounObject: [1],
+    pronounPossessive: [2],
+  },
+  determiners: {
+    demonstrativeNear: [0],
+    demonstrativeFar: [1],
+  },
+  quantifiers: {
+    much: [1],
+    many: [1],
+    some: [3],
+    few: [2],
+  },
+  timePrepositions: {
+    timeClock: [0],
+    timeDay: [0],
+    timePeriod: [0],
+    timeBare: [5],
+    placeAt: [1],
+    placeOn: [1],
+    placeIn: [1],
+  },
+  frequencyAdverbs: {
+    usually: [1],
+    often: [1],
+    always: [1],
+    mannerAdverb: [2],
+    adjectiveOrder: [0],
+  },
+  comparisons: {
+    comparative: [0],
+    superlative: [1],
+  },
+  passiveVoice: {
+    corePassive: [0, 1, 2],
+    modalPassive: [3],
+    getPassive: [4],
+    reportingPassive: [5, 6],
+  },
+  inversion: {
+    negativeAdverbial: [0],
+    notOnly: [1],
+    cleftEmphasis: [4],
+  },
+  nounClauses: {
+    thatClause: [1],
+    whetherClause: [3],
+    whClause: [2],
+  },
+  phrasalVerbs: {
+    separableNoun: [0],
+    separablePronoun: [0],
+    inseparable: [1],
+  },
+  questions: {
+    questionWhat: [0],
+    questionWhere: [0],
+    questionWhen: [0],
+    questionWhoSubject: [2],
+    questionWhoObject: [0],
+    tagPositive: [5],
+    tagNegative: [5],
+    indirectWh: [4],
+    indirectYesNo: [4],
+  },
+  sentenceStructure: {
+    sv: [1],
+    svo: [1],
+    svc: [2],
+    svoo: [3],
+    svoc: [4],
+    timePosition: [5],
+    adverbOrder: [6],
+    timeClause: [7],
+  },
+  thereIt: {
+    existence: [0, 1],
+    weather: [2],
+    clockTime: [2],
+    evaluation: [3],
+  },
+  reportedSpeech: {
+    reportedStatement: [0, 1],
+    reportedQuestion: [2],
+    reportedRequest: [3],
+  },
+  causatives: {
+    havePerson: [0],
+    getPerson: [1],
+    haveThingDone: [2],
+    makeLetPerson: [3],
+  },
+  habits: {
+    usedToPast: [0, 3],
+    beUsedTo: [2],
+    getUsedTo: [4],
+  },
+  relativeClause: {
+    who: [0],
+    which: [1],
+    definingSubject: [3],
+    definingObject: [2],
+    definingWhose: [4],
+    definingWhere: [4],
+  },
+  reasonClause: {
+    because: [1],
+    so: [1],
+    although: [0],
+    while: [3],
+    until: [3],
+    when: [4],
+    before: [4],
+    after: [4],
+  },
+  conditionals: {
+    zero: [0],
+    first: [1],
+    second: [2],
+    third: [3],
+  },
+  wishes: {
+    wishPresent: [0],
+    wishPast: [2],
+    wouldRatherTime: [4, 5],
+  },
+  modals: {
+    can: [2],
+    beAble: [2],
+    could: [2],
+    wasAble: [2],
+    willAble: [2],
+    canPermission: [0],
+    mayPermission: [0],
+    couldPermission: [0],
+    wasAllowed: [0],
+    willAllowed: [0],
+    should: [3],
+    shouldHave: [1],
+    shouldFuture: [3],
+    must: [4],
+    haveTo: [5],
+    hadTo: [5],
+    willHaveTo: [5],
+    may: [6],
+    might: [6],
+    couldPossibility: [6],
+    mayHave: [1],
+    mightHave: [1],
+    couldHave: [1],
+    mayFuture: [6],
+    mightFuture: [6],
+    couldFuture: [6],
+    mustDeduction: [4],
+    cannotDeduction: [4],
+    mustHave: [1],
+    cannotHave: [1],
+  },
+};
+
+export function matchingGuideRuleIndices(
+  focus: LegacySentenceFocus | undefined,
+  pattern: string | undefined,
+  rules: BasicsTopicGuide["rules"],
+): number[] {
+  if (!focus || !pattern) return [];
+  if (focus === "gerundInfinitive") {
+    const idx = rules.findIndex(rule => rule.pattern === pattern);
+    return idx >= 0 ? [idx] : [];
+  }
+  const indices = FOCUS_PATTERN_RULE_INDICES[focus]?.[pattern];
+  if (!indices) return [];
+  return indices.filter(idx => idx >= 0 && idx < rules.length);
+}

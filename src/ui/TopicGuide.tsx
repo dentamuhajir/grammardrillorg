@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { BasicsTopicGuide } from "../grammar/basics/engine";
 import type { GuideToken } from "../grammar/basics/guideVisuals";
 import { useLocale } from "../i18n/LocaleContext";
@@ -29,15 +30,37 @@ function HighlightedText({ tokens, locale }: { tokens: GuideToken[]; locale: Loc
     : <span key={i}>{token.text}</span>)}</>;
 }
 
-export function TopicGuide({ guide }: { guide: BasicsTopicGuide }) {
+export function TopicGuide({
+  guide,
+  activeRuleIndices = [],
+  scrollKey,
+}: {
+  guide: BasicsTopicGuide;
+  activeRuleIndices?: number[];
+  scrollKey?: string | number;
+}) {
   const { locale, t } = useLocale();
   const labels = TOKEN_LABELS[locale];
+  const firstActiveRef = useRef<HTMLElement | null>(null);
+  const activeSet = new Set(activeRuleIndices);
+  const firstActiveIdx = activeRuleIndices[0];
+  const activeSignature = activeRuleIndices.join(",");
+
+  useEffect(() => {
+    if (firstActiveIdx === undefined) return;
+    const el = firstActiveRef.current;
+    if (!el || typeof el.scrollIntoView !== "function") return;
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+  }, [firstActiveIdx, activeSignature, scrollKey]);
+
   const visual = guide.rules.some(rule => rule.visual);
   const kinds = [...new Set(guide.rules.flatMap(rule => rule.visual
     ? [...rule.visual.formula, ...rule.visual.examples.flatMap(example => [...example.tokens,
       ...(example.groups?.flatMap(group => group.tokens) ?? [])])] : [])
     .flatMap(token => token.kind && token.kind !== "error" ? [token.kind] : []))];
   const defaultFormulaLabel = t({ en: "Formula", id: "Rumus" });
+  const activeBadgeLabel = t({ en: "Active pattern", id: "Pola aktif" });
   return <div className={`sheet-content-stack topic-guide-stack${visual ? " topic-guide-visual" : ""}`}>
     <p className="note">{guide.summary}</p>
     {visual && <div className="guide-legend" aria-label={t({ en: "Color key", id: "Arti warna kata" })}>
@@ -46,7 +69,9 @@ export function TopicGuide({ guide }: { guide: BasicsTopicGuide }) {
     <section className="topic-guide-section" aria-label={t({ en: "Rules and usage patterns", id: "Aturan dan pola penggunaan" })}>
       <h4 className="topic-guide-heading">{t({ en: "Rules & Usage Patterns", id: "Aturan & Pola Penggunaan" })}</h4>
       <div className="topic-guide-rules">
-        {guide.rules.map(rule => {
+        {guide.rules.map((rule, index) => {
+          const isActive = activeSet.has(index);
+          const isFirstActive = index === firstActiveIdx;
           const formulaLabel = rule.visual?.formulaLabel ?? defaultFormulaLabel;
           const content = <>
             {rule.visual && <div className="guide-formula" aria-label={formulaLabel}>
@@ -74,13 +99,35 @@ export function TopicGuide({ guide }: { guide: BasicsTopicGuide }) {
               </li>)}
             </ul>}
           </>;
+          const activeClass = isActive ? " is-active-pattern" : "";
           return rule.visual?.collapsible
-            ? <details className="topic-guide-rule-card guide-disclosure" key={rule.label}>
-              <summary>{rule.label}<span className="guide-disclosure-hint">{t({ en: "View comparison", id: "Buka perbandingan" })}</span></summary>
+            ? <details
+                ref={isFirstActive ? (node) => { firstActiveRef.current = node; } : undefined}
+                className={`topic-guide-rule-card guide-disclosure${activeClass}`}
+                data-active-pattern={isActive ? "true" : undefined}
+                open={isActive || undefined}
+                key={rule.label}
+              >
+              <summary>
+                <span className="guide-rule-title-row">
+                  <span>{rule.label}</span>
+                  {isActive && <span className="guide-active-badge">{activeBadgeLabel}</span>}
+                </span>
+                <span className="guide-disclosure-hint">{t({ en: "View comparison", id: "Buka perbandingan" })}</span>
+              </summary>
               <div className="guide-rule-content">{content}</div>
             </details>
-            : <div className="topic-guide-rule-card" key={rule.label}>
-              <strong>{rule.label}</strong><div className="guide-rule-content">{content}</div>
+            : <div
+                ref={isFirstActive ? (node) => { firstActiveRef.current = node; } : undefined}
+                className={`topic-guide-rule-card${activeClass}`}
+                data-active-pattern={isActive ? "true" : undefined}
+                key={rule.label}
+              >
+              <div className="guide-rule-title-row">
+                <strong>{rule.label}</strong>
+                {isActive && <span className="guide-active-badge">{activeBadgeLabel}</span>}
+              </div>
+              <div className="guide-rule-content">{content}</div>
             </div>;
         })}
       </div>

@@ -2431,7 +2431,7 @@ export function mistakeHint(q: BasicsQuestion, input: string, locale: Locale = "
 
 export interface BasicsTopicGuide {
   summary: string;
-  rules: Array<{ label: string; detail: string; visual?: GuideVisual }>;
+  rules: Array<{ label: string; detail: string; visual?: GuideVisual; pattern?: string }>;
   examples: string[];
 }
 

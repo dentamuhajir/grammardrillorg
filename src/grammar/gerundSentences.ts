@@ -67,6 +67,7 @@ export function gerundGuide(selection: GerundSelection = {}, locale: Locale = "i
       return {
         label,
         detail: rule,
+        pattern: p.value,
         visual: visuals[visualKeys[p.value] ?? ""] ?? {
           formulaLabel: en ? "Pattern" : "Pola",
           formula: [{ text: label }],
