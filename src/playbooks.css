@@ -117,7 +117,7 @@
 .page-playbooks .filter-pill-bar:hover { background: var(--surface); border-color: var(--border); }
 .page-playbooks .filter-pill-bar:active { transform: none; box-shadow: none; }
 .page-playbooks .filter-toggle-label { font-size: .68rem; font-weight: 600; letter-spacing: .05em; color: var(--muted); }
-.page-playbooks .filter-toggle-summary { font-size: .98rem; font-weight: 650; color: var(--ink); }
+.page-playbooks .filter-toggle-summary { font-size: .98rem; font-weight: 650; line-height: 1.35; color: var(--ink); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .page-playbooks .filter-pill-action { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; box-shadow: none; margin-bottom: 0; padding: .4rem .75rem; font-size: .8rem; font-weight: 600; }
 .page-playbooks .playbook-mobile-sr-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page-playbooks .playbook-mobile-intro { display: grid; gap: .6rem; padding-inline: .1rem; }
