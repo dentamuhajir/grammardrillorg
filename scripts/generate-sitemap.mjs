@@ -48,7 +48,7 @@ const bundled = await build({
           add("explorer", tense, "0.9", "monthly");
         }
 
-        // 20 Real-Life Playbooks
+        // 25 Real-Life Playbooks
         for (const playbook of Object.keys(PLAYBOOK_SLUGS)) {
           add("playbooks", playbook, "0.8", "monthly");
         }

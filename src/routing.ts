@@ -164,8 +164,8 @@ export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description
       id: "Grammar Playbooks — Pola Kalimat Situasi Nyata | Grammar Drill",
     },
     description: {
-      en: "Explore 20 real-life English playbooks with language patterns, common mistakes, and reflex quizzes for work, travel, study, and daily conversations.",
-      id: "Jelajahi 20 playbook bahasa Inggris situasi nyata dengan pola kalimat, kesalahan umum, dan kuis refleks untuk kerja, perjalanan, studi, dan obrolan harian.",
+      en: "Explore 25 real-life English playbooks with language patterns, common mistakes, and guided roleplay for work, travel, study, and daily conversations.",
+      id: "Jelajahi 25 playbook bahasa Inggris situasi nyata dengan pola kalimat, kesalahan umum, dan latihan percakapan untuk kerja, perjalanan, studi, dan obrolan harian.",
     },
   },
   articles: {

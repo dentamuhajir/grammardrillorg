@@ -63,7 +63,7 @@ test("all roleplay starters have distinct openings and complete tutor context", 
 });
 
 test("all playbooks have complete content, valid optional roleplay links, and valid quiz items", () => {
-  assert.equal(PLAYBOOKS.length, 20);
+  assert.equal(PLAYBOOKS.length, 25);
   const starterIds = new Set(ROLEPLAY_STARTERS.map(s => s.id));
   const categoryIds = new Set(PLAYBOOK_CATEGORIES.map(category => category.id));
   assert.equal(new Set(PLAYBOOKS.map(pb => pb.id)).size, PLAYBOOKS.length);
@@ -182,6 +182,40 @@ test("final playbooks complete all 20 scenarios with matching optional chat star
     assert.equal(playbook.roleplayStarterId, scenario.starter, scenario.id);
     assert.ok(playbook.situations.length >= 4 && playbook.quiz.length >= 5, scenario.id);
     if (scenario.starter) assert.equal(getPlaybookByStarterId(scenario.starter)?.id, scenario.id);
+  }
+});
+
+test("expansion playbooks cover all four layers and key grammar gaps without requiring chat starters", () => {
+  const scenarios = [
+    { id: "services-repairs", category: "service" },
+    { id: "recommendations-reviews", category: "daily" },
+    { id: "opinions-disagreement", category: "academic" },
+    { id: "project-milestones", category: "work" },
+    { id: "sick-leave-wellness", category: "health" },
+  ];
+  const layers = new Set<string>();
+  const linkedTopics = new Set<string>();
+  const linkedTenses = new Set<string>();
+  for (const scenario of scenarios) {
+    const playbook = getPlaybookById(scenario.id);
+    assert.ok(playbook, scenario.id);
+    assert.equal(playbook.category, scenario.category, scenario.id);
+    assert.equal(playbook.roleplayStarterId, undefined, scenario.id);
+    assert.ok(playbook.situations.length >= 4 && playbook.quiz.length >= 5, scenario.id);
+    for (const situation of playbook.situations) {
+      layers.add(situation.mainLayer);
+      for (const link of situation.links ?? []) {
+        if (link.kind === "topic") linkedTopics.add(link.id);
+        if (link.kind === "tense") linkedTenses.add(link.id);
+      }
+    }
+  }
+  assert.deepEqual([...layers].sort(), Object.keys(PLAYBOOK_LAYER_META).sort());
+  for (const topic of ["causatives", "relatives", "phrasalVerbs", "articles", "adjectives", "inversion", "pronouns"]) {
+    assert.ok(linkedTopics.has(topic), `missing topic link: ${topic}`);
+  }
+  for (const tense of ["futurePerfect", "futurePerfectContinuous", "pastPerfectContinuous"]) {
+    assert.ok(linkedTenses.has(tense), `missing tense link: ${tense}`);
   }
 });
 

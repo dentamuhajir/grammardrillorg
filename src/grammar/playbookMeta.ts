@@ -227,6 +227,61 @@ export const PLAYBOOK_META: readonly PlaybookMeta[] = [
       "en": "Discuss required chores, distinguish optional tasks from prohibitions, and make considerate requests.",
       "id": "Bahas tugas wajib, bedakan tugas opsional dari larangan, dan ajukan permintaan dengan penuh perhatian."
     }
+  },
+  {
+    "id": "services-repairs",
+    "title": {
+      "en": "Getting Things Fixed & Services",
+      "id": "Servis, Bengkel & Layanan"
+    },
+    "subtitle": {
+      "en": "Arrange repairs by a professional, explain what broke down, specify the exact part, and check cost and pickup details.",
+      "id": "Atur jasa perbaikan profesional, jelaskan apa yang rusak, perjelas bagian yang bermasalah, dan pastikan biaya serta waktu pengambilan."
+    }
+  },
+  {
+    "id": "recommendations-reviews",
+    "title": {
+      "en": "Recommending Places, Movies & Products",
+      "id": "Rekomendasi Tempat, Film & Produk"
+    },
+    "subtitle": {
+      "en": "Describe standout places or shows, explain how they made you feel, use articles accurately, and recommend specific picks.",
+      "id": "Jelaskan tempat atau tontonan favorit, ungkapkan kesanmu, gunakan artikel dengan tepat, dan beri rekomendasi yang pas."
+    }
+  },
+  {
+    "id": "opinions-disagreement",
+    "title": {
+      "en": "Sharing Opinions, Agreeing & Disagreeing Politely",
+      "id": "Menyampaikan Opini, Setuju & Tidak Setuju Sopan"
+    },
+    "subtitle": {
+      "en": "Express balanced views, soften disagreement, highlight your core point, and invite other perspectives respectfully.",
+      "id": "Sampaikan pandangan yang seimbang, perhalus ketidaksetujuan, tekankan poin inti, dan ajak sudut pandang lain dengan sopan."
+    }
+  },
+  {
+    "id": "project-milestones",
+    "title": {
+      "en": "Project Milestones & Long-Term Planning",
+      "id": "Target, Milestone & Proyek Jangka Panjang"
+    },
+    "subtitle": {
+      "en": "Set completion deadlines, highlight duration up to a future date, explain effort before a past milestone, and confirm deliverables.",
+      "id": "Tetapkan tenggat penyelesaian, soroti durasi menuju tanggal mendatang, jelaskan upaya sebelum milestone lampau, dan pastikan target."
+    }
+  },
+  {
+    "id": "sick-leave-wellness",
+    "title": {
+      "en": "Calling in Sick, Appointments & Daily Wellness",
+      "id": "Izin Sakit, Janji Klinik & Kesehatan Harian"
+    },
+    "subtitle": {
+      "en": "Notify your team when you are unwell, explain ongoing fatigue, book a clinic slot, and talk about daily self-care.",
+      "id": "Kabari tim saat kurang sehat, jelaskan kelelahan yang berlangsung, buat janji klinik, dan ceritakan kebiasaan menjaga kesehatan."
+    }
   }
 ];
 

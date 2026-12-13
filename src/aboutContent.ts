@@ -18,7 +18,7 @@ export const CREATOR_PROFILES = [
 export const ABOUT_CONTENT = {
   en: {
     title: "About Grammar Drill",
-    badge: "Free grammar practice",
+    badge: "Free · No sign-up required",
     headline: "Seeing how English fits together.",
     summary: "Grammar Drill is a free app for understanding English grammar through connected sentence patterns and interactive practice. Drill grammar topics, explore all 12 tenses live, study real-life playbooks, and analyze English passages in Reading Lab.",
     storyTitle: "Why I built this",
@@ -49,7 +49,7 @@ export const ABOUT_CONTENT = {
   },
   id: {
     title: "Tentang Grammar Drill",
-    badge: "Latihan grammar gratis",
+    badge: "Gratis · Tanpa daftar",
     headline: "Melihat bagaimana bahasa Inggris saling terhubung.",
     summary: "Grammar Drill adalah aplikasi gratis untuk memahami grammar bahasa Inggris melalui pola kalimat yang saling terhubung dan latihan interaktif. Latih topik grammar, eksplorasi 12 tenses secara langsung, pelajari Playbooks, dan bedah bacaan di Reading Lab.",
     storyTitle: "Kenapa saya membuatnya",
