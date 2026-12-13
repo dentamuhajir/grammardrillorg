@@ -13,7 +13,7 @@ import { buildTimelineModel, parseTimelineSignal } from "../src/grammar/timeline
 import { TensesExplorer } from "../src/ui/TensesExplorer";
 import { SentenceMaterial } from "../src/ui/SentenceMaterial";
 import { sentenceReading } from "../src/grammar/sentenceReadings";
-import { DEFAULT_FILTER, DEFAULT_MULTI_FILTER, createQuestionCycle, quizCombinations, generateQuestion, generateStativeTrap, subjectFitsForm, type MultiQuizFilter } from "../src/grammar/generator";
+import { DEFAULT_FILTER, DEFAULT_MULTI_FILTER, MIXED_SENTENCE_FOCUSES, createQuestionCycle, quizCombinations, generateQuestion, generateStativeTrap, subjectFitsForm, type MultiQuizFilter } from "../src/grammar/generator";
 import { FORM_LABELS, TENSE_LABELS, TENSE_ORDER } from "../src/grammar/labels";
 import type { Mode, Question, SentenceForm, Subject, Tense } from "../src/grammar/types";
 import { sentenceTranslation, checkTranslationAnswer } from "../src/grammar/translation";
@@ -114,11 +114,13 @@ test("structure filters only generate selected patterns, tenses, modes and forms
 });
 
 test("structure answer checking and anatomy cover every reference and supported alternative", () => {
+  assert.equal(sentenceReading("the birds sing"), "dhe berdz sing");
   for (const item of STRUCTURE_ITEMS) {
     const base = buildStructureQuestion(item.focus, item.pattern, item.tense, item.mode, item.form);
     const q: Question = { ...base, answer: item.answer, focused: { ...base.focused!,
       alternatives: item.alternatives ?? [], analysis: { parts: item.parts }, explanation: item.explanation } };
     for (const answer of [item.answer, ...(item.alternatives ?? [])]) {
+      assert.ok(sentenceReading(answer), answer);
       const result = checkAnswer(q, answer);
       assert.equal(result.correct, true, answer);
       const guide = sentenceGuide({ ...q, answer: result.normalizedAnswer });
@@ -201,8 +203,8 @@ test("new focus screens render meaningful chips, active filters and anatomy", ()
   const doubleObject = renderToStaticMarkup(createElement(SentencePractice, {
     initialFilter: { ...DEFAULT_MULTI_FILTER, focus: "sentenceStructure", focusPattern: "svoo", tenses: ["presentSimple"] }, onExplore: () => {},
   }));
-  assert.match(doubleObject, />her brother<\/span>/);
-  assert.match(doubleObject, />some books<\/span>/);
+  assert.match(doubleObject, />her brother<\/button>/);
+  assert.match(doubleObject, />some books<\/button>/);
   assert.doesNotMatch(doubleObject, /her brother · some books/);
 });
 
@@ -789,8 +791,8 @@ test("time-preposition UI hides the preposition in cues and keeps meaningful phr
   assert.equal(q.answer, "I worked on Monday.");
   assert.ok(q.focused!.alternatives.includes("On Monday, I worked."));
   const page = withRandom(0, () => renderToStaticMarkup(createElement(SentencePractice, { initialFilter: filter, onExplore() {} })));
-  assert.match(page, /class="chip chip-time">Monday<\/span>/);
-  assert.doesNotMatch(page, /class="chip chip-time">on Monday<\/span>/);
+  assert.match(page, /class="chip chip-time">Monday<\/button>/);
+  assert.doesNotMatch(page, /class="chip chip-time">on Monday<\/button>/);
   assert.match(page, /Preposisi waktu/);
   assert.match(page, /Waktu · hari &amp; tanggal/);
   assert.doesNotMatch(page, /timeDay/);
@@ -899,8 +901,8 @@ test("comparison UI shows context, base adjective, target and supported filter c
   const page = withRandom(0, () => renderToStaticMarkup(createElement(SentencePractice, { initialFilter: filter, onExplore() {} })));
   assert.match(page, /Room A: 12 m²; Room B: 18 m²; Room C: 24 m²/);
   assert.match(page, /Mulai dengan Room B/);
-  assert.match(page, /class="chip chip-object">big<\/span>/);
-  assert.match(page, /class="chip chip-object">Room A<\/span>/);
+  assert.match(page, /class="chip chip-object">big<\/button>/);
+  assert.match(page, /class="chip chip-object">Room A<\/button>/);
   assert.match(page, /Comparatives &amp; Superlatives/);
   const markup = renderToStaticMarkup(createElement(SentenceFilters, {
     filter, generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
@@ -991,8 +993,8 @@ test("gerund practice renders base activity cues, whole phrases, filter choices 
   assert.equal(q.answer, "I did not enjoy reading some books.");
   const page = withRandom(0, () => renderToStaticMarkup(createElement(SentencePractice, { initialFilter: filter, onExplore() {} })));
   assert.match(page, /Gerund &amp; To-infinitive/);
-  assert.match(page, /class="chip chip-cue">read<\/span>/);
-  assert.match(page, /class="chip chip-object">some books<\/span>/);
+  assert.match(page, /class="chip chip-cue">read<\/button>/);
+  assert.match(page, /class="chip chip-object">some books<\/button>/);
   assert.match(page, /Past Simple/);
   assert.match(page, /Negative/);
   const markup = renderToStaticMarkup(createElement(SentenceFilters, {
@@ -1145,7 +1147,7 @@ test("gerund filters recover compatible selections and render context, groups an
     ...DEFAULT_MULTI_FILTER, focus: "gerundInfinitive", focusPattern: "purposeInfinitive", tenses: ["pastSimple"], forms: ["positive"], modes: ["verbal"],
   }, onExplore() {} })));
   assert.match(purpose, /Tindakan utama/); assert.match(purpose, /Tujuan/);
-  assert.match(purpose, /class="chip chip-object">the meeting<\/span>/);
+  assert.match(purpose, /class="chip chip-object">the meeting<\/button>/);
 });
 
 test("conditional rules cover every curated situation, nominal be and irregular verbs", () => {
@@ -1788,6 +1790,29 @@ test("offline reading guide covers sentence vocabulary, inflections and time exp
     ...Object.values(TIME_SIGNALS).flatMap(groups => [...groups.action, ...groups.role, ...groups.state].map(s => s.text)),
   ];
   for (const text of corpus.filter(Boolean)) assert.ok(sentenceReading(text), text);
+});
+
+test("each mixed arrange topic supplies pronunciation for a full cycle of answer forms", () => {
+  const originalRandom = Math.random;
+  let seed = 38471;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  try {
+    for (const focus of MIXED_SENTENCE_FOCUSES) {
+      const filter = { ...DEFAULT_MULTI_FILTER, focus, includeRare: true };
+      const next = createQuestionCycle(filter);
+      for (const _combination of quizCombinations(filter)) {
+        const q = next();
+        const answers = [q.answer, ...(q.focused?.alternatives ?? []), ...(q.relativeClause?.alternatives ?? [])];
+        if (q.reasonClause) answers.push(q.reasonClause.frontedAnswer);
+        for (const answer of answers) assert.ok(sentenceReading(answer, q), `${focus}: ${answer}`);
+      }
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
 });
 
 test("learner spellings preserve stress, context, contractions and clock abbreviations", () => {

@@ -206,9 +206,12 @@ test("mobile Topics keeps the question through sheets and locale changes and res
     assert.notEqual(prompt(r), first);
     assert.equal(input(r).props.value, "");
     const curated = prompt(r);
+    assert.equal(byClass(r, "sentence-reading-guide").length, 0);
     type(r, answerFor(curated)); submit(r);
     assert.equal(byClass(r, "feedback-ok").length, 1);
+    assert.equal(text(byClass(r, "sentence-reading-guide")[0].findByType("summary")), "Pronunciation");
     click(r.root.findByProps({ id: "test-locale" }));
+    assert.equal(text(byClass(r, "sentence-reading-guide")[0].findByType("summary")), "Cara baca");
     assert.equal(prompt(r), curated);
     assert.equal(input(r).props.readOnly, true);
     swipe(); // Finished answers may be swiped even while the input contains text.

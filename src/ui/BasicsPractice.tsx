@@ -13,7 +13,7 @@ import { getPracticeCue } from "../grammar/basics/practiceCues";
 import { createTopicQuestionCycle } from "../grammar/basics/topicCycle";
 import { BottomSheet } from "./BottomSheet";
 import { SuccessBadge } from "./FeedbackIcons";
-import { SpokenSentence } from "./SpokenSentence";
+import { SentencePlayback } from "./SentencePlayback";
 import { useSwipeCard } from "./useSwipeCard";
 import { SwipeGuide } from "./SwipeGuide";
 import { TopicGuide } from "./TopicGuide";
@@ -252,7 +252,7 @@ function BasicsSessionContent({ filter, mixedLevel = "all", routeGuide, onGuideC
                   ) : (
                     <strong className="feedback-title">{t({ en: "Answer", id: "Jawaban" })}</strong>
                   )}
-                  <SpokenSentence text={completedSentence(question)} />
+                  <SentencePlayback text={completedSentence(question)} />
                   {question.answer === NO_WORD && (
                     <span>{t({ en: "No extra word needed (type -).", id: "Tanpa kata tambahan (ketik -)." })}</span>
                   )}
@@ -283,7 +283,7 @@ function BasicsSessionContent({ filter, mixedLevel = "all", routeGuide, onGuideC
           <div className="tags"><span className="tag tag-tense">{guideLabel}</span></div>
           {studyView === "analysis" && finished ? <div className="topics-answer-analysis">
             <span className="sheet-section-label">{question.rule}</span>
-            <section><h3>{t({ en: "Complete sentence", id: "Kalimat lengkap" })}</h3><SpokenSentence text={completedSentence(question)} /></section>
+            <section><h3>{t({ en: "Complete sentence", id: "Kalimat lengkap" })}</h3><SentencePlayback text={completedSentence(question)} /></section>
             {question.answer === NO_WORD && <p className="note">{t({ en: "No extra word needed (type -).", id: "Tanpa kata tambahan (ketik -)." })}</p>}
             <section><h3>{t({ en: "Why is it formed this way?", id: "Mengapa bentuknya begitu?" })}</h3><p>{question.explanation}</p></section>
           </div> : <>
