@@ -51,6 +51,12 @@ const SUGGESTIONS: readonly ScenarioIdea[] = [
   { theme: "work", en: "Talking about switching careers to a completely new field", id: "Menceritakan rencana pindah karier ke bidang yang benar-benar baru" },
 ];
 
+const PROGRESS_STEPS = [
+  { en: "Mapping 4 real-life situations & formulas…", id: "Memetakan 4 situasi nyata & rumusnya…" },
+  { en: "Writing natural examples & common watch-outs…", id: "Menyusun contoh natural & kesalahan umum…" },
+  { en: "Linking related Tenses & Topics guides…", id: "Menautkan materi Tenses & Topics terkait…" },
+] as const;
+
 function pickIdea(previous?: number): number {
   const previousTheme = previous !== undefined ? SUGGESTIONS[previous]?.theme : undefined;
   const pool = SUGGESTIONS.map((item, idx) => ({ item, idx }))
@@ -75,6 +81,7 @@ export function CustomScenarioDialog({
   const [ideaIndex, setIdeaIndex] = useState<number>(() => pickIdea());
   const [ideasPaused, setIdeasPaused] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [progressStep, setProgressStep] = useState(0);
   const [error, setError] = useState("");
   const pending = useRef<AbortController | null>(null);
   const inputId = useId();
@@ -91,6 +98,20 @@ export function CustomScenarioDialog({
     const timer = window.setTimeout(() => setIdeaIndex(prev => pickIdea(prev)), 4000);
     return () => window.clearTimeout(timer);
   }, [open, busy, ideasPaused, hasDraft, ideaIndex]);
+
+  useEffect(() => {
+    if (!busy) {
+      setProgressStep(0);
+      return;
+    }
+    setProgressStep(0);
+    const stepTwo = window.setTimeout(() => setProgressStep(1), 2400);
+    const stepThree = window.setTimeout(() => setProgressStep(2), 5200);
+    return () => {
+      window.clearTimeout(stepTwo);
+      window.clearTimeout(stepThree);
+    };
+  }, [busy]);
 
   useEffect(() => () => {
     pending.current?.abort();
@@ -223,25 +244,50 @@ export function CustomScenarioDialog({
           </small>
         </form>
 
-        <div
-          className="custom-scenario-ideas"
-          onMouseEnter={() => setIdeasPaused(true)}
-          onMouseLeave={() => setIdeasPaused(false)}
-          onFocus={() => setIdeasPaused(true)}
-          onBlur={() => setIdeasPaused(false)}
-        >
-          <span className="custom-scenario-ideas-label">{t({ en: "Try an idea:", id: "Contoh ide:" })}</span>
-          <div key={ideaIndex} className="custom-scenario-idea-list">
-            <button
-              type="button"
-              className="custom-scenario-idea-chip"
-              disabled={busy}
-              onClick={() => { setPrompt(t(currentIdea)); setError(""); }}
-            >
-              {t(currentIdea)}
-            </button>
+        {busy ? (
+          <div className="custom-scenario-loading" role="status" aria-live="polite">
+            <div className="custom-scenario-loading-head">
+              <span className="custom-scenario-loading-dot" aria-hidden="true" />
+              <span className="custom-scenario-loading-text">{t(PROGRESS_STEPS[progressStep])}</span>
+              <span className="custom-scenario-loading-step">{progressStep + 1}/{PROGRESS_STEPS.length}</span>
+            </div>
+            <div className="custom-scenario-skeleton-card" aria-hidden="true">
+              <div className="custom-skeleton-row">
+                <span className="custom-skeleton-pill is-short" />
+                <span className="custom-skeleton-pill is-med" />
+              </div>
+              <span className="custom-skeleton-bar is-title" />
+              <div className="custom-skeleton-example">
+                <span className="custom-skeleton-bar is-wide" />
+                <span className="custom-skeleton-bar is-med" />
+              </div>
+              <div className="custom-skeleton-row">
+                <span className="custom-skeleton-pill is-link" />
+                <span className="custom-skeleton-pill is-link" />
+              </div>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div
+            className="custom-scenario-ideas"
+            onMouseEnter={() => setIdeasPaused(true)}
+            onMouseLeave={() => setIdeasPaused(false)}
+            onFocus={() => setIdeasPaused(true)}
+            onBlur={() => setIdeasPaused(false)}
+          >
+            <span className="custom-scenario-ideas-label">{t({ en: "Try an idea:", id: "Contoh ide:" })}</span>
+            <div key={ideaIndex} className="custom-scenario-idea-list">
+              <button
+                type="button"
+                className="custom-scenario-idea-chip"
+                disabled={busy}
+                onClick={() => { setPrompt(t(currentIdea)); setError(""); }}
+              >
+                {t(currentIdea)}
+              </button>
+            </div>
+          </div>
+        )}
 
         {error && <p className="hint" role="alert">{error}</p>}
       </div>

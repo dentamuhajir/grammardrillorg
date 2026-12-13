@@ -458,3 +458,132 @@
 .custom-scenario-submit {
   width: 100%;
 }
+
+.custom-scenario-loading {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.custom-scenario-loading-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.custom-scenario-loading-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--brand-accent);
+  animation: customLoadingPulse 1.2s ease-in-out infinite;
+}
+
+.custom-scenario-loading-text {
+  flex: 1;
+}
+
+.custom-scenario-loading-step {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.custom-scenario-skeleton-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+}
+
+.custom-skeleton-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.custom-skeleton-example {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt, rgba(127, 127, 127, 0.06));
+}
+
+.custom-skeleton-bar,
+.custom-skeleton-pill {
+  display: block;
+  background: linear-gradient(90deg, rgba(127, 127, 127, 0.12) 25%, rgba(127, 127, 127, 0.24) 50%, rgba(127, 127, 127, 0.12) 75%);
+  background-size: 200% 100%;
+  animation: customSkeletonShimmer 1.35s ease-in-out infinite;
+}
+
+.custom-skeleton-bar {
+  height: 11px;
+  border-radius: 6px;
+}
+
+.custom-skeleton-bar.is-title {
+  width: 62%;
+  height: 14px;
+}
+
+.custom-skeleton-bar.is-wide {
+  width: 92%;
+}
+
+.custom-skeleton-bar.is-med {
+  width: 70%;
+}
+
+.custom-skeleton-pill {
+  height: 22px;
+  border-radius: 999px;
+}
+
+.custom-skeleton-pill.is-short {
+  width: 72px;
+}
+
+.custom-skeleton-pill.is-med {
+  width: 124px;
+}
+
+.custom-skeleton-pill.is-link {
+  width: 108px;
+  height: 24px;
+}
+
+@keyframes customSkeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes customLoadingPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-scenario-loading-dot,
+  .custom-skeleton-bar,
+  .custom-skeleton-pill {
+    animation: none;
+  }
+}

@@ -276,7 +276,8 @@ test("CustomScenarioDialog generates, persists locally, triggers shared cooldown
     ],
     tips: [{ title: "Fokus solusi", detail: "Sampaikan permintaan maaf singkat lalu jelaskan langkah perbaikan." }],
   };
-  t.mock.method(globalThis, "fetch", async () => Response.json(generated));
+  let resolveFetch: ((response: Response) => void) | undefined;
+  t.mock.method(globalThis, "fetch", () => new Promise<Response>(resolve => { resolveFetch = resolve; }));
   try {
     act(() => {
       dialog = create(createElement(CustomScenarioDialog, {
@@ -286,7 +287,14 @@ test("CustomScenarioDialog generates, persists locally, triggers shared cooldown
       }));
     });
     type(dialog!, "Minta maaf ke atasan karena telat kirim laporan");
-    await click(button(dialog!, "Buat Playbook"));
+    await act(async () => {
+      button(dialog!, "Buat Playbook").props.onClick();
+    });
+    assert.equal(byClass(dialog!, "custom-scenario-loading").length, 1);
+    assert.equal(byClass(dialog!, "custom-scenario-ideas").length, 0);
+    await act(async () => {
+      resolveFetch!(Response.json(generated));
+    });
     assert.ok(createdId.startsWith("custom-"));
     const saved = loadCustomPlaybooks();
     assert.equal(saved.length, 1);
