@@ -41,6 +41,7 @@ const bundled = await build({
         add("story", undefined, "0.7", "monthly");
         add("qa", undefined, "0.7", "monthly");
         add("about", undefined, "0.8", "monthly");
+        add("privacy", undefined, "0.5", "yearly");
         add("changelog", undefined, "0.6", "weekly");
 
         // 12 English Tenses

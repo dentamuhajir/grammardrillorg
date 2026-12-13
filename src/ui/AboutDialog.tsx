@@ -60,7 +60,10 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
       </section>
       <footer className="about-credit-card">
         <p>{copy.credit} <strong>{CREATOR_NAME}</strong> · {ABOUT_YEAR}</p>
-        <a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>{copy.contact} ↗</a>
+        <div className="about-links">
+          <a href={buildAppHref("en", "privacy", getAppBase())}>Privacy Policy</a>
+          <a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>{copy.contact} ↗</a>
+        </div>
       </footer>
     </div>
   </dialog>;

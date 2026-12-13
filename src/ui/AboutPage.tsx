@@ -15,6 +15,6 @@ export function AboutPage({ base = getAppBase() }: { base?: string }) {
     <section className="about-approach"><h2>{copy.approachTitle}</h2><div className="about-approach-grid">{copy.approach.map((item, index) => <article key={item.title}><span aria-hidden="true">0{index + 1}</span><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div></section>
     <section className="about-purpose"><h2>{copy.purposeTitle}</h2><p>{copy.purpose}</p><div className="about-page-support"><p>{copy.supportNote}</p><KofiSupportButton label={copy.supportLabel} /></div></section>
     <section className="about-ai"><h2>{copy.aiTitle}</h2><p>{copy.ai}</p></section>
-    <footer className="about-credit"><p>{copy.credit} <strong>{CREATOR_NAME}</strong> · {ABOUT_YEAR}</p><div className="about-links"><a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>{copy.contact} ↗</a></div></footer>
+    <footer className="about-credit"><p>{copy.credit} <strong>{CREATOR_NAME}</strong> · {ABOUT_YEAR}</p><div className="about-links"><a href={buildAppHref(locale, "privacy", base)}>{locale === "id" ? "Kebijakan Privasi" : "Privacy Policy"}</a><a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>{copy.contact} ↗</a></div></footer>
   </main>;
 }

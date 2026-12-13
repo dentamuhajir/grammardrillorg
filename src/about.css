@@ -145,3 +145,11 @@
   .page-about .about-story p { font-size: .9rem; }
   .page-about .about-purpose { padding: 1.25rem; }
 }
+
+.privacy-sections { display: grid; gap: 1.25rem; margin-bottom: 2rem; }
+.privacy-section { background: var(--surface); border: 1px solid var(--line); border-radius: 21px; padding: clamp(1.2rem, 3vw, 1.75rem); box-shadow: var(--about-panel-shadow); }
+.page-about .privacy-section { margin-bottom: 0; }
+.privacy-section p { font-size: .93rem; line-height: 1.9; color: var(--ink-soft); max-width: 78ch; margin: 0 0 .85rem; }
+.privacy-section p:last-child { margin-bottom: 0; }
+.privacy-list { margin: .5rem 0 0; padding-left: 1.25rem; display: grid; gap: .5rem; max-width: 78ch; color: var(--ink-soft); font-size: .92rem; line-height: 1.8; }
+

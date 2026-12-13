@@ -11,6 +11,7 @@ export const PRACTICE_LABELS = {
   playbooks: "Playbooks",
   about: "About Grammar Drill",
   changelog: "Changelog",
+  privacy: "Privacy Policy",
 };
 
 export const BASICS_LABELS = {

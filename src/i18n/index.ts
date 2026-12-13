@@ -9,8 +9,8 @@ export const LOCALE_STORAGE_KEY = "grammar-drill.locale.v1";
 export const DEFAULT_LOCALE: Locale = "en";
 
 export const APP_DESCRIPTIONS: LocalizedText = {
-  en: "Free English grammar practice through connected sentence patterns, tenses, reading, writing, and conversation. A non-profit learning project by Denta Muhajir.",
-  id: "Latihan grammar bahasa Inggris gratis melalui pola kalimat yang terhubung, tenses, bacaan, menulis, dan percakapan. Proyek pembelajaran non-profit karya Denta Muhajir.",
+  en: "Free English grammar practice through connected sentence patterns, tenses, reading, writing, and conversation. An independent learning project by Denta Muhajir.",
+  id: "Latihan grammar bahasa Inggris gratis melalui pola kalimat yang terhubung, tenses, bacaan, menulis, dan percakapan. Proyek pembelajaran mandiri karya Denta Muhajir.",
 };
 
 export function isLocale(value: unknown): value is Locale {

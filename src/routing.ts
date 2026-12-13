@@ -17,6 +17,7 @@ import type { Locale, LocalizedText } from "./i18n";
 import { CANONICAL_ORIGIN, getAboutMeta } from "./aboutContent";
 import { buildRouteStructuredData, type BreadcrumbItem } from "./seoSchema";
 import { getChangelogMeta } from "./changelog";
+import { getPrivacyMeta } from "./privacyContent";
 import { parsePracticePath, parsePracticeQuery, practicePath, practiceQuery, PRACTICE_QUERY_KEYS, type PracticeRouteOptions } from "./practiceRoutes";
 export type { PracticeRouteOptions } from "./practiceRoutes";
 
@@ -36,6 +37,7 @@ export const MODE_SLUGS: Record<PracticeMode, string> = {
   qa: "chat",
   about: "about",
   changelog: "changelog",
+  privacy: "privacy",
 };
 
 const SLUG_TO_MODE: Record<string, PracticeMode> = {
@@ -53,6 +55,8 @@ const SLUG_TO_MODE: Record<string, PracticeMode> = {
   qa: "qa",
   about: "about",
   changelog: "changelog",
+  privacy: "privacy",
+  "privacy-policy": "privacy",
 };
 
 function camelToKebab(value: string): string {
@@ -128,14 +132,18 @@ export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description
     title: { en: getAboutMeta("en").title, id: getAboutMeta("id").title },
     description: { en: getAboutMeta("en").description, id: getAboutMeta("id").description },
   },
+  privacy: {
+    title: { en: getPrivacyMeta("en").title, id: getPrivacyMeta("id").title },
+    description: { en: getPrivacyMeta("en").description, id: getPrivacyMeta("id").description },
+  },
   sentences: {
     title: {
       en: "Grammar Drill — English Grammar Practice",
       id: "Grammar Drill — Latihan Grammar Bahasa Inggris",
     },
     description: {
-      en: "Free English grammar practice with fill-in exercises, sentence building, 12 tenses, and connected patterns. A non-profit learning project by Denta Muhajir.",
-      id: "Latihan grammar bahasa Inggris gratis dengan isian, susun kalimat, 12 tenses, dan pola yang terhubung. Proyek pembelajaran non-profit karya Denta Muhajir.",
+      en: "Free English grammar practice with fill-in exercises, sentence building, 12 tenses, and connected patterns. An independent learning project by Denta Muhajir.",
+      id: "Latihan grammar bahasa Inggris gratis dengan isian, susun kalimat, 12 tenses, dan pola yang terhubung. Proyek pembelajaran mandiri karya Denta Muhajir.",
     },
   },
   basics: {

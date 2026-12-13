@@ -38,6 +38,7 @@ const bundled = await build({
       import { getBasicsTopicGuide } from "./src/grammar/basics/topicGuidesEn";
       import { SENTENCE_TOPIC_BINDINGS } from "./src/grammar/topicCatalog";
       import { getSentenceFocusGroups } from "./src/grammar/sentenceSettings";
+      import { PRIVACY_CONTENT } from "./src/privacyContent";
 
       const esc = (value) =>
         String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -73,6 +74,8 @@ const bundled = await build({
           <main style="max-width:860px;margin:0 auto;padding:1.25rem 1rem 2rem">\${bodyHtml}</main>
           <footer class="site-footer">
             <a href="\${esc(buildAppHref(locale, "about", base))}">\${isEn ? "Built by Denta Muhajir" : "Dibuat oleh Denta Muhajir"}</a>
+            <span aria-hidden="true">·</span>
+            <a href="\${esc(buildAppHref(locale, "privacy", base))}">\${isEn ? "Privacy Policy" : "Kebijakan Privasi"}</a>
             <span aria-hidden="true">·</span>
             <a href="\${esc(buildAppHref(locale, "changelog", base))}">Changelog</a>
           </footer>
@@ -191,6 +194,25 @@ const bundled = await build({
           </article>\`;
         }
 
+        if (mode === "privacy") {
+          const copy = PRIVACY_CONTENT[locale];
+          const sectionsHtml = copy.sections
+            .map((section) => {
+              const paragraphs = section.paragraphs.map((p) => \`<p>\${esc(p)}</p>\`).join("");
+              const bullets = section.bullets
+                ? \`<ul>\${section.bullets.map((item) => \`<li>\${esc(item)}</li>\`).join("")}</ul>\`
+                : "";
+              return \`<section id="\${esc(section.id)}"><h2>\${esc(section.heading)}</h2>\${paragraphs}\${bullets}</section>\`;
+            })
+            .join("");
+          return \`<article>
+            <h1>\${esc(copy.title)}</h1>
+            <p>\${esc(copy.updatedLabel)}: \${esc(copy.updatedDate)}</p>
+            <p>\${esc(copy.intro)}</p>
+            \${sectionsHtml}
+          </article>\`;
+        }
+
         if (mode === "explorer") {
           return \`<article><h1>\${esc(meta.title)}</h1><p>\${esc(meta.description)}</p>\${renderTenseLinks(locale, base)}</article>\`;
         }
@@ -226,6 +248,7 @@ const bundled = await build({
           { mode: "articles" },
           { mode: "story" },
           { mode: "qa" },
+          { mode: "privacy" },
           ...Object.keys(TENSE_SLUGS).map((detail) => ({ mode: "explorer", detail })),
           ...Object.keys(PLAYBOOK_SLUGS).map((detail) => ({ mode: "playbooks", detail })),
           ...Object.keys(TOPIC_SLUGS).map((detail) => ({ mode: "basics", detail })),

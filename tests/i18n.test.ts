@@ -126,7 +126,7 @@ test("About tells the creator's story in English with direct routes and Ko-fi su
       assert.match(html, /Denta Muhajir/);
       assert.match(html, /private lessons/);
       assert.match(html, /bigger picture/);
-      assert.match(html, /non-profit/);
+      assert.match(html, /independent project/);
       assert.match(html, /https:\/\/ko-fi\.com\/X2A02C00D2/);
       assert.match(html, /Support me on Ko-fi/);
       assert.doesNotMatch(html, /Bahasa Indonesia/);
@@ -138,7 +138,7 @@ test("About tells the creator's story in English with direct routes and Ko-fi su
     assert.match(modal, /Built by <strong>Denta Muhajir<\/strong> · 2026/);
     assert.match(modal, /https:\/\/ko-fi\.com\/X2A02C00D2/);
     assert.match(modal, /Support me on Ko-fi/);
-    assert.match(modal, /Grammar Drill is free and ad-free/);
+    assert.match(modal, /Grammar Drill is free to use/);
     assert.ok(modal.includes(ABOUT_CONTENT.en.shortStory.slice(0, 30)));
     assert.equal(renderToStaticMarkup(createElement(AboutDialog, { open: false, onClose() {} })), "");
     const schema = aboutStructuredData(locale, "https://grammardrill.online/", `https://grammardrill.online${buildAppHref(locale, "about")}`);

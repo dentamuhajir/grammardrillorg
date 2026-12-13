@@ -32,6 +32,7 @@ const PlaybookPractice = lazyMode(() => import("./ui/PlaybookPractice").then(m =
 const TensesExplorer = lazyMode(() => import("./ui/TensesExplorer").then(m => ({ default: m.TensesExplorer })));
 const AboutPage = lazyMode(() => import("./ui/AboutPage").then(m => ({ default: m.AboutPage })));
 const ChangelogPage = lazyMode(() => import("./ui/ChangelogPage").then(m => ({ default: m.ChangelogPage })));
+const PrivacyPage = lazyMode(() => import("./ui/PrivacyPage").then(m => ({ default: m.PrivacyPage })));
 
 export function preloadAppModes() {
   return Promise.all([
@@ -44,6 +45,7 @@ export function preloadAppModes() {
     TensesExplorer.preload(),
     AboutPage.preload(),
     ChangelogPage.preload(),
+    PrivacyPage.preload(),
   ]);
 }
 import {
@@ -62,7 +64,7 @@ import {
 } from "./routing";
 
 type ExtraPracticeMode = "playbooks" | "articles" | "explorer";
-const EN_READY_MODES: ReadonlySet<PracticeMode> = new Set(["explorer", "sentences", "basics", "playbooks", "articles", "about", "changelog"]);
+const EN_READY_MODES: ReadonlySet<PracticeMode> = new Set(["explorer", "sentences", "basics", "playbooks", "articles", "about", "changelog", "privacy"]);
 
 function isExtraPracticeMode(mode: PracticeMode): mode is ExtraPracticeMode {
   return mode === "playbooks" || mode === "articles" || mode === "explorer";
@@ -229,7 +231,7 @@ function AppContent() {
       return;
     }
     if (practice === mode && !routeDetail) return;
-    if (mode === "basics" || mode === "about" || mode === "changelog") {
+    if (mode === "basics" || mode === "about" || mode === "changelog" || mode === "privacy") {
       runViewTransition(() => {
         setExplorer(null);
         setPractice(mode);
@@ -277,7 +279,7 @@ function AppContent() {
   </nav>;
 
   return (
-    <div className={`page${practice === "sentences" || practice === "basics" ? " practice-redesign" : ""}${practice === "sentences" ? " page-sentences" : practice === "basics" ? " page-topics" : practice === "playbooks" ? " page-playbooks" : practice === "explorer" ? " page-explorer" : practice === "qa" ? " page-chat" : practice === "story" ? " page-stories" : practice === "articles" ? " page-articles" : practice === "about" ? " page-about" : practice === "changelog" ? " page-changelog" : ""}`}>
+    <div className={`page${practice === "sentences" || practice === "basics" ? " practice-redesign" : ""}${practice === "sentences" ? " page-sentences" : practice === "basics" ? " page-topics" : practice === "playbooks" ? " page-playbooks" : practice === "explorer" ? " page-explorer" : practice === "qa" ? " page-chat" : practice === "story" ? " page-stories" : practice === "articles" ? " page-articles" : practice === "about" ? " page-about" : practice === "privacy" ? " page-about page-privacy" : practice === "changelog" ? " page-changelog" : ""}`}>
       <header className="header">
         <a
           className="brand"
@@ -372,7 +374,7 @@ function AppContent() {
           }}
           onBack={exitExplorer}
         />
-      ) : practice === "sentences" || practice === "basics" ? null : practice === "about" ? <AboutPage /> : practice === "changelog" ? <ChangelogPage onBack={() => selectMode("sentences")} /> : practice === "playbooks" || practice === "articles" ? null : practice === "story" ? (
+      ) : practice === "sentences" || practice === "basics" ? null : practice === "about" ? <AboutPage /> : practice === "privacy" ? <PrivacyPage /> : practice === "changelog" ? <ChangelogPage onBack={() => selectMode("sentences")} /> : practice === "playbooks" || practice === "articles" ? null : practice === "story" ? (
         <StoryChallengePractice />
       ) : (
         <QAPractice onOpenPlaybook={openPlaybookFromChat} />
