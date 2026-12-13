@@ -177,12 +177,13 @@ test("closing the popup before answering or while loading still enforces the 60s
   }
 });
 
-test("PlaybookRoleplay runs 3 turns without mid-chat cooldown and shares the 60s cooldown with ApplyPractice", async t => {
+test("PlaybookRoleplay runs 3 turns with AI opening without mid-chat cooldown and shares the 60s cooldown with ApplyPractice", async t => {
   const restore = environment();
   let rp: ReactTestRenderer | undefined;
   let apply: ReactTestRenderer | undefined;
   const requests: Record<string, any>[] = [];
   const replies = [
+    { question: "Hi! What project are you currently focusing on at work?", pattern: "Present Continuous (am/is/are + V-ing)" },
     { feedback: "Good start!", correction: "", nextQuestion: "What did you build?", nextPattern: "Past Simple" },
     { feedback: "Nice detail.", correction: "I built a tool.", nextQuestion: "How did your team react?", nextPattern: "Past Simple" },
     { feedback: "Great wrap-up!", correction: "", nextQuestion: "", nextPattern: "" },
@@ -194,21 +195,39 @@ test("PlaybookRoleplay runs 3 turns without mid-chat cooldown and shares the 60s
   try {
     act(() => { rp = create(createElement(PlaybookRoleplay, { playbook: PLAYBOOKS[0] })); });
     await click(button(rp!, "Mulai percakapan"));
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].action, "start");
     assert.equal(rp!.root.findAllByType(SpokenSentence).length, 1, "opening question supports speech playback");
-    assert.equal(requests.length, 0); // Local opening uses 0 AI calls.
+    assert.equal(rp!.root.findAllByType(SpokenSentence)[0].props.text, "Hi! What project are you currently focusing on at work?");
     act(() => { apply = create(createElement(ApplyPractice, { focus, sessionKey: "shared-cd" })); });
     assert.equal(button(apply!, "Coba pakai sendiri").props.disabled, true);
     for (let i = 0; i < 3; i++) {
       type(rp!, `My reply ${i + 1}.`);
       await submit(rp!);
     }
-    assert.equal(requests.length, 3);
-    assert.equal(requests[2].history.length, 2);
-    assert.deepEqual(rp!.root.findAllByType(SpokenSentence).map(node => node.props.text), requests.map(request => request.question), "each completed AI question keeps its own playback text");
+    assert.equal(requests.length, 4);
+    assert.equal(requests[3].history.length, 2);
+    assert.deepEqual(rp!.root.findAllByType(SpokenSentence).map(node => node.props.text), requests.slice(1).map(request => request.question), "each completed AI question keeps its own playback text");
     assert.match(text(byClass(rp!, "playbook-roleplay-done")[0]), /Roleplay selesai/);
     assert.equal(button(rp!, "Percakapan baru").props.disabled, true);
   } finally {
     if (apply) act(() => apply!.unmount());
+    if (rp) act(() => rp!.unmount());
+    restore();
+  }
+});
+
+test("PlaybookRoleplay falls back gracefully to a local opening when AI opening fails", async t => {
+  const restore = environment();
+  let rp: ReactTestRenderer | undefined;
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({ error: "unavailable" }), { status: 503 }));
+  try {
+    act(() => { rp = create(createElement(PlaybookRoleplay, { playbook: PLAYBOOKS[0] })); });
+    await click(button(rp!, "Mulai percakapan"));
+    const spoken = rp!.root.findAllByType(SpokenSentence);
+    assert.equal(spoken.length, 1);
+    assert.ok(spoken[0].props.text.length > 0);
+  } finally {
     if (rp) act(() => rp!.unmount());
     restore();
   }

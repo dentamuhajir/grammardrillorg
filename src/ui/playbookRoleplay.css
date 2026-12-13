@@ -110,6 +110,11 @@
   box-shadow: 0 2px 0 0 var(--shadow);
 }
 
+.playbook-roleplay-loading {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
 .playbook-bubble-user {
   background: var(--brand-soft);
   border-color: var(--border);

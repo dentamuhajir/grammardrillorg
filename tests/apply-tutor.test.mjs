@@ -164,6 +164,29 @@ test("playbook-roleplay validates 3-turn scenario input and clears nextQuestion 
   assert.equal(res.body.nextQuestion, "What did you learn?");
 });
 
+test("playbook-roleplay start action generates a fresh opening with fast Groq settings", async t => {
+  const scenario = { title: "Job Interview", summary: "Answer interview questions.", patterns: ["Present Continuous: am/is/are + V-ing", "Past Simple: V2"] };
+  assert.equal(preparePlaybookRoleplay({ mode: "playbook-roleplay", action: "other", locale: "en", scenario }), null);
+  assert.equal(preparePlaybookRoleplay({ mode: "playbook-roleplay", action: "start", locale: "en", scenario, previousQuestion: "x".repeat(601) }), null);
+  const opening = preparePlaybookRoleplay({ mode: "playbook-roleplay", action: "start", locale: "en", scenario, previousQuestion: "What are you working on now?" });
+  assert.equal(opening.context.previousQuestion, "What are you working on now?");
+  assert.deepEqual(opening.parse({ question: "Tell me about a project you led last year.", pattern: "Past Simple (V2)" }),
+    { question: "Tell me about a project you led last year.", pattern: "Past Simple (V2)" });
+  assert.throws(() => opening.parse({ question: "", pattern: "Past Simple" }));
+
+  let groqPayload;
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    groqPayload = JSON.parse(options.body);
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ question: "Can you walk me through a milestone you delivered recently?", pattern: "Past Simple (V2)" }) } }] });
+  });
+  const res = await submit({ mode: "playbook-roleplay", action: "start", locale: "id", scenario }, "", "groq-test-key");
+  assert.equal(res.status, 200);
+  assert.equal(groqPayload.model, "openai/gpt-oss-20b");
+  assert.equal(groqPayload.reasoning_effort, "low");
+  assert.equal(res.body.question, "Can you walk me through a milestone you delivered recently?");
+  assert.equal(res.body.pattern, "Past Simple (V2)");
+});
+
 test("custom-playbook validates user prompt and parses structured scenarios cleanly", async t => {
   assert.equal(prepareCustomPlaybook({ mode: "custom-playbook", locale: "en", prompt: "hi" }), null);
   assert.equal(prepareCustomPlaybook({ mode: "custom-playbook", locale: "fr", prompt: "Apologizing for being late" }), null);

@@ -40,33 +40,89 @@ export function PlaybookRoleplay({ playbook }: { playbook: Playbook }) {
   const { locale, t } = useLocale();
   const [cooldown, startCooldown, clearCooldown] = useAiCooldown();
   const [started, setStarted] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [turns, setTurns] = useState<CompletedTurn[]>([]);
   const [current, setCurrent] = useState<{ question: string; pattern: string }>(() => buildOpeningTurn(playbook));
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const pending = useRef<AbortController | null>(null);
+  const lastOpening = useRef("");
   const inputId = useId();
-  const completed = started && turns.length >= MAX_TURNS;
+  const completed = started && !starting && turns.length >= MAX_TURNS;
 
   useEffect(() => () => {
     pending.current?.abort();
     pending.current = null;
   }, []);
 
-  function startSession() {
-    if (readAiCooldownSeconds() > 0) return;
+  async function startSession() {
+    if (readAiCooldownSeconds() > 0 || starting || busy) return;
     startCooldown();
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
     setTurns([]);
-    setCurrent(buildOpeningTurn(playbook));
     setDraft("");
     setError("");
     setStarted(true);
+    setStarting(true);
+
+    const fallback = buildOpeningTurn(playbook);
+    const timeout = window.setTimeout(() => controller.abort(), 12_000);
+    try {
+      const response = await fetch("/api/roleplay", {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "playbook-roleplay",
+          action: "start",
+          locale,
+          scenario: buildScenarioPayload(playbook),
+          ...(lastOpening.current ? { previousQuestion: lastOpening.current } : {}),
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (pending.current !== controller) return;
+      if (!response.ok) {
+        if (data?.error === "unconfigured") {
+          clearCooldown();
+          setStarted(false);
+          setError(t({ en: "The AI tutor has not been configured by the app owner yet.", id: "Tutor AI belum diaktifkan oleh pengelola aplikasi." }));
+          return;
+        }
+        setCurrent(fallback);
+        lastOpening.current = fallback.question;
+        return;
+      }
+      if (typeof data?.question === "string" && data.question.trim()) {
+        const question = data.question.trim();
+        const pattern = typeof data.pattern === "string" && data.pattern.trim()
+          ? data.pattern.trim()
+          : fallback.pattern;
+        setCurrent({ question, pattern });
+        lastOpening.current = question;
+      } else {
+        setCurrent(fallback);
+        lastOpening.current = fallback.question;
+      }
+    } catch {
+      if (pending.current !== controller) return;
+      setCurrent(fallback);
+      lastOpening.current = fallback.question;
+    } finally {
+      window.clearTimeout(timeout);
+      if (pending.current === controller) {
+        pending.current = null;
+        setStarting(false);
+      }
+    }
   }
 
   async function sendReply() {
     const answer = draft.trim();
-    if (!answer || busy || completed || pending.current) return;
+    if (!answer || busy || starting || completed || pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -154,11 +210,12 @@ export function PlaybookRoleplay({ playbook }: { playbook: Playbook }) {
             <span key={sit.id} className="playbook-roleplay-chip">{sit.mainTense}</span>
           ))}
         </div>
+        {error && <p className="hint" role="alert">{error}</p>}
         <button
           type="button"
           className={`btn apply-launch${cooldown > 0 ? " is-cooldown" : ""}`}
           disabled={cooldown > 0}
-          onClick={startSession}
+          onClick={() => void startSession()}
         >
           <span className="apply-launch-icon" aria-hidden="true">✨</span>
           <span>{t({ en: "Start conversation", id: "Mulai percakapan" })}</span>
@@ -178,7 +235,11 @@ export function PlaybookRoleplay({ playbook }: { playbook: Playbook }) {
             ? t({ en: "Completed · 3 / 3", id: "Selesai · 3 / 3" })
             : `${t({ en: "Turn", id: "Giliran" })} ${turns.length + 1} / ${MAX_TURNS}`}
         </span>
-        {!completed && <span className="playbook-roleplay-chip">{current.pattern}</span>}
+        {!completed && (
+          <span className="playbook-roleplay-chip">
+            {starting ? t({ en: "Preparing…", id: "Menyiapkan…" }) : current.pattern}
+          </span>
+        )}
       </div>
 
       <div className="playbook-roleplay-thread">
@@ -207,7 +268,9 @@ export function PlaybookRoleplay({ playbook }: { playbook: Playbook }) {
         {!completed && (
           <div className="playbook-bubble playbook-bubble-ai is-active">
             <span className="playbook-bubble-role">AI · #{turns.length + 1}</span>
-            <SpokenSentence text={current.question} />
+            {starting
+              ? <p className="playbook-roleplay-loading" role="status">{t({ en: "Preparing a fresh conversation starter…", id: "Menyiapkan pembuka percakapan baru…" })}</p>
+              : <SpokenSentence text={current.question} />}
           </div>
         )}
       </div>
@@ -226,11 +289,11 @@ export function PlaybookRoleplay({ playbook }: { playbook: Playbook }) {
             maxLength={1200}
             lang="en"
             value={draft}
-            readOnly={busy}
+            readOnly={busy || starting}
             placeholder={t({ en: "Reply in English (1–2 sentences)…", id: "Balas dalam bahasa Inggris (1–2 kalimat)…" })}
             onChange={event => { setDraft(event.target.value); setError(""); }}
           />
-          <button type="submit" className="btn btn-primary" disabled={busy || !draft.trim()}>
+          <button type="submit" className="btn btn-primary" disabled={busy || starting || !draft.trim()}>
             {busy ? t({ en: "Reviewing…", id: "Memeriksa…" }) : t({ en: "Send reply", id: "Kirim balasan" })}
           </button>
         </form>
@@ -244,7 +307,7 @@ export function PlaybookRoleplay({ playbook }: { playbook: Playbook }) {
             type="button"
             className={`btn apply-launch${cooldown > 0 ? " is-cooldown" : ""}`}
             disabled={cooldown > 0}
-            onClick={startSession}
+            onClick={() => void startSession()}
           >
             <span className="apply-launch-icon" aria-hidden="true">✨</span>
             <span>{t({ en: "New conversation", id: "Percakapan baru" })}</span>
