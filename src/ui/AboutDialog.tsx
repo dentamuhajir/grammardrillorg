@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ABOUT_CONTENT, ABOUT_YEAR, CONTACT_EMAIL, CREATOR_NAME, KOFI_URL } from "../aboutContent";
+import { ABOUT_CONTENT, CONTACT_EMAIL, CREATOR_NAME, KOFI_URL } from "../aboutContent";
 import { buildAppHref, getAppBase } from "../routing";
 
 export function KofiSupportButton({ label = ABOUT_CONTENT.en.supportLabel }: { label?: string }) {
@@ -59,10 +59,11 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
         <KofiSupportButton label={copy.supportLabel} />
       </section>
       <footer className="about-credit-card">
-        <p>{copy.credit} <strong>{CREATOR_NAME}</strong> · {ABOUT_YEAR}</p>
-        <div className="about-links">
+        <p>{copy.credit} {CREATOR_NAME}</p>
+        <div className="about-dialog-footer-links">
           <a href={buildAppHref("en", "privacy", getAppBase())}>Privacy Policy</a>
-          <a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>{copy.contact} ↗</a>
+          <span aria-hidden="true">·</span>
+          <a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>Contact</a>
         </div>
       </footer>
     </div>

@@ -135,7 +135,9 @@ test("About tells the creator's story in English with direct routes and Ko-fi su
     const modal = renderToStaticMarkup(createElement(LocaleProvider, { initialLocale: locale }, createElement(AboutDialog, { open: true, onClose() {} })));
     assert.match(modal, /<dialog/);
     assert.match(modal, /aria-labelledby="about-dialog-title"/);
-    assert.match(modal, /Built by <strong>Denta Muhajir<\/strong> · 2026/);
+    assert.ok(modal.includes(`<p>Built by ${CREATOR_NAME}</p>`));
+    assert.ok(modal.includes('>Privacy Policy</a>'));
+    assert.ok(modal.includes('>Contact</a>'));
     assert.match(modal, /https:\/\/ko-fi\.com\/X2A02C00D2/);
     assert.match(modal, /Support me on Ko-fi/);
     assert.match(modal, /Grammar Drill is free to use/);
