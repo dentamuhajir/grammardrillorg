@@ -343,6 +343,7 @@ const SIGNAL_GLOSSARY: Record<string, { meaning: string; kind: SignalKind }> = {
   "when I called": { meaning: "ketika saya menelepon", kind: "interrupt" },
   "before she arrived": { meaning: "sebelum dia (perempuan) datang", kind: "before" },
   "before the meeting": { meaning: "sebelum rapat", kind: "before" },
+  "before noon": { meaning: "sebelum tengah hari", kind: "before" },
   "before the test started": { meaning: "sebelum ujian dimulai", kind: "before" },
   "before she moved": { meaning: "sebelum dia pindah", kind: "before" },
   "before the class started": { meaning: "sebelum kelas dimulai", kind: "before" },

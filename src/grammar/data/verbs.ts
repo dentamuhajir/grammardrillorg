@@ -93,7 +93,7 @@ export const VERBS: Verb[] = [
   v("sleep", "slept", "slept", "sleeping", "sleeps", {}),
   v("run", "ran", "run", "running", "runs", { object: "fast", longTerm: true }),
   // have (possession) and do (task) so arrange practice covers has/had/does/did as main verbs
-  v("have", "had", "had", "having", "has", { t: 1, object: "two phones", on: "plural", odd: true, noContinuous: true }),
+  v("have", "had", "had", "having", "has", { t: 1, object: "two phones", on: "plural", odd: true, noContinuous: true, stateLike: true }),
   v("do", "did", "done", "doing", "does", { t: 1, object: "the homework" }),
   v("swim", "swam", "swum", "swimming", "swims", { object: "well", longTerm: true }),
   // curated durative & long-term action verbs
@@ -132,6 +132,8 @@ interface Opt {
   longTerm?: boolean;
   /** adult/workplace activity: excluded for child subjects */
   adultOnly?: boolean;
+  /** possession/state verb kept in general Simple/Perfect drills without action time signals */
+  stateLike?: boolean;
 }
 
 function v(
@@ -157,6 +159,7 @@ function v(
     ...(o.noContinuous ? { noContinuous: true } : {}),
     ...(o.longTerm ? { longTerm: true } : {}),
     ...(o.adultOnly ? { adultOnly: true } : {}),
+    ...(o.stateLike ? { stateLike: true } : {}),
   };
 }
 

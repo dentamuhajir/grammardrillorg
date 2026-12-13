@@ -2068,6 +2068,86 @@ test("Sentence Practice guardrails prevent unnatural aspect, duration, role, pas
   }
 });
 
+test("Fase 1 tense curation removes silly/a pilot/test-only state anchor, keeps have natural, and fixes Indonesian translations", () => {
+  assert.equal(COMPLEMENTS.some(c => c.text === "silly"), false);
+  const impatient = COMPLEMENTS.find(c => c.text === "impatient");
+  assert.equal(impatient?.behavioral, true);
+  assert.equal(sentenceReading("impatient"), "im-PÉI-shent");
+
+  assert.equal(SUBJECTS.some(s => s.text === "a pilot"), false);
+  const pilot = SUBJECTS.find(s => s.text === "the pilot")!;
+  assert.ok(pilot);
+
+  for (const tense of ["pastPerfect", "pastPerfectContinuous"] as const) {
+    const stateSignals = TIME_SIGNALS[tense].state.map(s => s.text);
+    assert.equal(stateSignals.includes("before the test started"), false);
+    assert.ok(stateSignals.includes("by then"));
+    assert.ok(stateSignals.includes("before noon"));
+  }
+
+  // Every transitive non-person verb must produce a real predicate in Indonesian What-questions.
+  const personObjects = new Set(["the children", "a friend", "the guests", "the manager", "the team", "him"]);
+  const he = SUBJECTS.find(s => s.text === "he")!;
+  for (const verb of VERBS.filter(v => v.transitive && v.object && !personObjects.has(v.object))) {
+    const q: Question = {
+      tense: "presentSimple", mode: "verbal", form: "whQuestion", whWord: "What",
+      subject: he, verb, answer: conjugateVerbal("presentSimple", he, verb, "whQuestion", { wh: "What" }),
+    };
+    const tr = sentenceTranslation(q);
+    assert.ok(tr, verb.base);
+    assert.doesNotMatch(tr.text, /^Apa yang (?:sedang |sudah |akan |akan sudah |sudah terus |akan terus )*oleh /i, `${verb.base}: ${tr.text}`);
+  }
+
+  // Negative frequency adverbs keep English scope ("not always" -> "tidak selalu", not "selalu tidak").
+  const helpful = COMPLEMENTS.find(c => c.text === "helpful")!;
+  const negAlways: Question = {
+    tense: "presentSimple", mode: "nominal", form: "negative", subject: pilot, complement: helpful,
+    timeSignal: "always", answer: conjugateNominal("presentSimple", pilot, helpful, "negative", { mid: "always" }),
+  };
+  assert.equal(sentenceTranslation(negAlways)?.text, "Pilot itu tidak selalu suka membantu.");
+  const negUsually: Question = {
+    tense: "presentSimple", mode: "verbal", form: "negative", subject: she,
+    verb: VERBS.find(v => v.base === "cook")!, timeSignal: "usually",
+    answer: conjugateVerbal("presentSimple", she, VERBS.find(v => v.base === "cook")!, "negative", { mid: "usually" }),
+  };
+  assert.equal(sentenceTranslation(negUsually)?.text, "Dia perempuan tidak biasanya memasak makan malam.");
+  const everyone = SUBJECTS.find(s => s.text === "everyone")!;
+  const ready = COMPLEMENTS.find(c => c.text === "ready")!;
+  const negEveryoneAlways: Question = {
+    tense: "presentSimple", mode: "nominal", form: "negative", subject: everyone, complement: ready,
+    timeSignal: "always", answer: conjugateNominal("presentSimple", everyone, ready, "negative", { mid: "always" }),
+  };
+  assert.equal(sentenceTranslation(negEveryoneAlways)?.text, "Tidak semua orang selalu siap.");
+
+  // "have (two phones)" stays in normal Simple/Perfect drills without action time signals or Where/When.
+  const originalRandom = Math.random;
+  let seed = 777111;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  let sawHave = false;
+  try {
+    for (const tense of ["presentSimple", "pastSimple", "futureSimple", "presentPerfect", "pastPerfect", "futurePerfect"] as const) {
+      for (const form of ["positive", "negative", "yesNoQuestion", "whQuestion"] as SentenceForm[]) {
+        for (let i = 0; i < 60; i++) {
+          const q = generateQuestion({ tense, mode: "verbal", form, includeRare: false });
+          if (q.verb?.base === "have") {
+            sawHave = true;
+            assert.equal(q.timeSignal, undefined, q.answer);
+            assert.notEqual(q.whWord, "Where", q.answer);
+            assert.notEqual(q.whWord, "When", q.answer);
+            assert.ok(sentenceTranslation(q), q.answer);
+          }
+        }
+      }
+    }
+    assert.equal(sawHave, true, "have (two phones) should remain active in normal drills");
+  } finally {
+    Math.random = originalRandom;
+  }
+});
+
 test("Timeline model maps active sentence clauses, reference anchors, and polarities across all 12 tenses", () => {
   const james = SUBJECTS.find(s => s.text === "James") ?? SUBJECTS.find(s => s.person === 3 && s.number === "singular")!;
   const teacher = EXPLORER_COMPLEMENTS.find(c => c.text === "a teacher")!;

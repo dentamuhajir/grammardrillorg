@@ -25,7 +25,7 @@ export const COMPLEMENTS: Complement[] = [
   { text: "noisy", kind: "adjective", behavioral: true },
   { text: "polite", kind: "adjective", behavioral: true },
   { text: "nice", kind: "adjective", behavioral: true },
-  { text: "silly", kind: "adjective", behavioral: true },
+  { text: "impatient", kind: "adjective", behavioral: true },
   { text: "patient", kind: "adjective", behavioral: true },
   { text: "honest", kind: "adjective", behavioral: true },
   { text: "helpful", kind: "adjective", behavioral: true },

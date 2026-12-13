@@ -491,8 +491,8 @@ interface WhChoice {
 
 function whForVerbal(tense: Tense, verb: Verb): WhChoice {
   const options: WhChoice[] = [{ wh: "Why" }];
-  if (!NO_WHEN_TENSES.includes(tense)) options.push({ wh: "When" });
-  if (!MANNER_ADVERBS.has(verb.object)) options.push({ wh: "Where" });
+  if (!NO_WHEN_TENSES.includes(tense) && !verb.stateLike) options.push({ wh: "When" });
+  if (!MANNER_ADVERBS.has(verb.object) && !verb.stateLike) options.push({ wh: "Where" });
   if (verb.transitive && verb.object && !PERSON_OBJECTS.has(verb.object)) {
     options.push({ wh: "What" }); // replaces the object
   }
@@ -583,9 +583,9 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
   const choice = form === "whQuestion" ? whForVerbal(tense, verb) : undefined;
   const wh = choice?.wh;
 
-  // Stative verbs describe permanent states: no frequency/time signal
-  // ("She usually knows him" is wrong).
-  const time = verb.stative
+  // Stative / possession verbs describe states: no action frequency/time signal
+  // ("She usually knows him" or "She has just had two phones" sounds unnatural).
+  const time = verb.stative || verb.stateLike
     ? { opts: {} }
     : pickTime(TIME_SIGNALS[tense].action, form, wh, {
         requireDuration: isPerfectContinuous(tense),

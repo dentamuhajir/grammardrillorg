@@ -104,7 +104,7 @@ export const TIME_SIGNALS: Record<Tense, TenseSignals> = {
   },
   pastPerfect: {
     action: [anchor("before she arrived"), anchor("before the meeting"), end("by then"), dur("for a year", NEG)],
-    state: [anchor("before the test started"), dur("for a week")],
+    state: [anchor("by then"), anchor("before noon"), dur("for a week")],
     role: [anchor("before she moved"), dur("for a year")],
   },
   pastPerfectContinuous: {
@@ -115,7 +115,7 @@ export const TIME_SIGNALS: Record<Tense, TenseSignals> = {
       anchor("before the lights went out"),
     ],
     // nominal falls back to the past perfect
-    state: [anchor("before the test started"), dur("for a week")],
+    state: [anchor("by then"), anchor("before noon"), dur("for a week")],
     role: [anchor("before she moved"), dur("for a year")],
   },
   futureSimple: {

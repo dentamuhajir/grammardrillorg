@@ -11,7 +11,7 @@ const SUBJECTS_ID: Record<string, string> = {
   someone: "seseorang", somebody: "seseorang",
   anyone: "ada orang yang", anybody: "ada orang yang",
   nobody: "tidak seorang pun", "no one": "tidak seorang pun",
-  "a pilot": "seorang pilot", "the teacher": "guru itu", "my brother": "saudara laki-laki saya",
+  "the pilot": "pilot itu", "the teacher": "guru itu", "my brother": "saudara laki-laki saya",
   "the engineer": "insinyur itu", "the dog": "anjing itu", "the students": "para siswa itu",
   "the children": "anak-anak itu", "my parents": "orang tua saya", "the workers": "para pekerja itu",
   Emma: "Emma", James: "James", Olivia: "Olivia", Daniel: "Daniel",
@@ -32,34 +32,34 @@ const VERBS_ID: Record<string, [string, string]> = {
   help: ["membantu", "dibantu"], finish: ["menyelesaikan", "diselesaikan"], start: ["menyalakan", "dinyalakan"],
   paint: ["mengecat", "dicat"], repair: ["memperbaiki", "diperbaiki"], build: ["membangun", "dibangun"],
   write: ["menulis", "ditulis"], read: ["membaca", "dibaca"], eat: ["menyantap", "disantap"],
-  drink: ["minum", "diminum"], make: ["membuat", "dibuat"], take: ["naik", ""], go: ["pergi", ""],
+  drink: ["minum", "diminum"], make: ["membuat", "dibuat"], take: ["naik", "dinaiki"], go: ["pergi", ""],
   give: ["memberikan", "diberikan"], buy: ["membeli", "dibeli"], sell: ["menjual", "dijual"],
   send: ["mengirim", "dikirim"], bring: ["membawa", "dibawa"], teach: ["mengajarkan", "diajarkan"],
   catch: ["menangkap", "ditangkap"], throw: ["melempar", "dilempar"], kick: ["menendang", "ditendang"],
-  drive: ["mengemudikan", "dikemudikan"], ride: ["mengendarai", ""], wash: ["mencuci", "dicuci"],
-  fix: ["memperbaiki", "diperbaiki"], wear: ["memakai", ""], draw: ["menggambar", "digambar"],
+  drive: ["mengemudikan", "dikemudikan"], ride: ["mengendarai", "dikendarai"], wash: ["mencuci", "dicuci"],
+  fix: ["memperbaiki", "diperbaiki"], wear: ["memakai", "dipakai"], draw: ["menggambar", "digambar"],
   win: ["memenangkan", "dimenangkan"], lose: ["kalah dalam", "berakhir dengan kekalahan"],
-  find: ["menemukan", "ditemukan"], meet: ["menemui", ""], visit: ["mengunjungi", "dikunjungi"],
+  find: ["menemukan", "ditemukan"], meet: ["menemui", "ditemui"], visit: ["mengunjungi", "dikunjungi"],
   invite: ["mengundang", "diundang"], answer: ["menjawab", "dijawab"], ask: ["mengajukan", "diajukan"],
   carry: ["membawa", "dibawa"], choose: ["memilih", "dipilih"], cut: ["memotong", "dipotong"],
   explain: ["menjelaskan", "dijelaskan"], follow: ["mengikuti", "diikuti"], grow: ["menanam", "ditanam"],
   hold: ["memegang", "dipegang"], keep: ["menyimpan", "disimpan"], learn: ["mempelajari", "dipelajari"],
-  leave: ["meninggalkan", ""], lead: ["memimpin", "dipimpin"], move: ["memindahkan", "dipindahkan"],
+  leave: ["meninggalkan", "ditinggalkan"], lead: ["memimpin", "dipimpin"], move: ["memindahkan", "dipindahkan"],
   pay: ["membayar", "dibayar"], plan: ["merencanakan", "direncanakan"], prepare: ["menyiapkan", "disiapkan"],
   produce: ["menghasilkan", "dihasilkan"], protect: ["melindungi", "dilindungi"], push: ["mendorong", "didorong"],
   pull: ["menarik", "ditarik"], raise: ["menggalang", "digalang"], return: ["mengembalikan", "dikembalikan"],
   save: ["menabung", "ditabung"], show: ["menampilkan", "ditampilkan"], sign: ["menandatangani", "ditandatangani"],
-  solve: ["memecahkan", "dipecahkan"], speak: ["berbicara dalam", "digunakan untuk berbicara"],
+  solve: ["memecahkan", "dipecahkan"], speak: ["berbicara dalam", "dituturkan"],
   spend: ["menghabiskan", "dihabiskan"], develop: ["mengembangkan", "dikembangkan"],
   test: ["menguji", "diuji"], use: ["menggunakan", "digunakan"], wait: ["menunggu", ""],
-  have: ["memiliki", ""], do: ["mengerjakan", "dikerjakan"],
+  have: ["memiliki", "dimiliki"], do: ["mengerjakan", "dikerjakan"],
   sleep: ["tidur", ""], run: ["berlari", ""], swim: ["berenang", ""],
-  practice: ["berlatih", ""], manage: ["mengelola", "dikelola"], design: ["merancang", "dirancang"],
-  collect: ["mengoleksi", ""], deliver: ["mengantarkan", "diantarkan"], search: ["mencari", ""],
+  practice: ["berlatih", "dilatih"], manage: ["mengelola", "dikelola"], design: ["merancang", "dirancang"],
+  collect: ["mengoleksi", "dikoleksi"], deliver: ["mengantarkan", "diantarkan"], search: ["mencari", ""],
   train: ["berlatih", ""], organize: ["merapikan", "dirapikan"],
-  know: ["mengenal", ""], like: ["menyukai", ""],
-  understand: ["memahami", ""], remember: ["mengingat", ""], believe: ["mempercayai", ""],
-  own: ["memiliki", ""], prefer: ["lebih menyukai", ""],
+  know: ["mengenal", "dikenal"], like: ["menyukai", "disukai"],
+  understand: ["memahami", "dipahami"], remember: ["mengingat", "diingat"], believe: ["mempercayai", "dipercayai"],
+  own: ["memiliki", "dimiliki"], prefer: ["lebih menyukai", "lebih disukai"],
 };
 
 const PHRASES_ID: Record<string, string> = {
@@ -91,7 +91,7 @@ const PHRASES_ID: Record<string, string> = {
   "a nurse": "seorang perawat", nurses: "para perawat", "a chef": "seorang koki", chefs: "para koki",
   "a designer": "seorang desainer", designers: "para desainer", "a journalist": "seorang jurnalis", journalists: "para jurnalis",
   careful: "hati-hati", rude: "kasar", noisy: "berisik", polite: "sopan", nice: "baik",
-  silly: "konyol", patient: "sabar", honest: "jujur", helpful: "suka membantu", selfish: "egois",
+  impatient: "tidak sabar", patient: "sabar", honest: "jujur", helpful: "suka membantu", selfish: "egois",
   ready: "siap", happy: "senang", tired: "lelah", busy: "sibuk", sick: "sakit",
   calm: "tenang", nervous: "gugup", confident: "percaya diri", hungry: "lapar",
   "two phones": "dua ponsel", "the homework": "pekerjaan rumah itu", "the piano": "piano", "the store": "toko itu", websites: "situs web", stamps: "prangko",
@@ -112,7 +112,7 @@ const TIMES_ID: Record<string, string> = {
   "last year": "tahun lalu", "in 2020": "pada tahun 2020", "at 8 p.m. yesterday": "pukul delapan malam kemarin",
   "at that moment": "pada saat itu", "when I called": "ketika saya menelepon", "before she arrived": "sebelum dia perempuan tiba",
   "before the meeting": "sebelum rapat", "by then": "hingga saat itu", "for a year": "selama setahun",
-  "before the test started": "sebelum ujian dimulai", "for a week": "selama seminggu",
+  "before noon": "sebelum tengah hari", "before the test started": "sebelum ujian dimulai", "for a week": "selama seminggu",
   "before she moved": "sebelum dia perempuan pindah", "all morning": "sepanjang pagi",
   "before the bus arrived": "sebelum bus tiba", "before the lights went out": "sebelum lampu-lampu padam",
   tomorrow: "besok", "next week": "minggu depan", soon: "segera", "next year": "tahun depan", "one day": "suatu hari nanti",
@@ -189,7 +189,7 @@ export function sentenceTranslation(q: Question): {text: string; context: string
   if (q.timeSignal === "already") adjunct = "";
   if (q.timeSignal === "just") { marker = negative && !notEveryone ? "belum" : "baru saja"; adjunct = ""; }
   if (["usually", "often", "always"].includes(q.timeSignal ?? "")) {
-    marker = [time, marker].filter(Boolean).join(" ");
+    marker = (negative && !notEveryone ? [marker, time] : [time, marker]).filter(Boolean).join(" ");
     adjunct = "";
   }
   const wh = {What: "Apa", Where: "Di mana", When: "Kapan", Why: "Mengapa", How: "Bagaimana",
@@ -200,7 +200,7 @@ export function sentenceTranslation(q: Question): {text: string; context: string
   if (q.form === "whQuestion" && q.whWord === "What") {
     parts = q.mode === "nominal"
       ? ["Apa profesi atau peran", subject, adjunct].filter(Boolean)
-      : ["Apa yang", marker, q.verb!.base === "lose" ? "tidak berhasil dimenangkan" : VERBS_ID[q.verb!.base][1], "oleh", subject, adjunct].filter(Boolean);
+      : ["Apa yang", marker, q.verb!.base === "lose" ? "tidak berhasil dimenangkan" : VERBS_ID[q.verb!.base][1] || VERBS_ID[q.verb!.base][0], "oleh", subject, adjunct].filter(Boolean);
   }
   const sentence = parts.join(" ");
   return {
