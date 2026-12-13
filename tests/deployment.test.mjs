@@ -21,7 +21,7 @@ test("Vercel deep links use the clean app root rather than the unservable index.
 test("SPA fallback leaves API endpoints and asset misses to their normal handlers", () => {
   for (const path of ["/api", "/api/", "/api/article", "/api/roleplay", "/api/story", "/assets/missing", "/assets/app.js",
     "/audio/missing", "/audio/focus-lofi.mp3", "/icon.svg", "/missing.png", "/manifest.webmanifest", "/sw.js",
-    "/robots.txt", "/sitemap.xml", "/og-image.png"]) {
+    "/robots.txt", "/ads.txt", "/sitemap.xml", "/og-image.png"]) {
     assert.equal(rewriteFor(path), undefined, path);
   }
   assert.equal(config.outputDirectory, "dist");
