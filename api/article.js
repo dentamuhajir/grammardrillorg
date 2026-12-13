@@ -1,4 +1,5 @@
-import { groqProvider } from "../server/groq.js";
+import { GROQ_STRONG_MODEL, groqProvider } from "../server/groq.js";
+import { geminiProvider } from "../server/gemini.js";
 import { createTutorHandler, isText, ProviderError } from "../server/tutor.js";
 import { ARTICLE_TOPIC_IDS, ARTICLE_TENSE_IDS, normalizeMaterialReferences } from "../src/grammar/articles/materialCatalog.js";
 
@@ -54,9 +55,11 @@ function prepare(data) {
         } },
       },
     },
-    timeoutMs: { Groq: 25_000 },
+    groqModel: GROQ_STRONG_MODEL,
+    reasoningEffort: "low",
+    timeoutMs: { Groq: 25_000, Gemini: 25_000 },
     retryableOutputErrors: ["incomplete_response", "invalid_analysis"],
-    maxOutputTokens: 1600,
+    maxOutputTokens: 2000,
     parse(result) {
       const notes = result?.highlights;
       const spans = Array.isArray(notes) ? notes.map(note => sourceSpan(sentence, note)).filter(Boolean).slice(0, 3) : [];
@@ -68,8 +71,11 @@ function prepare(data) {
   };
 }
 
-export const handleArticle = createTutorHandler(prepare, key => [groqProvider(key)]);
+export const handleArticle = createTutorHandler(
+  prepare,
+  (groqKey, geminiKey) => [groqProvider(groqKey), geminiProvider(geminiKey, groqKey ? 20_000 : 25_000)],
+);
 
 export default function article(req, res) {
-  return handleArticle(req, res, process.env.GROQ_API_KEY);
+  return handleArticle(req, res, process.env.GROQ_API_KEY, process.env.GEMINI_API_KEY);
 }

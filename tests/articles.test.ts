@@ -5,7 +5,7 @@ import { articleAnalysisKey, createArticleAnalysisCache } from "../src/grammar/a
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { LocaleProvider } from "../src/i18n/LocaleContext";
-import { ArticleReader, MAX_ARTICLE_CHARS } from "../src/ui/ArticleReader";
+import { ARTICLE_ANALYZE_COOLDOWN_MS, ArticleReader, MAX_ARTICLE_CHARS } from "../src/ui/ArticleReader";
 import { ArticleMaterialLinks } from "../src/ui/ArticleMaterialLinks";
 import { ArticleTagPractice } from "../src/ui/ArticleTagPractice";
 import { buildArticleTagQuestions, checkArticleTag } from "../src/grammar/articles/tagPractice";
@@ -177,18 +177,19 @@ test("article workspace restores source and bilingual cached notes without a pro
   try {
     const empty = render("en");
     for (const pane of ["article-library", "article-reading-pane", "article-analysis-pane"]) assert.ok(empty.includes(pane));
-    assert.equal(MAX_ARTICLE_CHARS, 5_000);
+    assert.equal(MAX_ARTICLE_CHARS, 1_000);
+    assert.equal(ARTICLE_ANALYZE_COOLDOWN_MS, 4_000);
     assert.match(empty, /Paste English text/);
     assert.match(empty, /Analyze text/);
-    assert.match(empty, /0 \/ 5,000/);
-    assert.match(empty, /maxLength="5000"/);
+    assert.match(empty, /0 \/ 1,000/);
+    assert.match(empty, /maxLength="1000"/);
     assert.match(empty, /reader-compose-box/);
     assert.doesNotMatch(empty, /Try an example|What you will discover|reader-preview/);
     assert.doesNotMatch(empty, /reader-additional|Additional exercises/);
     assert.doesNotMatch(empty, /Tempel|Penjelasan|Latihan tambahan/);
     const emptyId = render("id");
     assert.match(emptyId, /Tempel teks bahasa Inggris/);
-    assert.match(emptyId, /0 \/ 5\.000/);
+    assert.match(emptyId, /0 \/ 1\.000/);
     session.setItem("grammar-app-article-draft-v1", JSON.stringify({ draft: sampleArticle, text: sampleArticle, active: 1 }));
     const row = splitArticle(sampleArticle)[1];
     const cache = createArticleAnalysisCache(local);
@@ -447,4 +448,56 @@ test("paragraph tag breakdown and find-fix questions provide targeted trap feedb
   assert.equal(agreementFix.kind, "findFix");
   assert.equal(checkFindFixCorrection(agreementFix, "tourists want"), "correct");
   assert.equal(checkFindFixCorrection(agreementFix, "tourist wants"), "correct");
+});
+
+test("article API uses Groq 120b low reasoning and falls back to Gemini on Groq quota", async t => {
+  const paragraph = "She has worked here for five years.";
+  const calls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, options?: RequestInit) => {
+    calls.push(url);
+    if (url.includes("api.groq.com")) {
+      const payload = JSON.parse(String(options?.body));
+      assert.equal(payload.model, "openai/gpt-oss-120b");
+      assert.equal(payload.reasoning_effort, "low");
+      assert.equal(payload.max_completion_tokens, 2000);
+      return new Response(JSON.stringify({ error: { message: "rate limit" } }), { status: 429 });
+    }
+    return Response.json({
+      candidates: [{
+        finishReason: "STOP",
+        content: {
+          parts: [{
+            text: JSON.stringify({
+              highlights: [{
+                phrase: "has worked",
+                occurrence: 1,
+                label: "Present Perfect",
+                explanation: "Has worked connects a past start to the present.",
+                topicIds: [],
+                tenseIds: ["presentPerfect"],
+              }],
+            }),
+          }],
+        },
+      }],
+    });
+  });
+  const res = {
+    status: 0,
+    data: {} as { highlights?: { start: number; label: string }[] },
+    writeHead(status: number) { this.status = status; },
+    end(json: string) { this.data = JSON.parse(json); },
+  };
+  await handleArticle(
+    { method: "POST", headers: { "content-type": "application/json" }, body: { paragraph, start: 0, end: paragraph.length, locale: "en" } },
+    res,
+    "groq-key",
+    "gemini-key",
+  );
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 2);
+  assert.ok(calls[0].includes("api.groq.com"));
+  assert.ok(calls[1].includes("generativelanguage.googleapis.com"));
+  assert.equal(res.data.highlights?.[0]?.label, "Present Perfect");
+  assert.equal(res.data.highlights?.[0]?.start, 4);
 });

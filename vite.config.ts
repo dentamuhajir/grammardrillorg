@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
   const base = env.DEPLOY_TARGET === "ghpages" ? "/grammar-app-quiz/" : "/";
   function mountTutorRoutes(server: ViteDevServer | PreviewServer) {
     server.middlewares.use("/api/article", (req, res, next) => {
-      handleArticle(req, res, env.GROQ_API_KEY).catch(next);
+      handleArticle(req, res, env.GROQ_API_KEY, env.GEMINI_API_KEY).catch(next);
     });
     server.middlewares.use("/api/roleplay", (req, res, next) => {
       handleRoleplay(req, res, env.GEMINI_API_KEY, env.GROQ_API_KEY).catch(next);

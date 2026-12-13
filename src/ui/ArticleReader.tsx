@@ -18,7 +18,8 @@ function formatNoteLabel(label: string): string {
 }
 
 const DRAFT_KEY = "grammar-app-article-draft-v1";
-export const MAX_ARTICLE_CHARS = 5_000;
+export const MAX_ARTICLE_CHARS = 1_000;
+export const ARTICLE_ANALYZE_COOLDOWN_MS = 4_000;
 interface DocumentState { draft: string; text: string; active: number | null; }
 function restoreDocument(): DocumentState {
   try {
@@ -54,6 +55,9 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [inputError, setInputError] = useState("");
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+  const cooldownUntilRef = useRef(0);
   const pending = useRef<{ controller: AbortController; key: string } | null>(null);
   const sentences = useMemo(() => splitArticle(document.text), [document.text]);
   const paragraphs = useMemo(() => articleParagraphs(sentences), [sentences]);
@@ -64,6 +68,20 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
   const groups = highlightGroups(notes ?? []);
   const selectedGroup = groups[phrase] ?? groups[0];
   const text = sentence ? sentence.paragraph.slice(sentence.start, sentence.end) : "";
+
+  useEffect(() => {
+    cooldownUntilRef.current = cooldownUntil;
+    const remaining = () => Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
+    const initial = remaining();
+    setCooldownLeft(initial);
+    if (!initial) return;
+    const timer = setInterval(() => {
+      const next = remaining();
+      setCooldownLeft(next);
+      if (next === 0) clearInterval(timer);
+    }, 250);
+    return () => clearInterval(timer);
+  }, [cooldownUntil]);
 
   useEffect(() => {
     try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(document)); } catch { /* Continue without persistence. */ }
@@ -105,7 +123,7 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
 
   function read(value: string) {
     if (!value.trim() || value.length > MAX_ARTICLE_CHARS) {
-      setInputError(t({ en: "Enter between 1 and 5,000 characters of English text.", id: "Masukkan teks bahasa Inggris antara 1 dan 5.000 karakter." }));
+      setInputError(t({ en: "Enter between 1 and 1,000 characters of English text.", id: "Masukkan teks bahasa Inggris antara 1 dan 1.000 karakter." }));
       return;
     }
     pending.current?.controller.abort();
@@ -117,10 +135,10 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
     setLibraryOpen(false);
     setAnalysisOpen(false);
     setDocument(current => ({ draft: current.draft.trim() ? current.draft : value, text: value, active: null }));
-    void select(0, false, { sentences: splitArticle(value), example: value.trim() === sampleArticle });
+    void select(0, false, { sentences: splitArticle(value), example: value.trim() === sampleArticle }, true);
   }
 
-  async function select(index: number, refresh = false, source = { sentences, example }) {
+  async function select(index: number, refresh = false, source = { sentences, example }, bypassCooldown = false) {
     const target = source.sentences[index];
     if (!target) return;
     const key = articleAnalysisKey(target, locale, source.example);
@@ -135,6 +153,10 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
     if (source.example) {
       cache.set(target, locale, sampleHighlights(index, locale), true);
       refreshCache(value => value + 1);
+      return;
+    }
+    if (!bypassCooldown && cooldownUntilRef.current > Date.now()) {
+      setCooldownLeft(Math.max(1, Math.ceil((cooldownUntilRef.current - Date.now()) / 1000)));
       return;
     }
     if (target.end - target.start > 4000) {
@@ -163,6 +185,9 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
       if (pending.current?.controller !== controller) return;
       cache.set(target, locale, data.highlights);
       refreshCache(value => value + 1);
+      const nextUntil = Date.now() + ARTICLE_ANALYZE_COOLDOWN_MS;
+      cooldownUntilRef.current = nextUntil;
+      setCooldownUntil(nextUntil);
     } catch (reason) {
       if (pending.current?.controller !== controller) return;
       setError(controller.signal.aborted
@@ -276,9 +301,11 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
                 ? t({ en: `Analyzing sentence ${active + 1}…`, id: `Menganalisis kalimat ${active + 1}…` })
                 : error
                   ? t({ en: "Analysis failed · Tap to retry", id: "Analisis gagal · Ketuk untuk coba lagi" })
-                  : groups.length > 0
-                    ? t({ en: `Tap a highlighted phrase or open Sentence ${active + 1} guide (${groups.length})`, id: `Ketuk frasa hijau atau buka panduan Kalimat ${active + 1} (${groups.length})` })
-                    : t({ en: `Open Sentence ${active + 1} guide`, id: `Buka panduan Kalimat ${active + 1}` })}
+                  : notes === undefined && cooldownLeft > 0
+                    ? t({ en: `Wait ${cooldownLeft}s to analyze Sentence ${active + 1}`, id: `Tunggu ${cooldownLeft} dtk untuk analisis Kalimat ${active + 1}` })
+                    : groups.length > 0
+                      ? t({ en: `Tap a highlighted phrase or open Sentence ${active + 1} guide (${groups.length})`, id: `Ketuk frasa hijau atau buka panduan Kalimat ${active + 1} (${groups.length})` })
+                      : t({ en: `Open Sentence ${active + 1} guide`, id: `Buka panduan Kalimat ${active + 1}` })}
             </span>
             <span className="reader-mobile-guide-pill">{t({ en: "Guide", id: "Panduan" })}</span>
           </button>
@@ -326,7 +353,18 @@ export function ArticleReader({ onNavigateMaterial }: { onPractice?: (mode: Arti
           {view === "reading" && <blockquote lang="en">{text}</blockquote>}
           {busy ? <p role="status">{t({ en: "Analyzing this sentence…", id: "Menganalisis kalimat ini…" })}</p>
             : error ? <div className="reader-status" role="alert"><p>{error}</p><button className="btn btn-ghost" onClick={() => void select(active!)}>{t({ en: "Try again", id: "Coba lagi" })}</button></div>
-              : notes === undefined ? <><p>{t({ en: "No saved explanation in this language yet. Analyze this sentence when you are ready.", id: "Belum ada penjelasan tersimpan dalam bahasa ini. Analisis kalimat saat kamu siap." })}</p><button className="btn btn-primary" onClick={() => void select(active!)}>{t({ en: "Analyze sentence", id: "Analisis kalimat" })}</button></>
+              : notes === undefined ? <>
+                <p role={cooldownLeft > 0 ? "status" : undefined}>
+                  {cooldownLeft > 0
+                    ? t({ en: `Please wait ${cooldownLeft}s before analyzing another new sentence. Previously saved sentences remain instant.`, id: `Tunggu ${cooldownLeft} detik sebelum menganalisis kalimat baru berikutnya. Kalimat yang sudah tersimpan tetap bisa dibuka langsung.` })
+                    : t({ en: "No saved explanation in this language yet. Analyze this sentence when you are ready.", id: "Belum ada penjelasan tersimpan dalam bahasa ini. Analisis kalimat saat kamu siap." })}
+                </p>
+                <button className="btn btn-primary" disabled={cooldownLeft > 0} onClick={() => void select(active!)}>
+                  {cooldownLeft > 0
+                    ? t({ en: `Wait ${cooldownLeft}s…`, id: `Tunggu ${cooldownLeft} dtk…` })
+                    : t({ en: "Analyze sentence", id: "Analisis kalimat" })}
+                </button>
+              </>
                 : notes.length === 0 ? <p>{t({ en: "No suitable construction was identified in this sentence. Try another sentence.", id: "Belum ditemukan struktur yang cocok untuk dijelaskan. Coba kalimat lain." })}</p>
                   : <>
                     <small className="reader-saved">{example ? t({ en: "Offline example notes", id: "Penjelasan contoh offline" }) : t({ en: "Saved AI analysis", id: "Analisis AI tersimpan" })}</small>
