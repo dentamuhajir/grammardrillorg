@@ -19,6 +19,7 @@ import { useDesktopLayout } from "./useDesktopLayout";
 import { useSwipeCard } from "./useSwipeCard";
 import { QuestionAskingPractice } from "./QuestionAskingPractice";
 import { useLocale } from "../i18n/LocaleContext";
+import { runViewTransition } from "./viewTransition";
 
 const INTENTS = Object.keys(INTENT_LABELS) as Intent[];
 const TENSES = Object.keys(QA_TENSE_LABELS) as QATense[];
@@ -309,9 +310,9 @@ export function QAPractice({
 
   const modeSwitch = (
     <div className="qa-mode-switch" role="group" aria-label={t({ en: "Q&A practice mode", id: "Mode latihan Q&A" })}>
-      <button type="button" className={`btn ${mode === "dialogue" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "dialogue"} onClick={() => setMode("dialogue")}>Roleplay</button>
-      <button type="button" className={`btn ${mode === "drill" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "drill"} onClick={() => setMode("drill")}>{t({ en: "Quick practice", id: "Latihan singkat" })}</button>
-      <button type="button" className={`btn ${mode === "asking" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "asking"} onClick={() => setMode("asking")}>{t({ en: "Ask questions", id: "Latihan bertanya" })}</button>
+      <button type="button" className={`btn ${mode === "dialogue" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "dialogue"} onClick={() => { if (mode !== "dialogue") runViewTransition(() => setMode("dialogue"), "fade"); }}>Roleplay</button>
+      <button type="button" className={`btn ${mode === "drill" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "drill"} onClick={() => { if (mode !== "drill") runViewTransition(() => setMode("drill"), "fade"); }}>{t({ en: "Quick practice", id: "Latihan singkat" })}</button>
+      <button type="button" className={`btn ${mode === "asking" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "asking"} onClick={() => { if (mode !== "asking") runViewTransition(() => setMode("asking"), "fade"); }}>{t({ en: "Ask questions", id: "Latihan bertanya" })}</button>
     </div>
   );
 

@@ -155,7 +155,7 @@ function BasicsSessionContent({ filter, mixedLevel = "all", routeGuide, onGuideC
       </div>
       <div className="swipe-card-surface" {...(desktop ? {} : swipeHandlers)}>
         <main
-          className={`card basics-card ${cardClass}`}
+          className={`card basics-card ${cardClass || "content-swap-enter"}`}
           style={cardStyle}
         >
           <div className="tags">

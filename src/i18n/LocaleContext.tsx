@@ -11,6 +11,7 @@ import {
   type LocalizedText,
 } from "./index";
 import { navigateAppRoute, readCurrentRoute } from "../routing";
+import { runViewTransition } from "../ui/viewTransition";
 
 interface LocaleContextValue {
   locale: Locale;
@@ -72,26 +73,30 @@ export function LocaleProvider({
   }, []);
 
   const setLocale = useCallback((next: Locale) => {
-    applyLocale(next);
-    saveLocale(next);
-    if (typeof window !== "undefined") {
-      const current = readCurrentRoute();
-      navigateAppRoute(next, current.mode, { detail: current.detail, practice: current.options, historyState: window.history.state });
-    }
-    setLocaleState(next);
-  }, []);
-
-  const toggleLocale = useCallback(() => {
-    setLocaleState((current) => {
-      const next = nextLocale(current);
+    runViewTransition(() => {
       applyLocale(next);
       saveLocale(next);
       if (typeof window !== "undefined") {
-        const route = readCurrentRoute();
-        navigateAppRoute(next, route.mode, { detail: route.detail, practice: route.options, historyState: window.history.state });
+        const current = readCurrentRoute();
+        navigateAppRoute(next, current.mode, { detail: current.detail, practice: current.options, historyState: window.history.state });
       }
-      return next;
-    });
+      setLocaleState(next);
+    }, "subtle");
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    runViewTransition(() => {
+      setLocaleState((current) => {
+        const next = nextLocale(current);
+        applyLocale(next);
+        saveLocale(next);
+        if (typeof window !== "undefined") {
+          const route = readCurrentRoute();
+          navigateAppRoute(next, route.mode, { detail: route.detail, practice: route.options, historyState: window.history.state });
+        }
+        return next;
+      });
+    }, "subtle");
   }, []);
 
   const value = useMemo<LocaleContextValue>(

@@ -92,6 +92,9 @@
 .page-explorer .sheet-close { border: 0; border-radius: 50%; background: var(--surface-alt); color: var(--ink); box-shadow: none; }
 .page-explorer .btn-primary { background: var(--tenses-action); color: var(--tenses-action-ink); border: 0; box-shadow: none; border-radius: 12px; }
 
+.tenses-sentence-body,
+.tenses-timeline-body { display: flex; flex-direction: column; gap: inherit; }
+
 /* Annotated contextual timeline */
 .tenses-timeline-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .tenses-timeline-polarity-chip { display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 650; background: var(--brand-soft); color: var(--ink); border: 1px solid var(--line); }

@@ -28,6 +28,7 @@ import { topicForSentenceFocus } from "../grammar/topicCatalog";
 import { GrammarPracticePicker } from "./GrammarPracticePicker";
 import { openClozePractice } from "./practiceNavigation";
 import { usePracticeWorkspace } from "./PracticeWorkspace";
+import { runViewTransition } from "./viewTransition";
 
 function toggle<T>(selected: T[], value: T): T[] {
   return selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value];
@@ -219,7 +220,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
     {feedback}
     <button type="button" className="btn btn-primary" disabled={empty || !supported}
       aria-describedby={validationMessage ? "sentence-filter-feedback" : undefined}
-      onClick={() => onApply(activeDraft, mode, nextGeneral, shuffleDraft)}>{t({ en: "Apply", id: "Terapkan" })}</button>
+      onClick={() => runViewTransition(() => onApply(activeDraft, mode, nextGeneral, shuffleDraft), "subtle")}>{t({ en: "Apply", id: "Terapkan" })}</button>
   </>;
   const fields = <div className="sheet-form sentence-filter-layout">
       <div className="sentence-filter-column">
@@ -255,7 +256,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
           onCloze={topic => { onClose(); if (onOpenTopic) onOpenTopic(topic); else openClozePractice(locale, topic); }}
         /></>}
       </fieldset>}
-      {draft.focus === "relativeClause" && <fieldset className="sentence-filter-group">
+      {draft.focus === "relativeClause" && <fieldset className="sentence-filter-group content-swap-enter">
         <legend>{t({ en: "Relative clause pattern", id: "Pola relative clause" })}</legend>
         {draft.focus === "relativeClause" && <small>{t({ en: "Selected tenses apply to the main clause.", id: "Tense yang dipilih berlaku untuk kalimat utama." })}</small>}
         {draft.focus === "relativeClause" && <div className="tenses-pill-row" aria-label={t({ en: "Relative pronoun", id: "Kata penghubung" })}>
@@ -271,7 +272,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         </div>}
       </fieldset>}
       {reasonFocus && <small>{t({ en: "Choose Present Simple, Past Simple, or both. The main clause uses positive verbal form.", id: "Pilih Present Simple, Past Simple, atau keduanya. Klausa utama memakai bentuk verbal positif." })}</small>}
-      {!draft.focus && <fieldset className="sentence-filter-group">
+      {!draft.focus && <fieldset className="sentence-filter-group content-swap-enter">
         <legend>{t({ en: "Practice pack", id: "Paket latihan" })}</legend>
         {variant === "sidebar" ? <div className="sentence-preset-options" role="radiogroup" aria-label={t({ en: "Practice pack", id: "Paket latihan" })}>
           {presets.map(preset => <label key={preset.id} className="sentence-compact-choice" title={preset.description}>
@@ -289,7 +290,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         </div>}
         {!matchingSentencePreset(draft, locale) && <small>{t({ en: "Custom selection. Adjust tense, sentence type, and form below.", id: "Pilihan kustom. Atur tense, jenis, dan bentuk di bawah." })}</small>}
       </fieldset>}
-      {structureFocus && draft.focus !== "relativeClause" && <fieldset className="sentence-filter-group">
+      {structureFocus && draft.focus !== "relativeClause" && <fieldset key={draft.focus} className="sentence-filter-group content-swap-enter">
         <legend>{t({ en: "Practice pattern", id: "Pola latihan" })}</legend>
         <div className="tenses-pill-row" aria-label={t({ en: "Sentence structure pattern", id: "Pola struktur kalimat" })}>
           {draft.focus !== "reasonClause" && <button type="button" aria-pressed={!draft.focusPattern} className={`tenses-option-pill ${!draft.focusPattern ? "active" : ""}`}
@@ -304,7 +305,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
             ? t({ en: "Present/Past Simple. Positive, negative, or Yes/No applies to the main clause; the connector clause stays positive.", id: "Present/Past Simple. Bentuk positif, negatif, atau Yes/No berlaku pada klausa utama; klausa penghubung tetap positif." })
             : t({ en: "Positive statement practice. Tense and sentence type follow the selected pattern.", id: "Latihan pernyataan positif. Tense dan jenis mengikuti pola yang dipilih." })}</small>
       </fieldset>}
-      {frequencyFocus && <fieldset className="sentence-filter-group">
+      {frequencyFocus && <fieldset className="sentence-filter-group content-swap-enter">
           <legend>{t({ en: "Practice pattern", id: "Pola latihan" })}</legend>
           <div className="tenses-pill-row" aria-label={t({ en: "Adjectives and adverbs", id: "Adjective dan adverb" })}>
             <button type="button" aria-pressed={!draft.focusPattern} className={`tenses-option-pill ${!draft.focusPattern ? "active" : ""}`}

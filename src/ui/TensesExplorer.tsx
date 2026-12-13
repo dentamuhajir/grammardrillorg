@@ -21,6 +21,7 @@ import { BottomSheet } from "./BottomSheet";
 import { useDesktopLayout } from "./useDesktopLayout";
 import { useLocale } from "../i18n/LocaleContext";
 import { buildAppHref, getAppBase } from "../routing";
+import { runViewTransition } from "./viewTransition";
 
 function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -532,6 +533,9 @@ export function TensesExplorer({
     </aside>
   );
 
+  const sentenceContentKey = `${question.tense}|${question.mode}|${question.form}|${question.answer}`;
+  const timelineContentKey = `${question.tense}|${question.mode}|${question.form}|${question.timeSignal ?? ""}|${question.answer}`;
+
   const sentenceCard = (
     <section className="tenses-sentence-card" aria-label={t({ en: "Generated sentence", id: "Hasil kalimat" })} aria-live="polite">
           <div className="tenses-sentence-header">
@@ -544,6 +548,7 @@ export function TensesExplorer({
               {copied ? t({ en: "✓ Copied", id: "✓ Tersalin" }) : t({ en: "Copy sentence", id: "Salin kalimat" })}
             </button>
           </div>
+          <div key={sentenceContentKey} className="tenses-sentence-body content-swap-enter">
           <SentencePlayback text={question.answer} question={question} showReading={false} />
           {translation && <p className="tenses-translation" lang="id">🇮🇩 {translation.text}</p>}
           {activePair && <div className="tenses-passive-pair">
@@ -576,6 +581,7 @@ export function TensesExplorer({
                   ? t({ en: "asks about a reason.", id: "menanyakan alasan." })
                   : t({ en: "matches the information asked in the original exercise.", id: "mengikuti informasi yang ditanyakan pada soal asal." })}
           </p>}
+          </div>
           <details className="tenses-details-disclosure">
             <summary>{t({ en: "Sentence breakdown & word-by-word notes", id: "Bedah kalimat & penjelasan per kata" })}</summary>
             {guide.reasons.map(reason => <p key={reason}>{reason}</p>)}
@@ -597,20 +603,24 @@ export function TensesExplorer({
           </span>
         )}
       </div>
-      {timelineVisual}
+      <div key={timelineContentKey} className="tenses-timeline-body content-swap-enter">
+        {timelineVisual}
+      </div>
     </section>
   );
 
   const guideCard = (
-    <TenseGuideCard
-      tense={question.tense}
-      activeSignal={question.timeSignal}
-      availableSignals={timeOptions}
-      onSelectSignal={sig => update({ timeSignal: sig })}
-      onSelectContrast={contrastTense => {
-        if (!explorerRestriction(question, contrastTense, locale)) update({ tense: contrastTense });
-      }}
-    />
+    <div key={question.tense} className="content-swap-enter">
+      <TenseGuideCard
+        tense={question.tense}
+        activeSignal={question.timeSignal}
+        availableSignals={timeOptions}
+        onSelectSignal={sig => update({ timeSignal: sig })}
+        onSelectContrast={contrastTense => {
+          if (!explorerRestriction(question, contrastTense, locale)) update({ tense: contrastTense });
+        }}
+      />
+    </div>
   );
 
   const mobileTabs: Array<{ id: "sentence" | "guide" | "compare"; label: string }> = [
@@ -668,7 +678,7 @@ export function TensesExplorer({
         {controlsPanel}
         <div className="tenses-explorer-column tenses-explorer-workbench">
           <div className="tenses-column-header">
-            <h1>{TENSE_LABELS[question.tense]}</h1>
+            <h1 key={question.tense} className="content-swap-enter">{TENSE_LABELS[question.tense]}</h1>
           </div>
           {sentenceCard}
           {timelineSection}
@@ -715,13 +725,13 @@ export function TensesExplorer({
       panelClassName="sheet-panel-fullscreen"
       title={t({ en: "Customize sentence", id: "Atur kalimat" })}
       footer={
-        <button type="button" className="btn btn-primary" onClick={() => setControlsOpen(false)}>
+        <button type="button" className="btn btn-primary" onClick={() => runViewTransition(() => setControlsOpen(false), "subtle")}>
           {t({ en: "Done", id: "Selesai" })}
         </button>
       }
     >
       <div className="explorer-controls-sheet">
-        <div className="explorer-live-preview" aria-live="polite">
+        <div key={question.answer} className="explorer-live-preview content-swap-enter" aria-live="polite">
           <span className="explorer-live-preview-badge">{TENSE_LABELS[question.tense]}</span>
           <strong lang="en">{question.answer}</strong>
         </div>

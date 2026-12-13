@@ -63,9 +63,9 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
       </label>)}
     </fieldset>}
 
-    {selection.entry === "tensePractice" && !normalized && tenseOptions}
+    {selection.entry === "tensePractice" && !normalized && tenseOptions && <div className="content-swap-enter">{tenseOptions}</div>}
 
-    {selection.entry === "mixedTopics" && <fieldset className="sentence-filter-group grammar-exercise-picker">
+    {selection.entry === "mixedTopics" && <fieldset className="sentence-filter-group grammar-exercise-picker content-swap-enter">
       <legend>{t({ en: "Exercise type", id: "Jenis latihan" })}</legend>
       <div className="tenses-pill-row">
         {onMixedArrange && <button type="button" className={`tenses-option-pill ${(selection.exercise ?? "cloze") === "arrange" ? "active" : ""}`}
@@ -75,7 +75,7 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
       </div>
     </fieldset>}
 
-    {selection.entry === "mixedTopics" && onMixedLevel && <fieldset className="sentence-filter-group sentence-sidebar-presets mixed-level-presets">
+    {selection.entry === "mixedTopics" && onMixedLevel && <fieldset className="sentence-filter-group sentence-sidebar-presets mixed-level-presets content-swap-enter">
       <legend className="sentence-sidebar-subhead">{t({ en: "Topic level", id: "Level topik" })}</legend>
       <div className="sentence-sidebar-preset-grid" role="group" aria-label={t({ en: "Mixed topics level", id: "Level campuran topik" })}>
         {MIXED_TOPIC_LEVELS.map(level => <button key={level.id} type="button"
@@ -85,7 +85,7 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
       </div>
     </fieldset>}
 
-    {activeTopic && <fieldset className="sentence-filter-group grammar-exercise-picker">
+    {activeTopic && <fieldset key={activeTopic} className="sentence-filter-group grammar-exercise-picker content-swap-enter">
       <legend>{t({ en: "Exercise type", id: "Jenis latihan" })}</legend>
       <div className="tenses-pill-row">
         {activeFocus && <button type="button" className={`tenses-option-pill ${selection.entry === "topic" && selection.exercise === "arrange" ? "active" : ""}`}

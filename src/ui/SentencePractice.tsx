@@ -588,7 +588,8 @@ export function SentencePractice({
 
       <div className="swipe-card-surface" {...(desktop ? {} : swipeHandlers)}>
         <main
-          className={`card ${cardClass}`}
+          key={scope}
+          className={`card ${cardClass || "content-swap-enter"}`}
           style={cardStyle}
         >
           <div className="sentence-exercise-header">

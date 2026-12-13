@@ -1,4 +1,5 @@
 import { useLocale } from "../i18n/LocaleContext";
+import { runViewTransition } from "./viewTransition";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ALL_STORY_SCENARIOS,
@@ -832,8 +833,8 @@ export function StoryChallengePractice() {
 
   const modeSwitch = (
     <div className="qa-mode-switch" role="group" aria-label={t({ id: "Mode latihan cerita", en: "Story practice mode" })}>
-      <button type="button" className={`btn ${mode === "personal" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "personal"} onClick={() => setMode("personal")}>{t({ id: "Menulis Bebas", en: "Free Writing" })}</button>
-      <button type="button" className={`btn ${mode === "missions" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "missions"} onClick={() => setMode("missions")}>{t({ id: "Misi Grammar", en: "Grammar Missions" })}</button>
+      <button type="button" className={`btn ${mode === "personal" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "personal"} onClick={() => { if (mode !== "personal") runViewTransition(() => setMode("personal"), "fade"); }}>{t({ id: "Menulis Bebas", en: "Free Writing" })}</button>
+      <button type="button" className={`btn ${mode === "missions" ? "btn-primary" : "btn-ghost"}`} aria-pressed={mode === "missions"} onClick={() => { if (mode !== "missions") runViewTransition(() => setMode("missions"), "fade"); }}>{t({ id: "Misi Grammar", en: "Grammar Missions" })}</button>
     </div>
   );
 

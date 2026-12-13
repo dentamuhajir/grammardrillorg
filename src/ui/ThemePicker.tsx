@@ -8,6 +8,7 @@ import {
 } from "./theme";
 import { useLocale } from "../i18n/LocaleContext";
 import type { LocalizedText } from "../i18n";
+import { runViewTransition } from "./viewTransition";
 
 const MODES: Array<{ value: ThemePreference; label: LocalizedText; ariaLabel?: LocalizedText; icon: string }> = [
   { value: "system", label: { en: "System", id: "Perangkat" }, ariaLabel: { en: "Follow system", id: "Ikuti perangkat" }, icon: "◐" },
@@ -69,9 +70,11 @@ export function ThemePicker() {
 
   function update(change: Partial<AppearanceSettings>) {
     const next = { ...settings, ...change };
-    applyAppearance(next);
-    setStorageAvailable(saveAppearance(next));
-    setSettings(next);
+    runViewTransition(() => {
+      applyAppearance(next);
+      setStorageAvailable(saveAppearance(next));
+      setSettings(next);
+    }, "subtle");
   }
 
   const appearanceLabel = t({ en: "Appearance", id: "Tampilan" });

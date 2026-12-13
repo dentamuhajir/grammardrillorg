@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
 
-export type ViewTransitionKind = "fade" | "forward" | "back";
+export type ViewTransitionKind = "fade" | "forward" | "back" | "subtle" | "sheet-close";
 
 let activeTransitionToken = 0;
 

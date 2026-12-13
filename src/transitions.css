@@ -77,6 +77,57 @@
   }
 }
 
+@keyframes gdContentSwap {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gdDetailsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gdSubtleFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gdSubtleFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gdSheetPanelOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+}
+
 /* Keep persistent navigation chrome steady during document view transitions. */
 .page > .header {
   view-transition-name: app-header;
@@ -130,6 +181,50 @@
   animation: gdViewSlideInBack 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Subtle cross-fade for theme, accent color, and language switches. */
+:root[data-view-transition="subtle"]::view-transition-old(root) {
+  animation: gdSubtleFadeOut 180ms ease both;
+}
+
+:root[data-view-transition="subtle"]::view-transition-new(root) {
+  animation: gdSubtleFadeIn 220ms ease both;
+}
+
+/* Smooth close transition for BottomSheet / modal dialogs. */
+.sheet-backdrop[data-sheet-closing="true"] {
+  view-transition-name: app-sheet-backdrop;
+}
+
+.sheet-backdrop[data-sheet-closing="true"] > .sheet-panel {
+  view-transition-name: app-sheet-panel;
+}
+
+:root[data-view-transition="sheet-close"]::view-transition-old(root),
+:root[data-view-transition="sheet-close"]::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(app-sheet-backdrop) {
+  z-index: 60;
+}
+
+::view-transition-group(app-sheet-panel) {
+  z-index: 61;
+}
+
+:root[data-view-transition="sheet-close"]::view-transition-old(app-sheet-backdrop) {
+  animation: gdSubtleFadeOut 180ms ease both;
+}
+
+:root[data-view-transition="sheet-close"]::view-transition-old(app-sheet-panel) {
+  animation: gdSheetPanelOut 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+:root[data-view-transition="sheet-close"]::view-transition-new(app-sheet-backdrop),
+:root[data-view-transition="sheet-close"]::view-transition-new(app-sheet-panel) {
+  animation: none;
+}
+
 /* Pure CSS enter-only fallback for browsers without View Transitions API. */
 @supports not (view-transition-name: none) {
   .page.page-about > main,
@@ -150,9 +245,25 @@
   animation: gdPanelEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Crisp intra-view content updates (Tenses settings, Practice filter/topic switches). */
+.content-swap-enter {
+  animation: gdContentSwap 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .article-quiz-view,
-.playbooks-companion-view:not([hidden]) {
-  animation: gdPanelEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.playbooks-companion-view:not([hidden]),
+.tenses-explorer-mobile-panel:not([hidden]) {
+  animation: gdPanelEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Smooth reveal for disclosure/accordion contents in Tenses & Practice. */
+.tenses-details-disclosure[open] > :not(summary),
+.tenses-guide-disclosure[open] > :not(summary),
+.topics-filter-group[open] > .topics-group-items,
+.sentence-filter-section[open] > .sentence-filter-group,
+.sentence-tense-section[open] > .sentence-tense-options,
+.sentence-extra-settings[open] > :not(summary) {
+  animation: gdDetailsReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Tactile micro-interactions for nav items, pills, and clickable cards. */
@@ -162,17 +273,36 @@
 .playbook-pill,
 .playbook-grammar-links a,
 .about-info-button,
+.language-toggle,
+.theme-toggle,
 .tense-pill,
+.tenses-option-pill,
+.tenses-comparison-row,
+.tense-signal-chip,
+.explorer-mobile-tab,
+.tenses-copy-btn,
+.explorer-verb-form,
+.sentence-sidebar-preset-chip,
+.appearance-modes button,
+.appearance-accents button,
 .explorer-card-btn {
   transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .desktop-nav-item:active,
 .bottom-nav-item:active,
-.about-info-button:active {
+.about-info-button:active,
+.language-toggle:active,
+.theme-toggle:active,
+.tenses-option-pill:active:enabled,
+.tense-signal-chip:active,
+.sentence-sidebar-preset-chip:active,
+.appearance-modes button:active,
+.appearance-accents button:active {
   transform: scale(0.97);
 }
 
@@ -180,6 +310,7 @@
 .playbook-pill:active,
 .playbook-grammar-links a:active,
 .tense-pill:active,
+.tenses-comparison-row:active:enabled,
 .explorer-card-btn:active {
   transform: scale(0.985);
 }
@@ -198,8 +329,16 @@
   .page.page-topics > main,
   .page.page-explorer > .explorer-page,
   .view-panel-enter,
+  .content-swap-enter,
   .article-quiz-view,
-  .playbooks-companion-view:not([hidden]) {
+  .playbooks-companion-view:not([hidden]),
+  .tenses-explorer-mobile-panel:not([hidden]),
+  .tenses-details-disclosure[open] > :not(summary),
+  .tenses-guide-disclosure[open] > :not(summary),
+  .topics-filter-group[open] > .topics-group-items,
+  .sentence-filter-section[open] > .sentence-filter-group,
+  .sentence-tense-section[open] > .sentence-tense-options,
+  .sentence-extra-settings[open] > :not(summary) {
     animation: none !important;
   }
 
@@ -209,7 +348,18 @@
   .playbook-pill,
   .playbook-grammar-links a,
   .about-info-button,
+  .language-toggle,
+  .theme-toggle,
   .tense-pill,
+  .tenses-option-pill,
+  .tenses-comparison-row,
+  .tense-signal-chip,
+  .explorer-mobile-tab,
+  .tenses-copy-btn,
+  .explorer-verb-form,
+  .sentence-sidebar-preset-chip,
+  .appearance-modes button,
+  .appearance-accents button,
   .explorer-card-btn {
     transition: none !important;
   }
@@ -217,10 +367,18 @@
   .desktop-nav-item:active,
   .bottom-nav-item:active,
   .about-info-button:active,
+  .language-toggle:active,
+  .theme-toggle:active,
   .playbooks-nav-item:active,
   .playbook-pill:active,
   .playbook-grammar-links a:active,
   .tense-pill:active,
+  .tenses-option-pill:active,
+  .tenses-comparison-row:active,
+  .tense-signal-chip:active,
+  .sentence-sidebar-preset-chip:active,
+  .appearance-modes button:active,
+  .appearance-accents button:active,
   .explorer-card-btn:active {
     transform: none !important;
   }

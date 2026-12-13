@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocale } from "../i18n/LocaleContext";
+import { runViewTransition } from "./viewTransition";
 
 interface BottomSheetProps {
   open: boolean;
@@ -28,6 +29,12 @@ export function BottomSheet({
   const close = useRef(onClose);
   close.current = onClose;
 
+  function requestClose() {
+    const element = backdrop.current;
+    if (element) element.dataset.sheetClosing = "true";
+    runViewTransition(() => close.current(), "sheet-close");
+  }
+
   useEffect(() => {
     const element = backdrop.current;
     if (!open || !element) return;
@@ -44,7 +51,7 @@ export function BottomSheet({
     const onKeyDown = (event: KeyboardEvent) => {
       if (topDialog() !== element) return;
       if (event.key === "Escape") {
-        event.preventDefault(); event.stopPropagation(); close.current();
+        event.preventDefault(); event.stopPropagation(); requestClose();
       } else if (event.key === "Tab") {
         const items = focusable();
         const first = items[0], last = items[items.length - 1];
@@ -78,7 +85,7 @@ export function BottomSheet({
       aria-modal="true"
       aria-label={title}
       onClick={(e) => {
-        if (!closeButtonOnly && e.target === e.currentTarget) onClose();
+        if (!closeButtonOnly && e.target === e.currentTarget) requestClose();
       }}
     >
       <div
@@ -90,7 +97,7 @@ export function BottomSheet({
           if (startY.current === null) return;
           const deltaY = e.changedTouches[0].clientY - startY.current;
           startY.current = null;
-          if (deltaY > 70) onClose();
+          if (deltaY > 70) requestClose();
         }}
       >
         {!closeButtonOnly && (
@@ -103,7 +110,7 @@ export function BottomSheet({
           <button
             type="button"
             className="sheet-close"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label={t({ en: "Close", id: "Tutup" })}
           >
             ✕
