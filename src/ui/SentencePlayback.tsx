@@ -19,7 +19,15 @@ export function SentencePlayback({
     {showReading && (
       <details key={text} className="sentence-reading-guide">
         <summary>{t({ en: "Pronunciation", id: "Cara baca" })}</summary>
-        <p>{reading ?? t({ en: "Pronunciation guide for this sentence is not available yet.", id: "Cara baca kalimat ini belum tersedia." })}</p>
+        {reading ? (
+          <p className="sentence-reading-text">
+            {reading.split(/(\p{L}+)/u).map((part, index) =>
+              /^\p{Lu}+$/u.test(part) ? <strong key={index}>{part}</strong> : part,
+            )}
+          </p>
+        ) : (
+          <p>{t({ en: "Pronunciation guide for this sentence is not available yet.", id: "Cara baca kalimat ini belum tersedia." })}</p>
+        )}
       </details>
     )}
   </>;

@@ -8,6 +8,7 @@
   --focus-ring: #a84b12; --practice-action: #ef862f; --practice-action-ink: #241509;
   --practice-active: #252527; --practice-active-ink: #fff;
   --practice-sage: #dce7df; --practice-sand: #e9d8be;
+  --reading-text: #455451; --reading-stress: #084d40; --reading-highlight: #c5e4dd;
   --practice-panel-shadow: 0 8px 24px -14px #00000035;
   background: var(--paper);
 }
@@ -19,6 +20,7 @@
   --focus-ring: #f4aa72; --practice-action: #f39047;
   --practice-active: #efede8; --practice-active-ink: #202124;
   --practice-sage: #34473d; --practice-sand: #55432e;
+  --reading-text: #cbdad6; --reading-stress: #daf5eb; --reading-highlight: #295448;
 }
 :root[data-accent] .page.practice-redesign {
   --brand: var(--accent-brand); --brand-accent: var(--accent-brand);
@@ -88,7 +90,22 @@
 .practice-redesign .feedback-reveal { align-items: flex-start; text-align: left; background: var(--practice-sage); padding: 1.25rem 1.4rem; gap: .8rem; }
 .practice-redesign .feedback-title { justify-content: flex-start; font-family: inherit; font-size: .9rem; font-weight: 600; color: var(--ink); }
 .practice-redesign .feedback .spoken-sentence-block { align-items: flex-start; }
-.practice-redesign .feedback .feedback-answer { font-size: 1.1rem; font-weight: 600; }
+.practice-redesign .feedback .feedback-answer,
+.practice-redesign .feedback .sentence-reading-text {
+  font-size: 1.1rem;
+  word-spacing: normal;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.practice-redesign .feedback .feedback-answer { font-weight: 600; }
+.practice-redesign .feedback .sentence-reading-text { font-weight: 400; color: var(--reading-text); }
+.practice-redesign .feedback .sentence-reading-text strong {
+  font-weight: 700;
+  color: var(--reading-stress);
+  background-color: var(--reading-highlight);
+  border-radius: .28em;
+  padding: .08em .14em;
+}
 .practice-redesign .feedback .speech-controls { justify-content: flex-start; }
 .practice-redesign .feedback .speech-pill { border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: none; font-weight: 500; }
 .practice-redesign .feedback .speech-pill:hover { background: var(--surface-alt); }
