@@ -87,6 +87,8 @@ export interface Verb {
   adultOnly?: boolean;
   /** Possession/state verbs kept in general Simple/Perfect practice without action time signals or Where/When WH. */
   stateLike?: boolean;
+  /** Broad ongoing habits/initiatives (save money, keep a diary) that clash with narrow clock moments or single-day durations. */
+  broadActivity?: boolean;
 }
 
 export type ComplementKind = "noun" | "adjective" | "adverb";

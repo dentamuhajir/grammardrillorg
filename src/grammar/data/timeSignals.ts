@@ -87,7 +87,7 @@ export const TIME_SIGNALS: Record<Tense, TenseSignals> = {
     role: [dur("since 2015"), dur("for two years")],
   },
   presentPerfectContinuous: {
-    action: [dur("for two hours"), dur("since 7 a.m."), dur("all day")],
+    action: [dur("for two hours"), dur("since 7 a.m."), dur("all day"), dur("for two years", undefined, true)],
     // nominal falls back to the present perfect
     state: [dur("for three days"), dur("since Monday")],
     role: [dur("since 2015"), dur("for two years")],

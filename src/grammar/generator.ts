@@ -398,11 +398,116 @@ const PERSON_OBJECTS = new Set([
 ]);
 
 /** Verbs an animal subject can plausibly do (the dog eats breakfast). */
-const ANIMAL_VERBS = new Set(["sleep", "run", "swim", "eat", "catch", "find", "pull"]);
+const ANIMAL_VERBS = new Set(["sleep", "run", "swim", "eat", "catch", "pull"]);
 
-/** Complements that fit animal / thing subjects. */
+/** Complements that fit animal subjects. */
 const ANIMAL_COMPLEMENTS = new Set(["happy", "tired", "sick", "noisy", "calm", "hungry", "here", "at home"]);
-const THING_COMPLEMENTS = new Set(["noisy", "ready", "here", "at home", "in the office"]);
+
+/** Negative behavioral adjectives that sound unnatural in Future Simple / Future Perfect. */
+const NEGATIVE_BEHAVIORAL = new Set(["rude", "noisy", "impatient", "selfish"]);
+
+/** States and places that read naturally with Future Perfect deadlines ("by December", "for a week by Friday"). */
+const FUTURE_PERFECT_STATE_COMPLEMENTS = new Set(["busy", "at home", "in the office", "here"]);
+
+/** Manner-adverb action verbs ("run fast", "swim well") that sound unnatural in Perfect / Perfect Continuous. */
+const MANNER_NO_PERF = new Set(["run", "swim"]);
+
+/** Punctual/single-instance events that sound awkward with "everyone/everybody". */
+const SINGULAR_EVENT_VERBS = new Set(["open", "close", "start", "catch", "throw", "kick", "win", "lose", "find", "sign", "build", "buy"]);
+
+/** Activities that clash with fixed indoor/room location modifiers ("in the office", "in this class", "near the ..."). */
+const OUTDOOR_OR_HOME_VERBS = new Set([
+  "swim", "drive", "ride", "cook", "wash", "paint", "repair", "build", "grow",
+  "wait", "play", "visit", "take", "sleep", "run", "train", "push", "pull",
+  "throw", "kick", "catch", "eat", "make", "deliver", "move", "plan",
+]);
+
+/** Big/one-off tasks that clash with daily/weekly routine signals ("every day", "every Sunday", "on Mondays"). */
+const NO_DAILY_ROUTINE_VERBS = new Set([
+  "buy", "build", "paint", "move", "find", "sign", "plan", "finish",
+  "repair", "develop", "choose", "give", "invite", "produce", "win", "lose",
+]);
+
+/** Truly one-off tasks that also clash with frequency adverbs ("usually", "often", "always"). */
+const NO_HABIT_ADVERB_VERBS = new Set(["buy", "build", "paint", "move", "find"]);
+
+/** Multi-week projects/activities that clash with same-day deadlines ("by 9 p.m.", "by tomorrow"). */
+const NO_SHORT_DEADLINE_VERBS = new Set(["build", "develop", "learn", "paint", "repair"]);
+
+/** Short daily actions/chores that clash with "by next year". */
+const SHORT_CHORE_VERBS = new Set([
+  "eat", "cook", "wash", "open", "close", "call", "make", "take",
+  "catch", "throw", "kick", "answer", "ask", "wait", "sleep",
+  "push", "pull", "cut", "hold", "carry", "wear", "drink",
+]);
+
+/** Human weekly/office/event schedules that sound unnatural for animals or devices. */
+const HUMAN_SCHEDULE_SIGNALS = new Set([
+  "every Sunday", "on Mondays", "when I called",
+  "before the meeting", "before she arrived", "before the bus arrived",
+]);
+
+/** Specialist verbs paired only with compatible profession subjects/agents. */
+const SPECIALIST_EXCLUDED_SUBJECTS: Record<string, ReadonlySet<string>> = {
+  teach: new Set(["the pilot", "the engineer", "the workers", "the workers in the office"]),
+  develop: new Set(["the pilot", "the teacher", "the teacher near the windows"]),
+  test: new Set(["the pilot", "the teacher", "the teacher near the windows"]),
+  design: new Set(["the pilot", "the teacher", "the teacher near the windows"]),
+  repair: new Set(["the pilot", "the teacher", "the teacher near the windows", "the workers in the office"]),
+  build: new Set(["the pilot", "the teacher", "the teacher near the windows", "the workers in the office"]),
+  drive: new Set(["the pilot", "the teacher", "the teacher near the windows", "the engineer", "the workers in the office"]),
+  deliver: new Set(["the pilot", "the teacher", "the teacher near the windows", "the engineer", "the workers in the office"]),
+  manage: new Set(["the pilot", "the teacher", "the teacher near the windows", "the engineer", "the workers in the office"]),
+};
+
+function hasPlaceModifier(subject: Subject): boolean {
+  return /(?:in the office|in this class|near the windows|near the door)$/.test(subject.text);
+}
+
+function subjectMatchesVerbRole(subject: Subject, verb: Verb): boolean {
+  if (verb.base === "produce" && verb.object === "goods") {
+    return subject.text === "the workers" || subject.text === "they" || subject.text === "we";
+  }
+  if (verb.base === "do" && verb.object === "the homework") {
+    return subject.role !== "profession" && subject.text !== "my parents";
+  }
+  const excluded = SPECIALIST_EXCLUDED_SUBJECTS[verb.base];
+  return !excluded?.has(subject.text);
+}
+
+function thingFitsComplement(subject: Subject, comp: Complement): boolean {
+  if (subject.text === "it") return comp.text === "ready" || comp.text === "here";
+  if (subject.text === "the machines") return comp.text === "ready" || comp.text === "here" || comp.text === "noisy";
+  return comp.text === "ready" || comp.text === "here" || comp.text === "in the office";
+}
+
+function excludeTimeForVerb(verb: Verb, subject: Subject): (signal: TimeSignal) => boolean {
+  return (signal) => {
+    const t = signal.text;
+    if ((subject.entity === "animal" || subject.entity === "thing") && HUMAN_SCHEDULE_SIGNALS.has(t)) return true;
+    if (t === "when I called" && (subject.text === "I" || verb.base === "call")) return true;
+    if (t === "before she arrived" && subject.text === "she") return true;
+    if (t === "before the bus arrived" && verb.object.includes("the bus")) return true;
+    if (verb.base === "eat" && /p\.m\./.test(t)) return true;
+    if (verb.base === "cook" && (t === "all morning" || t === "since 7 a.m.")) return true;
+    if (NO_DAILY_ROUTINE_VERBS.has(verb.base) && (t === "every day" || t === "every Sunday" || t === "on Mondays")) return true;
+    if (NO_HABIT_ADVERB_VERBS.has(verb.base) && signal.pos === "mid" && (t === "usually" || t === "often" || t === "always")) return true;
+    if ((verb.broadActivity || NO_SHORT_DEADLINE_VERBS.has(verb.base)) && (t === "by 9 p.m." || t === "by tomorrow" || t === "before the bus arrived" || t === "before the lights went out" || t === "just")) return true;
+    if (SHORT_CHORE_VERBS.has(verb.base) && t === "by next year") return true;
+    return false;
+  };
+}
+
+function excludeTimeForNominal(comp: Complement, subject: Subject): (signal: TimeSignal) => boolean {
+  return (signal) => {
+    const t = signal.text;
+    if (comp.text === "ready" && (signal.duration || t === "lately" || t === "recently")) return true;
+    if (comp.text === "hungry" && (t === "last week" || t === "two days ago" || t === "next week")) return true;
+    if (comp.text === "nervous" && t === "next week") return true;
+    if (subject.text === "it" && signal.pos === "mid") return true;
+    return false;
+  };
+}
 
 // These objects suit devices as well as the unspecified thing referred to by it.
 const THING_OBJECTS: Record<string, string> = {
@@ -453,7 +558,14 @@ function pickTime(
   list: TimeSignal[],
   form: SentenceForm,
   wh: WhWord | undefined,
-  opts: { requireDuration?: boolean; chance?: number; noMid?: boolean; allowLongTerm?: boolean } = {},
+  opts: {
+    requireDuration?: boolean;
+    requireLongTerm?: boolean;
+    chance?: number;
+    noMid?: boolean;
+    allowLongTerm?: boolean;
+    exclude?: (signal: TimeSignal) => boolean;
+  } = {},
 ): PickedTime {
   const none: PickedTime = { opts: {} };
   if (wh === "When") return none;
@@ -462,7 +574,9 @@ function pickTime(
     (s) =>
       (!s.forms || s.forms.includes(form)) &&
       !(opts.noMid && s.pos === "mid") &&
-      !(s.longTerm && opts.allowLongTerm === false),
+      !(s.longTerm && opts.allowLongTerm === false) &&
+      !(opts.requireLongTerm && !s.longTerm) &&
+      !(opts.exclude && opts.exclude(s)),
   );
   if (wh === "How long") {
     pool = pool.filter((s) => s.anchor);
@@ -489,11 +603,17 @@ interface WhChoice {
   dropObject?: boolean;
 }
 
-function whForVerbal(tense: Tense, verb: Verb): WhChoice {
+function whForVerbal(tense: Tense, verb: Verb, subject: Subject): WhChoice {
   const options: WhChoice[] = [{ wh: "Why" }];
-  if (!NO_WHEN_TENSES.includes(tense) && !verb.stateLike) options.push({ wh: "When" });
-  if (!MANNER_ADVERBS.has(verb.object) && !verb.stateLike) options.push({ wh: "Where" });
-  if (verb.transitive && verb.object && !PERSON_OBJECTS.has(verb.object)) {
+  const stateVerb = Boolean(verb.stative || verb.stateLike);
+  if (!NO_WHEN_TENSES.includes(tense) && !stateVerb) options.push({ wh: "When" });
+  if (!MANNER_ADVERBS.has(verb.object) && !stateVerb && subject.entity !== "thing") options.push({ wh: "Where" });
+  if (
+    verb.transitive &&
+    verb.object &&
+    !PERSON_OBJECTS.has(verb.object) &&
+    !(verb.base === "make" && verb.object === "a noise")
+  ) {
     options.push({ wh: "What" }); // replaces the object
   }
   if (MANNER_ADVERBS.has(verb.object)) {
@@ -508,9 +628,9 @@ function whForNominal(tense: Tense, comp: Complement, being: boolean, subject: S
   if (being) return "Why";
   const options: WhWord[] = ["Why"];
   if (!NO_WHEN_TENSES.includes(tense) && (comp.kind === "adverb" || comp.text === "ready")) options.push("When");
-  if (comp.kind === "noun" && SIMPLE_TENSES.includes(tense) && subject.role !== "child") options.push("What"); // What is she?
+  if (comp.kind === "noun" && SIMPLE_TENSES.includes(tense) && subject.role !== "child" && subject.text !== "I") options.push("What"); // What is she?
   if (comp.kind === "adverb") options.push("Where"); // Where is he?
-  if (comp.kind === "adjective" && (SIMPLE_TENSES.includes(tense) || tense === "presentPerfect")) options.push("How"); // How is she?
+  if (comp.kind === "adjective" && (SIMPLE_TENSES.includes(tense) || tense === "presentPerfect") && subject.entity === "person" && subject.text !== "I") options.push("How"); // How is she?
   if (PERFECT_TENSES.includes(tense)) options.push("How long"); // How long has she been sick?
   return pick(options);
 }
@@ -528,15 +648,20 @@ function whForPassive(tense: Tense, verb: Verb): WhWord {
 export function subjectFitsForm(subject: Subject, form: SentenceForm): boolean {
   if (subject.text === "anyone" || subject.text === "anybody") return form === "yesNoQuestion";
   if (subject.text === "nobody" || subject.text === "no one") return form === "positive";
+  if (subject.role === "indefinite" && form === "negative") return false;
   return true;
 }
 
-function pickSubjectFor(verb: Verb, form: SentenceForm): Subject {
+function pickSubjectFor(verb: Verb, form: SentenceForm, noChild = false): Subject {
   const pool = SUBJECTS.filter((s) => {
     if (!subjectFitsForm(s, form)) return false;
     if (s.text === verb.object) return false;
     if (s.role === "indefinite" && form === "whQuestion") return false;
-    if (s.role === "child" && verb.adultOnly) return false;
+    if ((s.text === "everyone" || s.text === "everybody") && SINGULAR_EVENT_VERBS.has(verb.base)) return false;
+    if (noChild && s.role === "child") return false;
+    if (verb.adultOnly && (s.role === "child" || s.role === "student")) return false;
+    if (hasPlaceModifier(s) && OUTDOOR_OR_HOME_VERBS.has(verb.base)) return false;
+    if (!subjectMatchesVerbRole(s, verb)) return false;
     if (s.entity === "person") return true;
     if (s.entity === "animal") return ANIMAL_VERBS.has(verb.base);
     return false; // things don't perform actions in this drill
@@ -544,43 +669,70 @@ function pickSubjectFor(verb: Verb, form: SentenceForm): Subject {
   return pick(pool);
 }
 
-function pickSubjectForComplement(comp: Complement, being: boolean, form: SentenceForm): Subject {
+function pickSubjectForComplement(comp: Complement, being: boolean, form: SentenceForm, tense: Tense): Subject {
   const root = comp.text.replace(/^(a|an|the) /, "").replace(/^good /, "");
+  const isFuturePerf = tense === "futurePerfect" || tense === "futurePerfectContinuous";
   const pool = SUBJECTS.filter((s) => {
     if (!subjectFitsForm(s, form)) return false;
     if (s.text.includes(root)) return false; // the engineer is an engineer
-    if (s.role === "indefinite" && (comp.kind === "noun" || being || form === "whQuestion")) return false;
+    if (s.role === "indefinite" && (comp.kind === "noun" || being || form === "whQuestion" || isFuturePerf)) return false;
     if (comp.kind === "noun") {
       if (s.role === "profession" || s.role === "student") return false;
       if (s.role === "child" && comp.text !== "a student") return false;
+      if (s.text === "my parents" && comp.text === "a student") return false;
+    }
+    if (comp.kind === "adverb") {
+      if (hasPlaceModifier(s)) return false;
+      if (comp.text === "in the office" && (s.role === "child" || s.role === "student")) return false;
+    }
+    if (s.text === "I") {
+      if (form === "yesNoQuestion" && !being && comp.text !== "ready") return false;
+      if (form === "whQuestion" && !being && comp.kind !== "adjective") return false;
     }
     if (s.entity === "person") return true;
     if (being) return s.entity === "animal" && comp.text === "noisy"; // the dog is being noisy
-    if (s.entity === "animal") return ANIMAL_COMPLEMENTS.has(comp.text);
-    return THING_COMPLEMENTS.has(comp.text);
+    if (s.entity === "animal") return !isFuturePerf && ANIMAL_COMPLEMENTS.has(comp.text);
+    return thingFitsComplement(s, comp);
   });
   return pick(pool.length ? pool : PERSON_SUBJECTS);
+}
+
+function complementsForNominal(tense: Tense, being: boolean): Complement[] {
+  if (being) return BEHAVIORAL_ADJECTIVES; // only behavioral adjectives take "being"
+  if (tense === "futureContinuous") return COMPLEMENTS.filter((c) => c.kind !== "noun");
+  if (tense === "futureSimple") {
+    return COMPLEMENTS.filter((c) => c.text !== "sick" && !NEGATIVE_BEHAVIORAL.has(c.text));
+  }
+  if (tense === "presentPerfect" || tense === "pastPerfect") {
+    return COMPLEMENTS.filter((c) => c.text !== "hungry");
+  }
+  if (tense === "futurePerfect" || tense === "futurePerfectContinuous") {
+    return COMPLEMENTS.filter((c) => c.kind === "noun" || FUTURE_PERFECT_STATE_COMPLEMENTS.has(c.text));
+  }
+  return COMPLEMENTS;
 }
 
 // ---------- builders per mode ----------
 
 function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Question {
   const pool = isPerfectContinuous(tense)
-    ? DURATIVE_VERBS
+    ? DURATIVE_VERBS.filter((v) => !MANNER_NO_PERF.has(v.base) && !(tense === "pastPerfectContinuous" && v.broadActivity))
     : isContinuous(tense)
-      ? DYNAMIC_VERBS
-      : allowStative
-        ? VERBS
-        : ACTION_VERBS;
+      ? DYNAMIC_VERBS.filter((v) => !v.broadActivity)
+      : PERFECT_TENSES.includes(tense)
+        ? (allowStative ? VERBS : ACTION_VERBS).filter((v) => !MANNER_NO_PERF.has(v.base))
+        : allowStative
+          ? VERBS
+          : ACTION_VERBS;
   const useThing = Math.random() < 0.2;
   const verb = pick(useThing ? THING_ACTIONS : pool);
   let subject: Subject;
   if (useThing) {
     subject = Math.random() < 0.5 ? IT_SUBJECT : pick(DEVICE_SUBJECTS);
   } else {
-    subject = pickSubjectFor(verb, form);
+    subject = pickSubjectFor(verb, form, tense === "futurePerfectContinuous" && Boolean(verb.broadActivity));
   }
-  const choice = form === "whQuestion" ? whForVerbal(tense, verb) : undefined;
+  const choice = form === "whQuestion" ? whForVerbal(tense, verb, subject) : undefined;
   const wh = choice?.wh;
 
   // Stative / possession verbs describe states: no action frequency/time signal
@@ -589,7 +741,9 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
     ? { opts: {} }
     : pickTime(TIME_SIGNALS[tense].action, form, wh, {
         requireDuration: isPerfectContinuous(tense),
-        allowLongTerm: !useThing && Boolean(verb.longTerm),
+        requireLongTerm: isPerfectContinuous(tense) && Boolean(verb.broadActivity),
+        allowLongTerm: !useThing && Boolean(verb.longTerm) && !(tense === "futurePerfectContinuous" && subject.role === "child"),
+        exclude: excludeTimeForVerb(verb, subject),
       });
 
   const answer = conjugateVerbal(tense, subject, verb, form, {
@@ -611,17 +765,9 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
 
 function buildNominal(tense: Tense, form: SentenceForm): Question {
   const being = BEING_TENSES.includes(tense);
+  const comp = pick(complementsForNominal(tense, being));
 
-  let comp: Complement;
-  if (being) {
-    comp = pick(BEHAVIORAL_ADJECTIVES); // only behavioral adjectives take "being"
-  } else if (tense === "futureContinuous") {
-    comp = pick(COMPLEMENTS.filter((c) => c.kind !== "noun"));
-  } else {
-    comp = pick(COMPLEMENTS);
-  }
-
-  const subject = pickSubjectForComplement(comp, being, form);
+  const subject = pickSubjectForComplement(comp, being, form, tense);
   const wh = form === "whQuestion" ? whForNominal(tense, comp, being, subject) : undefined;
   const signals = TIME_SIGNALS[tense];
   // When What/Where/How replaces the complement, a mid adverb would end the
@@ -629,6 +775,7 @@ function buildNominal(tense: Tense, form: SentenceForm): Question {
   const replacesComp = wh === "What" || wh === "Where" || wh === "How";
   const time = pickTime(comp.kind === "noun" ? signals.role : signals.state, form, wh, {
     noMid: replacesComp,
+    exclude: excludeTimeForNominal(comp, subject),
   });
 
   const answer = conjugateNominal(tense, subject, comp, form, {
@@ -651,17 +798,23 @@ function buildNominal(tense: Tense, form: SentenceForm): Question {
 
 function buildPassive(tense: Tense, form: SentenceForm): Question {
   const passivePool = isPerfectContinuous(tense)
-    ? PASSIVE_VERBS.filter((item) => !item.punctual && !item.noContinuous)
+    ? PASSIVE_VERBS.filter((item) => !item.punctual && !item.noContinuous && !(tense === "pastPerfectContinuous" && item.broadActivity))
     : isContinuous(tense)
-      ? PASSIVE_VERBS.filter((item) => !item.noContinuous)
+      ? PASSIVE_VERBS.filter((item) => !item.noContinuous && !item.broadActivity)
       : PASSIVE_VERBS;
   const verb = pick(passivePool);
   // Active doer (agent) is a person; passive subject is the verb's object.
-  // Avoid the agent coinciding with the object (children helped by children)
-  // or child agents doing adult-only workplace verbs.
+  // Avoid the agent coinciding with the object (children helped by children),
+  // child/student agents doing adult-only verbs, or mismatched professions/locations.
   const objRoot = verb.object.replace(/^(a|an|the) /, "");
   const agentPool = PERSON_SUBJECTS.filter(
-    (s) => !INDEFINITE_PERSONS.includes(s.text) && !s.text.includes(objRoot) && !(s.role === "child" && verb.adultOnly),
+    (s) =>
+      !INDEFINITE_PERSONS.includes(s.text) &&
+      !s.text.includes(objRoot) &&
+      !(tense === "futurePerfectContinuous" && verb.broadActivity && s.role === "child") &&
+      !(verb.adultOnly && (s.role === "child" || s.role === "student")) &&
+      !(hasPlaceModifier(s) && OUTDOOR_OR_HOME_VERBS.has(verb.base)) &&
+      subjectMatchesVerbRole(s, verb),
   );
   const agent = pick(agentPool.length ? agentPool : PERSON_SUBJECTS);
   const passiveSubject = {
@@ -672,7 +825,9 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
   const wh = form === "whQuestion" ? whForPassive(tense, verb) : undefined;
   const time = pickTime(TIME_SIGNALS[tense].action, form, wh, {
     requireDuration: isPerfectContinuous(tense),
-    allowLongTerm: Boolean(verb.longTerm),
+    requireLongTerm: isPerfectContinuous(tense) && Boolean(verb.broadActivity),
+    allowLongTerm: Boolean(verb.longTerm) && !(tense === "futurePerfectContinuous" && agent.role === "child"),
+    exclude: excludeTimeForVerb(verb, agent),
   });
 
   // The prompt is the active sentence WITHOUT the time signal; the time signal
@@ -721,7 +876,7 @@ export function generateStativeTrap(tense: Tense = "presentPerfectContinuous"): 
   const verb = pick(STATIVE_VERBS);
   const subject = pick(
     PERSON_SUBJECTS.filter(
-      (s) => s.text !== verb.object && !INDEFINITE_PERSONS.includes(s.text) && !(s.role === "child" && verb.adultOnly),
+      (s) => s.text !== verb.object && !INDEFINITE_PERSONS.includes(s.text) && !(verb.adultOnly && (s.role === "child" || s.role === "student")),
     ),
   );
   const answer = conjugateVerbal(fallback.tense, subject, verb, "positive", {

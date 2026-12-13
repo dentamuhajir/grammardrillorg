@@ -171,8 +171,10 @@ export function sentenceTranslation(q: Question): {text: string; context: string
     predicate = PHRASES_ID[q.subject.number === "plural" && comp.kind === "noun" ? comp.plural! : comp.text];
     if (tense.endsWith("Continuous")) predicate = predicate === undefined ? undefined : `bersikap ${predicate}`;
     if (q.whWord && ["What", "Where", "How"].includes(q.whWord)) predicate = "";
-    if (negative && !notEveryone && comp.kind === "noun" && tense.endsWith("Simple")) marker = tense === "futureSimple" ? "tidak akan menjadi" : "bukan";
-    if ((!negative || notEveryone) && tense === "futureSimple" && comp.kind === "noun") marker = "akan menjadi";
+    if (predicate && comp.kind === "noun" && (tense === "futureSimple" || tense.endsWith("Perfect"))) {
+      predicate = `menjadi ${predicate}`;
+    }
+    if (negative && !notEveryone && comp.kind === "noun" && (tense === "presentSimple" || tense === "pastSimple")) marker = "bukan";
   } else {
     predicate = VERBS_ID[q.verb!.base]?.[q.mode === "passive" ? 1 : 0];
     if (q.subject.entity === "thing" && q.verb!.base === "run") predicate = "beroperasi";
@@ -197,6 +199,9 @@ export function sentenceTranslation(q: Question): {text: string; context: string
   if (q.whWord === "How long" && !tense.startsWith("future")) marker = "";
   const questionWord = q.form === "yesNoQuestion" ? "Apakah" : q.form === "whQuestion" ? wh[q.whWord!] : "";
   let parts = [questionWord, subject, marker, predicate, object, adjunct].filter(Boolean);
+  if (q.form === "whQuestion" && q.whWord === "How" && q.mode === "nominal") {
+    parts = ["Bagaimana keadaan", subject, adjunct].filter(Boolean);
+  }
   if (q.form === "whQuestion" && q.whWord === "What") {
     parts = q.mode === "nominal"
       ? ["Apa profesi atau peran", subject, adjunct].filter(Boolean)

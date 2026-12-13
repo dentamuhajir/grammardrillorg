@@ -2148,6 +2148,175 @@ test("Fase 1 tense curation removes silly/a pilot/test-only state anchor, keeps 
   }
 });
 
+test("Fase 2 & 3 semantic guardrails eliminate nominal, subject, verbal, time-signal, WH, and passive clashes", () => {
+  const originalRandom = Math.random;
+  let seed = 20261213;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const negativeBehavioral = new Set(["rude", "noisy", "impatient", "selfish"]);
+  const humanScheduleSignals = new Set(["every Sunday", "on Mondays", "when I called", "before the meeting", "before she arrived", "before the bus arrived"]);
+  const newlyOddPassives = new Set(["find", "call", "ask", "choose", "follow", "save", "protect", "give", "buy", "study", "spend", "win", "raise", "do"]);
+  const dailyRoutineSignals = new Set(["every day", "every Sunday", "on Mondays"]);
+  const bigOneOffVerbs = new Set(["buy", "build", "paint", "move", "find", "sign", "plan", "finish", "repair", "develop"]);
+  const placeModifierRe = /(?:in the office|in this class|near the windows|near the door)$/;
+  let sawLongTermPresentPerfCont = false;
+
+  try {
+    for (const tense of TENSE_ORDER) {
+      const perfect = tense.includes("Perfect");
+      const perfectContinuous = tense.includes("PerfectContinuous");
+      const continuous = tense.includes("Continuous");
+      for (const mode of ["verbal", "nominal", "passive"] as Mode[]) {
+        if (mode === "nominal" && (perfectContinuous || tense === "futureContinuous")) continue;
+        for (const form of ["positive", "negative", "yesNoQuestion", "whQuestion"] as SentenceForm[]) {
+          for (let i = 0; i < 50; i++) {
+            const q = generateQuestion({ tense, mode, form, includeRare: true });
+            assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+            assert.ok(sentenceTranslation(q), q.answer);
+            assert.ok(sentenceReading(q.answer, q), q.answer);
+
+            if (form === "negative" && mode !== "passive") {
+              assert.notEqual(q.subject.role, "indefinite", `Indefinite subject in negative: ${q.answer}`);
+            }
+
+            if (mode === "nominal" && q.complement) {
+              const comp = q.complement;
+              if (tense === "futureSimple" || tense === "futurePerfect") {
+                assert.notEqual(comp.text, "sick", q.answer);
+                assert.equal(negativeBehavioral.has(comp.text), false, q.answer);
+              }
+              if (perfect) assert.notEqual(comp.text, "hungry", q.answer);
+              if (comp.text === "hungry" && q.timeSignal) {
+                assert.equal(["last week", "two days ago", "next week"].includes(q.timeSignal), false, q.answer);
+              }
+              if (comp.text === "ready" && q.timeSignal) {
+                assert.equal(["lately", "recently", "for three days", "since Monday", "for a week"].includes(q.timeSignal), false, q.answer);
+              }
+              if (comp.kind === "adverb") {
+                assert.equal(placeModifierRe.test(q.subject.text), false, `Double location: ${q.answer}`);
+                if (comp.text === "in the office") {
+                  assert.notEqual(q.subject.role, "child", q.answer);
+                  assert.notEqual(q.subject.role, "student", q.answer);
+                }
+              }
+              if (comp.text === "a student") {
+                assert.notEqual(q.subject.text, "my parents", q.answer);
+              }
+              if (q.subject.entity === "thing") {
+                assert.notEqual(comp.text, "at home", q.answer);
+                if (q.subject.text === "it") assert.ok(comp.text === "ready" || comp.text === "here", q.answer);
+                if (q.subject.text === "the machines") assert.notEqual(comp.text, "in the office", q.answer);
+                assert.notEqual(q.whWord, "How", q.answer);
+              }
+              if (q.subject.text === "I" && (form === "yesNoQuestion" || form === "whQuestion")) {
+                assert.notEqual(comp.kind, "noun", q.answer);
+                assert.notEqual(comp.kind, "adverb", q.answer);
+                assert.notEqual(q.whWord, "How", q.answer);
+                if (form === "yesNoQuestion" && !continuous) assert.equal(comp.text, "ready", q.answer);
+              }
+            }
+
+            if (mode === "verbal" && q.verb) {
+              const v = q.verb;
+              if (v.adultOnly) {
+                assert.notEqual(q.subject.role, "child", q.answer);
+                assert.notEqual(q.subject.role, "student", q.answer);
+              }
+              if (v.base === "do" && v.object === "the homework") {
+                assert.notEqual(q.subject.role, "profession", q.answer);
+                assert.notEqual(q.subject.text, "my parents", q.answer);
+              }
+              if (v.base === "produce" && v.object === "goods") {
+                assert.ok(["the workers", "they", "we"].includes(q.subject.text), q.answer);
+              }
+              if (q.subject.entity === "animal") {
+                assert.notEqual(v.base, "find", q.answer);
+                if (q.timeSignal) assert.equal(humanScheduleSignals.has(q.timeSignal), false, q.answer);
+              }
+              if (q.subject.entity === "thing") {
+                if (q.timeSignal) assert.equal(humanScheduleSignals.has(q.timeSignal), false, q.answer);
+                assert.notEqual(q.whWord, "Where", q.answer);
+                if (v.base === "make" && v.object === "a noise") assert.notEqual(q.whWord, "What", q.answer);
+              }
+              if ((v.stative || v.stateLike) && form === "whQuestion") {
+                assert.notEqual(q.whWord, "Where", q.answer);
+                assert.notEqual(q.whWord, "When", q.answer);
+              }
+              if (v.base === "eat") {
+                assert.equal(perfectContinuous, false, q.answer);
+                if (q.timeSignal) assert.equal(/p\.m\./.test(q.timeSignal), false, q.answer);
+              }
+              if (v.base === "cook" && q.timeSignal) {
+                assert.equal(q.timeSignal === "all morning" || q.timeSignal === "since 7 a.m.", false, q.answer);
+              }
+              if (bigOneOffVerbs.has(v.base) && q.timeSignal) {
+                assert.equal(dailyRoutineSignals.has(q.timeSignal), false, q.answer);
+              }
+              if (v.broadActivity) {
+                if (continuous && !perfectContinuous) assert.fail(`broadActivity in simple continuous: ${q.answer}`);
+                if (tense === "pastPerfectContinuous") assert.fail(`broadActivity in pastPerfectContinuous: ${q.answer}`);
+                if (perfectContinuous && q.timeSignal) {
+                  assert.ok(["for two years", "for ten years by 2028", "by 2028"].includes(q.timeSignal), q.answer);
+                }
+              }
+              if ((v.base === "run" || v.base === "swim") && q.subject.entity !== "thing") {
+                assert.equal(perfect, false, q.answer);
+              }
+              if (q.timeSignal === "when I called") {
+                assert.notEqual(q.subject.text, "I", q.answer);
+                assert.notEqual(v.base, "call", q.answer);
+              }
+              if (q.timeSignal === "before she arrived") assert.notEqual(q.subject.text, "she", q.answer);
+              if (q.timeSignal === "before the bus arrived") assert.equal(v.object.includes("the bus"), false, q.answer);
+              if (q.timeSignal === "for two years" && tense === "presentPerfectContinuous") sawLongTermPresentPerfCont = true;
+              if ((q.timeSignal === "for ten years by 2028" || q.timeSignal === "by 2028")) {
+                assert.notEqual(q.subject.role, "child", q.answer);
+              }
+            }
+
+            if (mode === "passive" && q.verb) {
+              assert.equal(newlyOddPassives.has(q.verb.base), false, `Stiff passive: ${q.answer}`);
+              if (q.verb.adultOnly) {
+                assert.notEqual(q.subject.role, "child", q.answer);
+                assert.notEqual(q.subject.role, "student", q.answer);
+              }
+              if (q.verb.base === "teach") {
+                assert.equal(["the pilot", "the engineer", "the workers", "the workers in the office"].includes(q.subject.text), false, q.answer);
+              }
+              if (q.verb.base === "produce") {
+                assert.ok(["the workers", "they", "we"].includes(q.subject.text), q.answer);
+              }
+              if (q.timeSignal === "when I called") assert.notEqual(q.subject.text, "I", q.answer);
+              if (q.timeSignal === "before she arrived") assert.notEqual(q.subject.text, "she", q.answer);
+            }
+          }
+        }
+      }
+    }
+    assert.equal(sawLongTermPresentPerfCont, true, "broadActivity/longTerm verbs should use 'for two years' in Present Perfect Continuous");
+
+    // Nominal How-questions and Perfect noun-complements read naturally in Indonesian.
+    const teacher = SUBJECTS.find(s => s.text === "the teacher")!;
+    const doctor = COMPLEMENTS.find(c => c.text === "a doctor")!;
+    const happy = COMPLEMENTS.find(c => c.text === "happy")!;
+    const howPerf: Question = {
+      tense: "presentPerfect", mode: "nominal", form: "whQuestion", whWord: "How",
+      subject: teacher, complement: happy, answer: conjugateNominal("presentPerfect", teacher, happy, "whQuestion", { wh: "How" }),
+    };
+    assert.equal(sentenceTranslation(howPerf)?.text, "Bagaimana keadaan guru itu?");
+    const futPerfRole: Question = {
+      tense: "futurePerfect", mode: "nominal", form: "positive", subject: SUBJECTS.find(s => s.text === "my brother")!,
+      complement: doctor, timeSignal: "by 2030",
+      answer: conjugateNominal("futurePerfect", SUBJECTS.find(s => s.text === "my brother")!, doctor, "positive", { tail: "by 2030" }),
+    };
+    assert.equal(sentenceTranslation(futPerfRole)?.text, "Saudara laki-laki saya akan sudah menjadi seorang dokter hingga tahun 2030.");
+  } finally {
+    Math.random = originalRandom;
+  }
+});
+
 test("Timeline model maps active sentence clauses, reference anchors, and polarities across all 12 tenses", () => {
   const james = SUBJECTS.find(s => s.text === "James") ?? SUBJECTS.find(s => s.person === 3 && s.number === "singular")!;
   const teacher = EXPLORER_COMPLEMENTS.find(c => c.text === "a teacher")!;
