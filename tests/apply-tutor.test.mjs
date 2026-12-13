@@ -211,3 +211,69 @@ test("custom-playbook validates user prompt and parses structured scenarios clea
   assert.equal(res.status, 200);
   assert.equal(res.body.openingQuestion, sample.openingQuestion);
 });
+
+test("custom-playbook uses Groq 120b medium reasoning and safely links related grammar materials", async t => {
+  const richSample = {
+    title: "Getting a Laptop Repaired",
+    subtitle: "Arrange a repair and explain what broke down.",
+    openingQuestion: "Welcome to the service desk! What seems to be the issue with your laptop?",
+    situations: [
+      {
+        title: "Arranging the repair",
+        layer: "structure",
+        mainTense: "Causatives (have something done)",
+        mainFormula: "have + object + V3",
+        purpose: "Ask a technician to fix your device.",
+        supporting: [
+          { tense: "Present Continuous", formula: "am getting + object + V3", use: "Show a repair currently scheduled." },
+        ],
+        example: "I need to have my screen replaced, and I'm getting the battery checked too.",
+        highlights: [
+          { phrase: "have my screen replaced", tone: "primary", grammarLabel: "Causative" },
+          { phrase: "getting the battery checked", tone: "secondary", grammarLabel: "Present Continuous causative" },
+          { phrase: "nonexistent phrase", tone: "tertiary", grammarLabel: "Ignored" },
+        ],
+        translation: "",
+        wrong: "I need to have my screen replace.",
+        right: "I need to have my screen replaced.",
+        mistakeNote: "Use the past participle replaced after have + object.",
+        tenseIds: ["presentContinuous", "inventedTense"],
+        topicIds: ["causatives", "passiveVoice", "notARealTopic"],
+      },
+      {
+        title: "Explaining what failed",
+        layer: "tense",
+        mainTense: "Past Simple",
+        mainFormula: "V2",
+        purpose: "Explain when the issue started.",
+        supporting: [],
+        example: "The screen flickered twice before it shut off completely.",
+        highlights: [{ phrase: "shut off", tone: "primary", grammarLabel: "Phrasal verb" }],
+        translation: "",
+        wrong: "It shutted off completely.",
+        right: "It shut off completely.",
+        mistakeNote: "Shut has the same past form: shut.",
+        tenseIds: ["pastSimple"],
+        topicIds: ["phrasalVerbs"],
+      },
+    ],
+    tips: [{ title: "Be specific", detail: "Name the exact symptom and when it started." }],
+  };
+  let groqPayload;
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    groqPayload = JSON.parse(options.body);
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(richSample) } }] });
+  });
+  const res = await submit({ mode: "custom-playbook", locale: "en", prompt: "Getting my laptop repaired at a service center" }, "", "groq-test-key");
+  assert.equal(res.status, 200);
+  assert.equal(groqPayload.model, "openai/gpt-oss-120b");
+  assert.equal(groqPayload.reasoning_effort, "medium");
+  assert.equal(groqPayload.max_completion_tokens, 4500);
+  const sitProps = groqPayload.response_format.json_schema.schema.properties.situations.items.properties;
+  assert.ok(sitProps.tenseIds.items.enum.includes("presentContinuous"));
+  assert.ok(sitProps.topicIds.items.enum.includes("causatives"));
+  assert.deepEqual(res.body.situations[0].tenseIds, ["presentContinuous"]);
+  assert.deepEqual(res.body.situations[0].topicIds, ["causatives", "passiveVoice"]);
+  assert.equal(res.body.situations[0].supporting.length, 1);
+  assert.equal(res.body.situations[0].highlights.length, 2);
+});

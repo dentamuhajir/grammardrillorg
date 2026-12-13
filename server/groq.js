@@ -1,6 +1,8 @@
 import { ProviderError } from "./tutor.js";
 
 const url = "https://api.groq.com/openai/v1/chat/completions";
+export const GROQ_FAST_MODEL = "openai/gpt-oss-20b";
+export const GROQ_STRONG_MODEL = "openai/gpt-oss-120b";
 
 function strictSchema(field) {
   const schema = { ...field, type: field.type.toLowerCase() };
@@ -18,13 +20,13 @@ async function generate(exercise, apiKey, signal) {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     signal,
     body: JSON.stringify({
-      model: "openai/gpt-oss-20b",
+      model: exercise.groqModel ?? GROQ_FAST_MODEL,
       messages: [
         { role: "system", content: exercise.instructions },
         { role: "user", content: JSON.stringify(exercise.context) },
       ],
       max_completion_tokens: exercise.maxOutputTokens ?? 1024,
-      reasoning_effort: "low",
+      reasoning_effort: exercise.reasoningEffort ?? "low",
       response_format: { type: "json_schema", json_schema: { name: "roleplay_turn", strict: true,
         schema: strictSchema(exercise.schema) } },
     }),

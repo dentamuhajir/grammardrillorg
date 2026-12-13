@@ -1,4 +1,28 @@
-import type { Playbook, PlaybookId, PlaybookPatternLayer } from "./playbooks";
+import {
+  normalizeMaterialReferences,
+  type ArticleTenseId,
+  type ArticleTopicId,
+} from "./articles/materialCatalog";
+import type {
+  Playbook,
+  PlaybookExampleSegment,
+  PlaybookGrammarLink,
+  PlaybookHighlightTone,
+  PlaybookId,
+  PlaybookPatternLayer,
+} from "./playbooks";
+
+export interface CustomPlaybookSupportingData {
+  tense: string;
+  formula: string;
+  use: string;
+}
+
+export interface CustomPlaybookHighlightData {
+  phrase: string;
+  tone: PlaybookHighlightTone;
+  grammarLabel: string;
+}
 
 export interface CustomPlaybookSituationData {
   title: string;
@@ -6,11 +30,15 @@ export interface CustomPlaybookSituationData {
   mainTense: string;
   mainFormula: string;
   purpose: string;
+  supporting?: CustomPlaybookSupportingData[];
   example: string;
+  highlights?: CustomPlaybookHighlightData[];
   translation: string;
   wrong: string;
   right: string;
   mistakeNote: string;
+  tenseIds?: ArticleTenseId[];
+  topicIds?: ArticleTopicId[];
 }
 
 export interface CustomPlaybookData {
@@ -31,8 +59,53 @@ export type CustomPlaybook = Playbook & {
 
 const STORAGE_KEY = "grammar-drill:custom-playbooks";
 const MAX_SAVED = 5;
+const VALID_TONES = new Set<PlaybookHighlightTone>(["primary", "secondary", "tertiary"]);
 
 const text = (value: string) => ({ en: value, id: value });
+
+export function buildCustomExampleSegments(
+  example: string,
+  highlights?: readonly CustomPlaybookHighlightData[],
+): PlaybookExampleSegment[] {
+  if (!highlights?.length) return [{ text: example }];
+  const matches: Array<{ start: number; end: number; tone: PlaybookHighlightTone; grammarLabel: string }> = [];
+  for (const item of highlights) {
+    if (!item || typeof item.phrase !== "string" || !item.phrase || !VALID_TONES.has(item.tone)) continue;
+    const start = example.indexOf(item.phrase);
+    if (start < 0) continue;
+    const end = start + item.phrase.length;
+    if (matches.some(span => start < span.end && end > span.start)) continue;
+    matches.push({ start, end, tone: item.tone, grammarLabel: item.grammarLabel });
+  }
+  if (!matches.length) return [{ text: example }];
+  matches.sort((a, b) => a.start - b.start);
+  const segments: PlaybookExampleSegment[] = [];
+  let cursor = 0;
+  for (const span of matches) {
+    if (span.start > cursor) segments.push({ text: example.slice(cursor, span.start) });
+    segments.push({
+      text: example.slice(span.start, span.end),
+      tone: span.tone,
+      grammarLabel: span.grammarLabel,
+    });
+    cursor = span.end;
+  }
+  if (cursor < example.length) segments.push({ text: example.slice(cursor) });
+  return segments;
+}
+
+export function buildCustomGrammarLinks(
+  tenseIds?: readonly string[],
+  topicIds?: readonly string[],
+): PlaybookGrammarLink[] | undefined {
+  const refs = normalizeMaterialReferences({ tenseIds, topicIds });
+  const maxTenses = refs.topicIds.length ? 2 : 3;
+  const links: PlaybookGrammarLink[] = [
+    ...refs.tenseIds.slice(0, maxTenses).map((id): PlaybookGrammarLink => ({ kind: "tense", id })),
+    ...refs.topicIds.map((id): PlaybookGrammarLink => ({ kind: "topic", id })),
+  ].slice(0, 3);
+  return links.length ? links : undefined;
+}
 
 export function toPlaybook(item: CustomPlaybookData): CustomPlaybook {
   return {
@@ -44,24 +117,36 @@ export function toPlaybook(item: CustomPlaybookData): CustomPlaybook {
     badge: { en: "Custom AI Scenario", id: "Skenario Custom AI" },
     title: text(item.title),
     subtitle: text(item.subtitle),
-    situations: item.situations.map((sit, index) => ({
-      id: `${item.id}-sit-${index + 1}`,
-      mainLayer: sit.layer,
-      title: text(sit.title),
-      mainTense: sit.mainTense,
-      mainFormula: sit.mainFormula,
-      purpose: text(sit.purpose),
-      supporting: [],
-      exampleSegments: [{ text: sit.example }],
-      exampleTranslation: sit.translation,
-      cheatLabel: text(sit.title),
-      cheatSupport: text(sit.purpose),
-      commonMistake: {
-        wrong: sit.wrong,
-        right: sit.right,
-        note: text(sit.mistakeNote),
-      },
-    })),
+    situations: item.situations.map((sit, index) => {
+      const supporting = Array.isArray(sit.supporting)
+        ? sit.supporting
+            .filter(sup => sup && typeof sup.tense === "string" && typeof sup.formula === "string" && typeof sup.use === "string")
+            .map(sup => ({ tense: sup.tense, formula: sup.formula, use: text(sup.use) }))
+        : [];
+      const links = buildCustomGrammarLinks(sit.tenseIds, sit.topicIds);
+      const cheatSupportText = supporting.length
+        ? supporting.map(sup => sup.tense).join(", ")
+        : sit.purpose;
+      return {
+        id: `${item.id}-sit-${index + 1}`,
+        mainLayer: sit.layer,
+        title: text(sit.title),
+        mainTense: sit.mainTense,
+        mainFormula: sit.mainFormula,
+        purpose: text(sit.purpose),
+        supporting,
+        exampleSegments: buildCustomExampleSegments(sit.example, sit.highlights),
+        exampleTranslation: sit.translation,
+        cheatLabel: text(sit.title),
+        cheatSupport: text(cheatSupportText),
+        commonMistake: {
+          wrong: sit.wrong,
+          right: sit.right,
+          note: text(sit.mistakeNote),
+        },
+        ...(links ? { links } : {}),
+      };
+    }),
     mentalModel: item.situations.map(sit => ({
       cue: text(sit.title),
       pattern: `${sit.mainTense} · ${sit.mainFormula}`,

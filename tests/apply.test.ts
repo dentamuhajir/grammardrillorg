@@ -230,11 +230,15 @@ test("CustomScenarioDialog generates, persists locally, triggers shared cooldown
         mainTense: "Modal Perfect (should have)",
         mainFormula: "I should have + V3",
         purpose: "Mengungkapkan penyesalan atas hal yang terlewat.",
+        supporting: [{ tense: "Past Simple", formula: "V2", use: "Menyebut kejadian yang terlewat." }],
         example: "I should have double-checked the attachment before sending.",
+        highlights: [{ phrase: "should have double-checked", tone: "primary", grammarLabel: "should have + V3" }],
         translation: "Seharusnya saya mengecek ulang lampirannya sebelum mengirim.",
         wrong: "I should double-checked it.",
         right: "I should have double-checked it.",
         mistakeNote: "Gunakan should have + V3 untuk penyesalan masa lalu.",
+        tenseIds: ["pastSimple"],
+        topicIds: ["modals"],
       },
       {
         title: "Menawarkan perbaikan",
@@ -247,6 +251,8 @@ test("CustomScenarioDialog generates, persists locally, triggers shared cooldown
         wrong: "I will sent it soon.",
         right: "I will send it soon.",
         mistakeNote: "Setelah will gunakan kata kerja dasar (V1).",
+        tenseIds: ["futureSimple"],
+        topicIds: [],
       },
     ],
     tips: [{ title: "Fokus solusi", detail: "Sampaikan permintaan maaf singkat lalu jelaskan langkah perbaikan." }],
@@ -267,6 +273,10 @@ test("CustomScenarioDialog generates, persists locally, triggers shared cooldown
     assert.equal(saved.length, 1);
     assert.equal(saved[0].title, "Minta Maaf ke Atasan");
     const customPlaybook = toPlaybook(saved[0]);
+    assert.equal(customPlaybook.situations[0].supporting.length, 1);
+    assert.ok(customPlaybook.situations[0].exampleSegments.some(seg => seg.tone === "primary" && seg.text === "should have double-checked"));
+    assert.deepEqual(customPlaybook.situations[0].links, [{ kind: "tense", id: "pastSimple" }, { kind: "topic", id: "modals" }]);
+    assert.deepEqual(customPlaybook.situations[1].links, [{ kind: "tense", id: "futureSimple" }]);
     act(() => { rp = create(createElement(PlaybookRoleplay, { playbook: customPlaybook })); });
     assert.equal(button(rp!, "Mulai percakapan").props.disabled, true); // Shared 60s cooldown active.
   } finally {

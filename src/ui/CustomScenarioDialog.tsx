@@ -88,7 +88,7 @@ export function CustomScenarioDialog({
   useEffect(() => {
     if (!open || busy || ideasPaused || hasDraft) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setIdeaIndex(prev => pickIdea(prev)), 7000);
+    const timer = window.setTimeout(() => setIdeaIndex(prev => pickIdea(prev)), 4000);
     return () => window.clearTimeout(timer);
   }, [open, busy, ideasPaused, hasDraft, ideaIndex]);
 
@@ -113,7 +113,7 @@ export function CustomScenarioDialog({
     pending.current = controller;
     setBusy(true);
     setError("");
-    const timeout = window.setTimeout(() => controller.abort(), 30_000);
+    const timeout = window.setTimeout(() => controller.abort(), 45_000);
     try {
       const response = await fetch("/api/roleplay", {
         method: "POST",
@@ -196,8 +196,8 @@ export function CustomScenarioDialog({
       <div className="custom-scenario-body">
         <p className="custom-scenario-lead">
           {t({
-            en: "Describe any real-life situation. AI will map the key tenses, sentence formulas, common watch-outs, and a conversation practice starter — saved locally on this browser.",
-            id: "Tulis situasi nyata apa saja. AI akan memetakan tense utama, rumus kalimat, kesalahan umum, dan pembuka latihan percakapan — otomatis tersimpan di browser ini.",
+            en: "Describe any real-life situation. AI will map the key tenses, sentence formulas, supporting patterns, related grammar guides, common watch-outs, and a conversation starter — saved locally on this browser.",
+            id: "Tulis situasi nyata apa saja. AI akan memetakan tense utama, rumus kalimat, pola pendukung, tautan materi grammar terkait, kesalahan umum, dan pembuka percakapan — otomatis tersimpan di browser ini.",
           })}
         </p>
 
