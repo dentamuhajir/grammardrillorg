@@ -25,7 +25,7 @@ export const SUBJECTS: Subject[] = [
   { text: "no one", person: 3, number: "singular", entity: "person", role: "indefinite" },
 
   // Noun subjects -> all 3rd person
-  { text: "a pilot", person: 3, number: "singular", entity: "person", role: "profession" },
+  { text: "the pilot", person: 3, number: "singular", entity: "person", role: "profession" },
   { text: "the teacher", person: 3, number: "singular", entity: "person", role: "profession" },
   { text: "my brother", person: 3, number: "singular", entity: "person" },
   { text: "the engineer", person: 3, number: "singular", entity: "person", role: "profession" },

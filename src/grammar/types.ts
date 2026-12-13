@@ -39,7 +39,7 @@ export interface Subject {
   person: 1 | 2 | 3;
   number: "singular" | "plural";
   entity: Entity;
-  /** Semantic role/age tag to prevent awkward pairings (e.g. "a pilot is a doctor"). */
+  /** Semantic role/age tag to prevent awkward pairings (e.g. "the pilot is a doctor"). */
   role?: SubjectRole;
   /** Head noun in a subject with a modifying phrase, used in explanations. */
   head?: string;
@@ -85,6 +85,10 @@ export interface Verb {
   longTerm?: boolean;
   /** Adult/workplace activities that sound odd with child subjects (e.g. "sign the contract"). */
   adultOnly?: boolean;
+  /** Possession/state verbs kept in general Simple/Perfect practice without action time signals or Where/When WH. */
+  stateLike?: boolean;
+  /** Broad ongoing habits/initiatives (save money, keep a diary) that clash with narrow clock moments or single-day durations. */
+  broadActivity?: boolean;
 }
 
 export type ComplementKind = "noun" | "adjective" | "adverb";

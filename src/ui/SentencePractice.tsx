@@ -1,5 +1,5 @@
 import { MANNER_ADVERBS } from "../grammar/data/verbs";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { checkAnswer, type CheckResult } from "../grammar/check";
 import {
   displayCap,
@@ -58,9 +58,11 @@ const SHUFFLE_KEY = "grammar-drill.shuffle-sentence-cues.v1";
 type RememberedSettings = SentenceSettings & { generalPracticeMode: SentencePracticeMode };
 
 type CueChip = { text?: string; role: string };
+const InsertCueContext = createContext<((word: string) => void) | undefined>(undefined);
 
 function CueList({ chips, seed }: { chips: CueChip[]; seed?: number }) {
-  const ordered = chips.filter(chip => chip.text);
+  const insertCue = useContext(InsertCueContext);
+  const ordered = chips.filter((chip): chip is CueChip & { text: string } => Boolean(chip.text));
   const shown = [...ordered];
   if (seed !== undefined && shown.length > 1) {
     let state = seed;
@@ -76,7 +78,11 @@ function CueList({ chips, seed }: { chips: CueChip[]; seed?: number }) {
   return <ul className="cue-strip" lang="en">{shown.map((chip, i) =>
     <li key={i}>
       {i > 0 && <span className="plus" aria-hidden="true">+</span>}
-      <span className={`chip chip-${chip.role}`}>{chip.text}</span>
+      {insertCue && chip.text !== "?" && !chip.text.endsWith("→ ?")
+        ? <button type="button" className={`chip chip-${chip.role}`}
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => insertCue(chip.text)}>{chip.text}</button>
+        : <span className={`chip chip-${chip.role}`}>{chip.text}</span>}
     </li>
   )}</ul>;
 }
@@ -391,6 +397,23 @@ export function SentencePractice({
   }, [onGuideChange, setSource, setInput, setResult, setRevealed, setPraise, setStudyOpen, setStudyView, setMaterialRequested, setHasIncorrectAttempt]);
 
   const solved = revealed || result?.correct === true;
+  function insertCue(word: string) {
+    const field = answerRef.current;
+    if (!field || solved) return;
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    const before = field.value.slice(0, start);
+    const after = field.value.slice(end);
+    const prefix = before && !/[\s([{]$/.test(before) ? " " : "";
+    const suffix = after && !/^[\s.,!?;:)\]}]/.test(after) ? " " : "";
+    field.setRangeText(prefix + word + suffix, start, end, "end");
+    field.focus();
+    const caret = start + prefix.length + word.length;
+    field.setSelectionRange(caret, caret);
+    setInput(field.value);
+    if (result) setResult(null);
+    setPraise("");
+  }
   const showBadges = arrange || solved;
   const showFormBadges = activePracticeMode !== "translate" || solved;
 
@@ -631,6 +654,7 @@ export function SentencePractice({
           )}
 
           {focused?.context && <p className="basics-context"><strong>{t({ en: "Context: ", id: "Konteks: " })}</strong>{focused.context}</p>}
+          <InsertCueContext.Provider value={arrange && !solved ? insertCue : undefined}>
           {focused ? <ClausePrompt seed={seed} instruction={focused.instruction} rows={focused.rows} /> : reason ? <ClausePrompt seed={seed} instruction={locale === "en"
             ? <>Connect the event and its reason using <strong lang="en">because</strong>.</>
             : <>Hubungkan kejadian dan alasannya dengan <strong lang="en">because</strong>.</>} rows={[
@@ -643,6 +667,7 @@ export function SentencePractice({
             <p className="note">{translation?.context ?? implicitContextCue(question, locale)}</p>
             <p className="note">Gunakan {question.mode === "nominal" ? "be" : question.verb?.base} sesuai konteks kalimat.</p>
           </section> : <PromptChips q={question} seed={seed} />}
+          </InsertCueContext.Provider>
 
           <div className="sentence-answer-block">
             <label className="sentence-answer-label" htmlFor="sentence-answer">{t({ en: "Your answer", id: "Jawaban Anda" })}</label>

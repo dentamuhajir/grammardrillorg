@@ -40,18 +40,53 @@ function LocaleSwitch() {
   const { toggleLocale } = useLocale();
   return createElement("button", { id: "test-locale", onClick: toggleLocale }, "Switch locale");
 }
-function mount(routeFocus?: "modals") {
+function mount(routeFocus?: "modals", textarea?: object) {
   let renderer!: ReactTestRenderer;
   act(() => { renderer = create(createElement(LocaleProvider, { initialLocale: "id", children: [
     createElement(LocaleSwitch, { key: "locale" }),
     createElement(SentencePractice, { key: "sentences", routeActive: true, routeFocus, onExplore() {} }),
-  ] })); });
+  ] }), { createNodeMock: element => element.type === "textarea" ? textarea ?? null : null }); });
   return renderer;
 }
 function rememberContext() {
   savePracticeMode("context");
   saveSentenceSettings({ filter: STARTER_SENTENCE_FILTER, generalFilter: STARTER_SENTENCE_FILTER, practiceMode: "context" });
 }
+
+test("tapping a mobile cue inserts at the selection and leaves the caret ready for a suffix", () => {
+  const restore = environment(false);
+  let renderer: ReactTestRenderer | undefined;
+  const field = {
+    value: "", selectionStart: 0, selectionEnd: 0, style: {}, scrollHeight: 40,
+    focus() {},
+    setRangeText(value: string, start: number, end: number) {
+      this.value = this.value.slice(0, start) + value + this.value.slice(end);
+    },
+    setSelectionRange(start: number, end: number) {
+      this.selectionStart = start;
+      this.selectionEnd = end;
+    },
+  };
+  try {
+    renderer = mount(undefined, field);
+    const chip = byClass(renderer, "chip").find(node => node.type === "button")!;
+    const word = text(chip);
+    for (const [draft, start, end, expected] of [
+      ["They", 4, 4, `They ${word}`],
+      ["They ", 5, 5, `They ${word}`],
+      ["They help.", 5, 5, `They ${word} help.`],
+      ["They run.", 5, 8, `They ${word}.`],
+    ] as const) {
+      type(renderer, draft);
+      field.value = draft;
+      field.setSelectionRange(start, end);
+      click(chip);
+      assert.equal(input(renderer).props.value, expected);
+      assert.equal(field.selectionStart, 5 + word.length);
+      assert.equal(field.selectionEnd, field.selectionStart);
+    }
+  } finally { if (renderer) act(() => renderer!.unmount()); restore(); }
+});
 function assertHidden(r: ReactTestRenderer) {
   assert.equal(badges(r, "tag-tense").length, 0);
   assert.equal(badges(r, "tag-mode").length, 0);
