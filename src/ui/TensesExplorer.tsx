@@ -646,7 +646,7 @@ export function TensesExplorer({
           <span className="filter-toggle-label">Tenses</span>
           <span className="filter-toggle-summary">{activeSummary}</span>
         </span>
-        <span className="filter-pill-action">{t({ en: "⚙ Edit", id: "⚙ Ubah" })}</span>
+        <span className="filter-pill-action">{t({ en: "Change", id: "Ubah" })}</span>
       </button>
     )}
     {source && source.tense !== initialExplorerQuestion(source).tense && <p className="note">

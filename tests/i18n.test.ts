@@ -117,7 +117,7 @@ test("invalid, stale and duplicate practice query values normalize without admit
   assert.equal(parseAppRoute("/articles?view=guide").needsNormalize, true);
 });
 
-test("About tells the creator's story in English with direct routes and Ko-fi support link", () => {
+test("About tells the creator's story in English with direct routes and SociaBuzz support link", () => {
   for (const locale of ["en", "id"] as const) {
     for (const base of ["/", "/grammar-app-quiz/"]) {
       const href = buildAppHref(locale, "about", base);
@@ -127,8 +127,8 @@ test("About tells the creator's story in English with direct routes and Ko-fi su
       assert.match(html, /private lessons/);
       assert.match(html, /bigger picture/);
       assert.match(html, /independent project/);
-      assert.match(html, /https:\/\/ko-fi\.com\/X2A02C00D2/);
-      assert.match(html, /Support me on Ko-fi/);
+      assert.match(html, /href="https:\/\/sociabuzz\.com\/dentamuhajir\/support"/);
+      assert.match(html, locale === "id" ? />Dukung Grammar Drill<\/a>/ : />Support Grammar Drill<\/a>/);
       assert.doesNotMatch(html, /Bahasa Indonesia/);
       assert.match(getRouteMeta(locale, "about").title, /Denta Muhajir/);
     }
@@ -138,8 +138,8 @@ test("About tells the creator's story in English with direct routes and Ko-fi su
     assert.ok(modal.includes(`<p>Built by ${CREATOR_NAME}</p>`));
     assert.ok(modal.includes('>Privacy Policy</a>'));
     assert.ok(modal.includes('>Contact</a>'));
-    assert.match(modal, /https:\/\/ko-fi\.com\/X2A02C00D2/);
-    assert.match(modal, /Support me on Ko-fi/);
+    assert.match(modal, /href="https:\/\/sociabuzz\.com\/dentamuhajir\/support"/);
+    assert.match(modal, locale === "id" ? />Dukung Grammar Drill<\/a>/ : />Support Grammar Drill<\/a>/);
     assert.match(modal, /Grammar Drill is free to use/);
     assert.ok(modal.includes(ABOUT_CONTENT.en.shortStory.slice(0, 30)));
     assert.equal(renderToStaticMarkup(createElement(AboutDialog, { open: false, onClose() {} })), "");
@@ -677,7 +677,7 @@ test("all playbook language maps and quiz kinds render in EN and ID without tran
       assert.ok(html.includes(`<span class="filter-toggle-summary">${escaped(playbook.title[locale])}</span>`), playbook.id);
       assert.ok(html.includes(locale === "en" ? "Guide" : "Panduan"));
       assert.ok(html.includes(locale === "en" ? "AI Practice" : "Latihan AI"));
-      assert.ok(html.includes(locale === "en" ? "Change" : "Ganti"));
+      assert.ok(html.includes(locale === "en" ? ">Change</span>" : ">Ubah</span>"));
       const chatLabel = locale === "en" ? "Practice in AI Chat" : "Latih Simulasi di Chat";
       assert.equal(html.includes(chatLabel), Boolean(playbook.roleplayStarterId), `${playbook.id}: optional chat button`);
       for (const situation of playbook.situations) {

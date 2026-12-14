@@ -605,7 +605,7 @@ export function SentencePractice({
           <span className="filter-toggle-label">{t({ en: "Practice settings", id: "Pengaturan latihan" })}</span>
           <span className="filter-toggle-summary">{fullSummary}</span>
         </span>
-        <span className="filter-pill-action">{t({ en: "Edit", id: "Ubah" })}</span>
+        <span className="filter-pill-action">{t({ en: "Change", id: "Ubah" })}</span>
       </button>}
       </div>
 

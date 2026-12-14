@@ -70,7 +70,7 @@ export const PRIVACY_CONTENT: Record<Locale, PrivacyCopy> = {
         id: "third-party-links",
         heading: "4. External Links & Support Platforms",
         paragraphs: [
-          "Grammar Drill may include links to external services such as Ko-fi, GitHub, or other learning resources. We are not responsible for the privacy practices or content of third-party websites; please review their respective privacy policies when visiting them.",
+          "Grammar Drill may include links to external services such as SociaBuzz, GitHub, or other learning resources. We are not responsible for the privacy practices or content of third-party websites; please review their respective privacy policies when visiting them.",
         ],
       },
       {
@@ -143,7 +143,7 @@ export const PRIVACY_CONTENT: Record<Locale, PrivacyCopy> = {
         id: "third-party-links",
         heading: "4. Tautan Eksternal & Platform Dukungan",
         paragraphs: [
-          "Grammar Drill dapat memuat tautan ke layanan eksternal seperti Ko-fi, GitHub, atau sumber belajar lainnya. Kami tidak bertanggung jawab atas kebijakan privasi atau konten situs pihak ketiga tersebut; silakan tinjau kebijakan privasi masing-masing situs saat mengunjunginya.",
+          "Grammar Drill dapat memuat tautan ke layanan eksternal seperti SociaBuzz, GitHub, atau sumber belajar lainnya. Kami tidak bertanggung jawab atas kebijakan privasi atau konten situs pihak ketiga tersebut; silakan tinjau kebijakan privasi masing-masing situs saat mengunjunginya.",
         ],
       },
       {

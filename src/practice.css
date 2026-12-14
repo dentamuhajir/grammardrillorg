@@ -122,7 +122,7 @@
 .practice-redesign .show-answer-action:hover { background: transparent; text-decoration: underline; }
 .practice-redesign .show-answer-action:active { transform: none; box-shadow: none; }
 .practice-redesign .filter-pill-bar { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
-.practice-redesign .filter-pill-action { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; box-shadow: none; }
+
 .practice-redesign .sheet-panel { background: var(--surface); border: 1px solid var(--line); box-shadow: 0 -8px 28px #0002; }
 .practice-redesign .sheet-header { border-bottom: 1px solid var(--line); }
 .practice-redesign .sheet-close { border: 0; border-radius: 50%; background: var(--surface-alt); color: var(--ink); box-shadow: none; }

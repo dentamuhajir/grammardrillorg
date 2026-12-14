@@ -488,6 +488,20 @@ textarea::placeholder {
   box-shadow: 0 5px 0 -2px var(--blue-btn-lip), 0 5px 0 0 var(--shadow);
 }
 
+/* Compact selection controls in the practice, tense and playbook headers. */
+:is(.practice-redesign, .page-explorer, .page-playbooks) .filter-pill-action {
+  margin: 0;
+  padding: .4rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  box-shadow: none;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 /* ---- card ---- */
 .card {
   background: transparent;

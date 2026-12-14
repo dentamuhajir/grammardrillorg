@@ -81,7 +81,7 @@
 .page-explorer .tenses-comp-badge { font-size: .7rem; font-weight: 500; }
 .page-explorer .tenses-comp-sentence { font-size: .85rem; font-weight: 600; line-height: 1.65; }
 .page-explorer .filter-pill-bar { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
-.page-explorer .filter-pill-action { background: var(--surface-alt); border: 0; color: var(--ink); border-radius: 9px; box-shadow: none; }
+
 .page.page-explorer .explorer-mobile-tabs { background: var(--surface-alt); border: 0; border-radius: 999px; padding: .25rem; }
 .page.page-explorer .explorer-mobile-tab { border: 0; border-radius: 999px; font-weight: 500; }
 .page.page-explorer .explorer-mobile-tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px #0002; }

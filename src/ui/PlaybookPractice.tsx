@@ -693,7 +693,7 @@ export function PlaybookPractice({
           <span className="filter-toggle-label">Playbook</span>
           <span className="filter-toggle-summary">{t(playbook.title)}</span>
         </span>
-        <span className="filter-pill-action">{t({ en: "Change", id: "Ganti" })}</span>
+        <span className="filter-pill-action">{t({ en: "Change", id: "Ubah" })}</span>
       </button>
 
       <header className="playbook-mobile-intro">
