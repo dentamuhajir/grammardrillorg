@@ -15,6 +15,7 @@ const bundled = await build({
     contents: `
       import {
         buildAppHref,
+        getCanonicalRoute,
         PLAYBOOK_SLUGS,
         SENTENCE_FOCUSES,
         TENSE_SLUGS,
@@ -24,6 +25,9 @@ const bundled = await build({
       export function collectRoutePairs(base) {
         const pairs = [];
         const add = (mode, detail, priority, changefreq) => {
+          // Only list indexable pages: skip routes whose canonical lives elsewhere.
+          const target = getCanonicalRoute(mode, detail);
+          if (target.mode !== mode || target.detail !== detail) return;
           pairs.push({
             en: buildAppHref("en", mode, base, detail),
             id: buildAppHref("id", mode, base, detail),

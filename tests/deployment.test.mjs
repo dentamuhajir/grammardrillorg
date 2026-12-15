@@ -26,3 +26,13 @@ test("SPA fallback leaves API endpoints and asset misses to their normal handler
   }
   assert.equal(config.outputDirectory, "dist");
 });
+
+test("Vercel serves one URL per page and keeps *.vercel.app hosts out of the index", () => {
+  assert.equal(config.trailingSlash, false);
+  const noindex = config.headers.find(rule => rule.has?.some(condition => condition.type === "host"));
+  assert.ok(noindex, "host-scoped header rule");
+  const hostPattern = new RegExp(`^${noindex.has[0].value}$`);
+  assert.match("grammar-app-quiz.vercel.app", hostPattern);
+  assert.doesNotMatch("www.grammardrill.org", hostPattern);
+  assert.deepEqual(noindex.headers, [{ key: "X-Robots-Tag", value: "noindex" }]);
+});

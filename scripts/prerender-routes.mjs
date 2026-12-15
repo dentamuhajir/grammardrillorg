@@ -25,6 +25,7 @@ const bundled = await build({
       import {
         buildAppHref,
         buildAppPath,
+        getCanonicalRoute,
         getRouteMeta,
         getRouteStructuredData,
         PLAYBOOK_SLUGS,
@@ -262,8 +263,10 @@ const bundled = await build({
           if (seenPaths.has(enPath)) continue;
           seenPaths.add(enPath);
 
-          const enHref = buildAppHref("en", spec.mode, base, spec.detail);
-          const idHref = buildAppHref("id", spec.mode, base, spec.detail);
+          // Sentence-builder pages point to their topic's fill-in page as canonical.
+          const target = getCanonicalRoute(spec.mode, spec.detail);
+          const enHref = buildAppHref("en", target.mode, base, target.detail);
+          const idHref = buildAppHref("id", target.mode, base, target.detail);
           const enUrl = new URL(enHref, origin).href;
           const idUrl = new URL(idHref, origin).href;
 

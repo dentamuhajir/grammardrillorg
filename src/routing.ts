@@ -8,7 +8,7 @@ import {
   type PRACTICE_LABELS,
 } from "./grammar/labels";
 import { getSentenceFocusGroups, SENTENCE_FOCUS_GROUPS } from "./grammar/sentenceSettings";
-import type { LegacySentenceFocus } from "./grammar/topicCatalog";
+import { SENTENCE_TOPIC_BINDINGS, type LegacySentenceFocus } from "./grammar/topicCatalog";
 import { getTenseGuide } from "./grammar/tenseGuides";
 import type { Tense } from "./grammar/types";
 import type { PlaybookId } from "./grammar/playbooks";
@@ -354,6 +354,18 @@ export function buildAppHref(
   return appPath === "/" ? normalizedBase : `${normalizedBase}${appPath.slice(1)}`;
 }
 
+/**
+ * The route search engines should index for a page. Sentence-builder pages reuse
+ * their topic guide, so the topic's fill-in page is canonical to avoid duplicates.
+ */
+export function getCanonicalRoute(mode: PracticeMode, detail?: RouteDetail): { mode: PracticeMode; detail?: RouteDetail } {
+  if (mode === "sentences" && typeof detail === "string" && Object.prototype.hasOwnProperty.call(SENTENCE_TOPIC_BINDINGS, detail)) {
+    const topicId = SENTENCE_TOPIC_BINDINGS[detail as LegacySentenceFocus].topicId;
+    if (isBasicsTopicId(topicId)) return { mode: "basics", detail: topicId };
+  }
+  return detail ? { mode, detail } : { mode };
+}
+
 export function getAppBase(): string {
   const env = (import.meta as { env?: { BASE_URL?: string } }).env;
   return normalizeBase(env?.BASE_URL ?? "/");
@@ -570,7 +582,8 @@ export function applyRouteMeta(locale: Locale, mode: PracticeMode, detail?: Rout
   const base = getAppBase();
   const origin = base === "/" ? CANONICAL_ORIGIN : (window.location.origin || CANONICAL_ORIGIN);
   const siteUrl = new URL(base, origin).href;
-  const absolute = (targetLocale: Locale) => new URL(buildAppHref(targetLocale, mode, base, detail), origin).href;
+  const canonicalRoute = getCanonicalRoute(mode, detail);
+  const absolute = (targetLocale: Locale) => new URL(buildAppHref(targetLocale, canonicalRoute.mode, base, canonicalRoute.detail), origin).href;
   const pageUrl = absolute(locale);
   const upsertLink = (selector: string, attributes: Record<string, string>) => {
     let element = document.querySelector<HTMLLinkElement>(selector);

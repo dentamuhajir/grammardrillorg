@@ -21,6 +21,7 @@ import {
   buildAppPath,
   FOCUS_SLUGS,
   getRouteMeta,
+  getCanonicalRoute,
   parseAppRoute,
   PLAYBOOK_SLUGS,
   isPlaybookId,
@@ -800,4 +801,17 @@ test("playbook navigation preserves the detail across locale changes, reloads, a
     if (previousWindow) Object.defineProperty(globalThis, "window", previousWindow);
     else Reflect.deleteProperty(globalThis, "window");
   }
+});
+
+test("sentence-builder pages declare their topic fill-in page as the SEO canonical", () => {
+  assert.deepEqual(getCanonicalRoute("sentences", "conditionals"), { mode: "basics", detail: "conditionals" });
+  assert.deepEqual(getCanonicalRoute("sentences", "frequencyAdverbs"), { mode: "basics", detail: "adjectives" });
+  for (const focus of SENTENCE_FOCUSES) {
+    assert.equal(getCanonicalRoute("sentences", focus).mode, "basics", focus);
+  }
+  // Pages without a duplicate stay self-canonical.
+  assert.deepEqual(getCanonicalRoute("sentences"), { mode: "sentences" });
+  assert.deepEqual(getCanonicalRoute("sentences", "mixed"), { mode: "sentences", detail: "mixed" });
+  assert.deepEqual(getCanonicalRoute("basics", "articles"), { mode: "basics", detail: "articles" });
+  assert.deepEqual(getCanonicalRoute("explorer", "presentPerfect"), { mode: "explorer", detail: "presentPerfect" });
 });
