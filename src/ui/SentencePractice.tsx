@@ -53,6 +53,7 @@ import { sentencePracticeKey, usePracticeProgress, usePracticeQuestionKey, usePr
 import { useLocale } from "../i18n/LocaleContext";
 import type { Locale } from "../i18n";
 import type { PracticeRouteOptions } from "../practiceRoutes";
+import { combinedSentenceCount } from "../grammar/combinedPatterns";
 
 const SHUFFLE_KEY = "grammar-drill.shuffle-sentence-cues.v1";
 type RememberedSettings = SentenceSettings & { generalPracticeMode: SentencePracticeMode };
@@ -184,12 +185,16 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   const en = locale === "en";
   const formsText = en ? `${f.forms.length} ${f.forms.length === 1 ? "form" : "forms"}` : `${f.forms.length} bentuk`;
   const allPatterns = en ? "All patterns" : "Semua pola";
+  if (f.focus === "combined") {
+    const count = combinedSentenceCount.toLocaleString(locale);
+    return en ? `Combined patterns · Automatic · ${count} sentences` : `Gabungan Pola · Otomatis · ${count} kalimat`;
+  }
   if (f.focus === "mixed") {
     const level = f.mixedLevel ?? "all";
     const count = focusesForMixedLevel(level).length;
-    if (level === "all") return en ? `Mixed · ${count} topics (Build sentences)` : `Campuran · ${count} topik (Susun kalimat)`;
+    if (level === "all") return en ? `Topic shuffle · ${count} topics (Build sentences)` : `Acak Topik · ${count} topik (Susun kalimat)`;
     const label = mixedTopicLevelInfo(level).label[locale];
-    return en ? `Mixed · ${label} (${count} topics)` : `Campuran · ${label} (${count} topik)`;
+    return en ? `Topic shuffle · ${label} (${count} topics)` : `Acak Topik · ${label} (${count} topik)`;
   }
   if (f.focus === "passiveVoice") return `Passive Voice · ${passiveVoicePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "inversion") return `Inversion & Emphasis · ${f.focusPattern === "negativeAdverbial" ? "Never / Rarely / Seldom" : f.focusPattern === "notOnly" ? "Not only … but also" : f.focusPattern === "cleftEmphasis" ? "It-cleft" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
@@ -329,7 +334,7 @@ export function SentencePractice({
   const arrange = activePracticeMode === "arrange";
   const hasWordCues = activePracticeMode !== "translate";
   const questionSeed = source.seed;
-  const seed = hasWordCues && shuffle ? questionSeed : undefined;
+  const seed = hasWordCues && shuffle && filter.focus !== "combined" ? questionSeed : undefined;
   const [hasIncorrectAttempt, setHasIncorrectAttempt] = usePracticeState(scope, "attempted", false);
   const answerRef = useAutoResizeTextarea(input);
   const relative = question.relativeClause;
@@ -456,7 +461,7 @@ export function SentencePractice({
   const activeGuidePattern = activeFocus === "modals"
     ? (filter.modalPattern ?? (solved ? question.focused?.pattern : undefined))
     : (filter.focusPattern ?? (solved ? (question.focused?.pattern ?? relative?.pronoun) : undefined));
-  const activeGuideRuleIndices = focusGuide && activeFocus && activeFocus !== "mixed"
+  const activeGuideRuleIndices = focusGuide && activeFocus && activeFocus !== "mixed" && activeFocus !== "combined"
     ? matchingGuideRuleIndices(activeFocus, activeGuidePattern, focusGuide.rules)
     : [];
   const guideScrollKey = `${activeFocus ?? ""}:${activeGuidePattern ?? ""}:${materialOpen ? 1 : 0}:${studyOpen ? 1 : 0}:${studyView}`;
@@ -653,6 +658,10 @@ export function SentencePractice({
             </p>
           )}
 
+          {question.combinedPatterns && (solved || (result && !result.empty) ? <p className="basics-context"><strong>{question.combinedPatterns.join(" · ")}</strong></p> : <details key={question.answer} className="basics-context">
+            <summary>{t({ en: "Show patterns", id: "Lihat pola" })}</summary>
+            <p>{question.combinedPatterns.join(" · ")}</p>
+          </details>)}
           {focused?.context && <p className="basics-context"><strong>{t({ en: "Context: ", id: "Konteks: " })}</strong>{focused.context}</p>}
           <InsertCueContext.Provider value={arrange && !solved ? insertCue : undefined}>
           {focused ? <ClausePrompt seed={seed} instruction={focused.instruction} rows={focused.rows} /> : reason ? <ClausePrompt seed={seed} instruction={locale === "en"
@@ -764,6 +773,7 @@ export function SentencePractice({
             <div ref={feedbackRef} className="feedback feedback-bad" role="status">
               <strong className="feedback-title">{t({ en: "Not quite — try again.", id: "Belum tepat — coba lagi." })}</strong>
               <DiffView diff={result.diff} />
+              {question.combinedPatterns && <p>{focused?.explanation}</p>}
             </div>
           )}
 

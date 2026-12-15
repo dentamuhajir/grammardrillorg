@@ -7,17 +7,19 @@ import { getSentenceFocusGroups } from "../grammar/sentenceSettings";
 import { useLocale } from "../i18n/LocaleContext";
 
 export type GrammarPracticeSelection =
+  | { entry: "combined" }
   | { entry: "tensePractice" }
   | { entry: "mixedTopics"; exercise?: "cloze" | "arrange" }
   | { entry: "topic"; topicId: GrammarTopicId; exercise: "cloze" | "arrange" };
 
 /** Shared topic navigation. Each choice still opens an existing exercise provider. */
-export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, mixedLevel = "all", onMixedLevel, onGeneralTopic, tenseOptions }: {
+export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, onCombined, mixedLevel = "all", onMixedLevel, onGeneralTopic, tenseOptions }: {
   selection: GrammarPracticeSelection;
   query?: string;
   onTensePractice: () => void;
   onCloze: (topic: BasicsFilter) => void;
   onArrange: (focus: LegacySentenceFocus) => void;
+  onCombined: () => void;
   onMixedArrange?: () => void;
   mixedLevel?: MixedTopicLevel;
   onMixedLevel?: (level: MixedTopicLevel) => void;
@@ -36,13 +38,13 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
       .some(value => value.toLowerCase().includes(normalized));
   const groups = GRAMMAR_TOPIC_CATEGORIES.map(group => ({ ...group,
     topics: group.topics.filter(topic => matches(topic, group.label[locale])) })).filter(group => group.topics.length);
-  const entries = (["tensePractice", "mixedTopics"] as const).filter(entry => !normalized ||
+  const entries = (["tensePractice", "mixedTopics", "combined"] as const).filter(entry => !normalized ||
     [GRAMMAR_PRACTICE_ENTRIES[entry].label[locale], entry, entry === "tensePractice" ? "general" : "all"]
       .some(value => value.toLowerCase().includes(normalized)));
 
   function chooseTopic(topic: GrammarTopicId) {
     const focus = getGrammarTopic(topic).sentenceFocuses[0];
-    const preferArrange = selection.entry === "tensePractice"
+    const preferArrange = selection.entry === "tensePractice" || selection.entry === "combined"
       || selection.entry === "mixedTopics" && selection.exercise === "arrange"
       || selection.entry === "topic" && selection.exercise === "arrange";
     if (focus && preferArrange) onArrange(focus);
@@ -53,11 +55,12 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
     {entries.length > 0 && <fieldset className="sentence-filter-group grammar-practice-entries">
       <legend className="topics-nav-legend">{t({ en: "Practice", id: "Latihan" })}</legend>
       {entries.map(entry => <label key={entry} className="sentence-compact-choice topics-nav-choice">
-        <input type="radio" name={name} value={entry === "tensePractice" ? "general" : "all"}
-          checked={selection.entry === entry} onChange={() => entry === "tensePractice" ? onTensePractice() : (onMixedArrange ? onMixedArrange() : onCloze("all"))} />
+        <input type="radio" name={name} value={entry === "tensePractice" ? "general" : entry === "combined" ? "combined" : "all"}
+          checked={selection.entry === entry} onChange={() => entry === "tensePractice" ? onTensePractice() : entry === "combined" ? onCombined() : (onMixedArrange ? onMixedArrange() : onCloze("all"))} />
         <span className="topics-nav-text"><strong>{GRAMMAR_PRACTICE_ENTRIES[entry].label[locale]}</strong>
           <small>{entry === "tensePractice"
             ? t({ en: "Build sentences by tense and form", id: "Susun kalimat berdasarkan tense dan bentuk" })
+            : entry === "combined" ? t({ en: "Use two patterns in one sentence", id: "Gunakan dua pola dalam satu kalimat" })
             : t({ en: "Build sentences (24 topics) & fill-in (28 topics)", id: "Susun kalimat (24 topik) & isian (28 topik)" })}</small>
         </span>
       </label>)}

@@ -186,4 +186,5 @@ export interface Question {
   rare?: boolean;
   /** Source topic focus when generated inside Mixed Build Sentences. */
   mixedFocus?: string;
+  combinedPatterns?: [string, string];
 }

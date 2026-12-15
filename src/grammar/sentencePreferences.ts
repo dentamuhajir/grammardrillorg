@@ -20,10 +20,11 @@ export interface SentenceSettings {
 const modes = ["verbal", "nominal", "passive"] as const;
 const forms = ["positive", "negative", "yesNoQuestion", "whQuestion"] as const;
 const practiceModes = ["arrange", "context", "translate"] as const;
-const focuses = [...SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value)), "mixed" as const];
+const focuses = [...SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value)), "mixed" as const, "combined" as const];
 const patternValues = (items: readonly { value: string }[]) => items.map(item => item.value);
 const patterns: Record<NonNullable<MultiQuizFilter["focus"]>, readonly string[]> = {
   mixed: [],
+  combined: [],
   passiveVoice: patternValues(FOCUS_PATTERNS.passiveVoice),
   inversion: patternValues(FOCUS_PATTERNS.inversion),
   nounClauses: patternValues(FOCUS_PATTERNS.nounClauses),

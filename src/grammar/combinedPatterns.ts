@@ -1,0 +1,171 @@
+﻿import { SUBJECTS } from "./data/subjects";
+import { gerundVerb } from "./gerundSentenceData";
+import type { Question, Subject } from "./types";
+
+interface Exercise {
+  subject: Subject;
+  cues: string[];
+  words: string[];
+  patterns: [string, string];
+  explanation: { id: string; en: string };
+}
+
+interface Family {
+  tense: Question["tense"];
+  mode: Question["mode"];
+  form: Question["form"];
+  size: number;
+  build(index: number): Exercise;
+}
+
+// Store the vocabulary choices. Build only the sentence the learner is about to see.
+function family<S, P>(
+  tense: Family["tense"], mode: Family["mode"], form: Family["form"],
+  subjects: S[], predicates: P[], build: (subject: S, predicate: P) => Exercise,
+): Family {
+  return {
+    tense, mode, form, size: subjects.length * predicates.length,
+    build: index => build(subjects[Math.floor(index / predicates.length)], predicates[index % predicates.length]),
+  };
+}
+
+const subjectNames = ["I", "you", "we", "they", "he", "she", "Emma", "James", "my brother", "my parents", "the students", "the teacher"];
+const people = SUBJECTS.filter(subject => subjectNames.includes(subject.text));
+const activities = [
+  ["speak", "English"], ["write", "emails"], ["read", "aloud"], ["swim", ""],
+  ["paint", "landscapes"], ["draw", "portraits"], ["play", "the piano"], ["cook", "rice"],
+  ["ride", "a bicycle"], ["solve", "puzzles"], ["catch", "a ball"], ["throw", "a ball"],
+  ["make", "bread"], ["explain", "ideas"], ["read", ""], ["paint", ""],
+].map(([base, object]) => ({ verb: gerundVerb(base), object }));
+
+// Each object is paired only with actions that make sense for that object.
+const passiveVocabulary = [
+  { nouns: ["form", "contract"], verbs: ["sign", "send", "check", "return", "submit"] },
+  { nouns: ["bridge", "house"], verbs: ["build", "repair", "design", "paint"] },
+  { nouns: ["bicycle", "car"], verbs: ["repair", "wash", "sell", "return"] },
+  { nouns: ["letter", "invitation"], verbs: ["write", "send", "deliver", "read"] },
+].flatMap(({ nouns, verbs }) => nouns.flatMap(noun => [false, true].flatMap(plural => {
+  const subject: Subject = { text: "the " + noun + (plural ? "s" : ""), person: 3, number: plural ? "plural" : "singular", entity: "thing" };
+  return verbs.map(base => ({ subject, verb: gerundVerb(base) }));
+})));
+
+const modals = ["should", "can", "must"];
+const whActions = [
+  ["where", "meet"], ["when", "meet"], ["when", "leave"], ["where", "wait"],
+  ["when", "start"], ["how", "prepare"], ["when", "return"], ["where", "study"],
+].map(([wh, base]) => ({ wh, base }));
+
+const families = [
+  family("presentSimple", "verbal", "positive", people,
+    ["need", "want", "plan"].flatMap(main => ["practice", "keep"].flatMap(link => activities.map(activity => ({ main, link, activity })))),
+    (subject, { main, link, activity: { verb, object } }) => {
+      const finite = subject.person === 3 && subject.number === "singular" ? gerundVerb(main).thirdSingular : main;
+      return {
+        subject, cues: [subject.text, main, link, verb.base, object], words: [subject.text, finite, "to", link, verb.ing, object],
+        patterns: [main + " + to + verb", link + " + verb-ing"],
+        explanation: {
+          id: `${finite} diikuti to ${link}. Kegiatan setelah ${link} memakai bentuk ${verb.ing}.`,
+          en: `${finite} takes to ${link}. The activity after ${link} takes the form ${verb.ing}.`,
+        },
+      };
+    }),
+  family("presentSimple", "verbal", "positive", people,
+    modals.flatMap(modal => ["keep", "practice"].flatMap(link => {
+      const choices = link === "keep" ? [...activities, { verb: gerundVerb("practice"), object: "" }] : activities;
+      return choices.map(activity => ({ modal, link, activity }));
+    })),
+    (subject, { modal, link, activity: { verb, object } }) => ({
+      subject, cues: [subject.text, modal, link, verb.base, object], words: [subject.text, modal, link, verb.ing, object],
+      patterns: [modal + " + verb", link + " + verb-ing"],
+      explanation: {
+        id: `Setelah ${modal}, gunakan bentuk dasar ${link}. Setelah ${link}, gunakan ${verb.ing}.`,
+        en: `Use the base form ${link} after ${modal}. Follow ${link} with ${verb.ing}.`,
+      },
+    })),
+  family("presentSimple", "passive", "positive", passiveVocabulary, modals, ({ subject, verb }, modal) => ({
+    subject, cues: [subject.text, modal, "be", verb.base], words: [subject.text, modal, "be", verb.participle],
+    patterns: [modal + " + verb", "be + past participle"],
+    explanation: {
+      id: `Setelah ${modal}, gunakan be. Subjek menerima tindakan, sehingga ${verb.base} menjadi ${verb.participle}.`,
+      en: `Use be after ${modal}. The subject receives the action, so use the past participle ${verb.participle}.`,
+    },
+  })),
+  family("presentSimple", "verbal", "whQuestion", people,
+    modals.flatMap(modal => whActions.map(action => ({ modal, ...action }))),
+    (subject, { modal, wh, base }) => {
+      const words = [wh, modal, subject.text, base];
+      if (base === "meet" && subject.number === "singular") words.push("the team");
+      return {
+        subject, cues: words, words,
+        patterns: ["WH + modal + subject", modal + " + verb"],
+        explanation: {
+          id: `Mulai dengan ${wh}, lalu letakkan ${modal} sebelum subjek ${subject.text}. Gunakan bentuk dasar ${base}.`,
+          en: `Start with ${wh}, then place ${modal} before the subject ${subject.text}. Use the base form ${base}.`,
+        },
+      };
+    }),
+  family("pastSimple", "passive", "whQuestion", passiveVocabulary, ["when", "how", "why"], ({ subject, verb }, wh) => {
+    const be = subject.number === "plural" ? "were" : "was";
+    return {
+      subject, cues: [wh, "be", subject.text, verb.base], words: [wh, be, subject.text, verb.participle],
+      patterns: ["WH + be + subject", "be + past participle"],
+      explanation: {
+        id: `Letakkan ${be} sebelum ${subject.text}. Setelah subjek, gunakan past participle ${verb.participle}.`,
+        en: `Place ${be} before ${subject.text}. Follow the subject with the past participle ${verb.participle}.`,
+      },
+    };
+  }),
+  family("pastSimple", "verbal", "positive", people,
+    ["enjoy", "practice"].flatMap(link => activities.map(activity => ({ link, activity }))),
+    (subject, { link, activity: { verb, object } }) => ({
+      subject, cues: [subject.text, "used to", link, verb.base, object], words: [subject.text, "used to", link, verb.ing, object],
+      patterns: ["used to + verb", link + " + verb-ing"],
+      explanation: {
+        id: `Used to diikuti bentuk dasar ${link} untuk menyatakan kebiasaan dahulu. Setelah ${link}, gunakan ${verb.ing}.`,
+        en: `Used to takes the base form ${link} for a past habit. Follow ${link} with ${verb.ing}.`,
+      },
+    })),
+];
+
+export const combinedSentenceCount = families.reduce((sum, group) => sum + group.size, 0);
+
+function draw<T>(bag: T[]): T {
+  const index = Math.floor(Math.random() * bag.length);
+  const value = bag[index];
+  bag[index] = bag[bag.length - 1];
+  bag.pop();
+  return value;
+}
+
+export function createCombinedPatternCycle(): () => Question {
+  let bags: number[][] = [];
+  let round: number[] = [];
+  return () => {
+    if (!round.length) {
+      if (!bags.some(bag => bag.length)) bags = families.map(group => Array.from({ length: group.size }, (_, i) => i));
+      round = bags.flatMap((bag, i) => bag.length ? [i] : []);
+    }
+    const familyIndex = draw(round);
+    const group = families[familyIndex];
+    const { subject, cues, words, patterns, explanation } = group.build(draw(bags[familyIndex]));
+    const statement = words.filter(Boolean).join(" ");
+    const question = group.form === "whQuestion";
+    const answer = statement[0].toUpperCase() + statement.slice(1) + (question ? "?" : ".");
+    const british = answer.replace(/\bpractice\b/g, "practise").replace(/\bpracticing\b/g, "practising");
+    const past = group.tense === "pastSimple";
+    return {
+      subject, tense: group.tense, mode: group.mode, form: group.form, answer, combinedPatterns: patterns,
+      focused: {
+        label: "Gabungan Pola", instruction: "Susun kalimat dari bahan yang berurutan. Sesuaikan bentuk kata kerjanya.",
+        rows: [{ label: "Petunjuk kata", detail: [question ? "Pertanyaan langsung" : "Pernyataan", past ? "Masa lampau" : "Situasi sekarang"].join(" · "),
+          cues: { verb: "", parts: cues.filter(Boolean).map(text => ({ text, role: "cue" })) } }],
+        alternatives: british === answer ? [] : [british], explanation: explanation.id,
+        en: {
+          label: "Combined patterns", instruction: "Build a sentence from the ordered cues. Use the appropriate verb forms.",
+          rows: [{ label: "Word cues", detail: [question ? "Direct question" : "Statement", past ? "Past" : "Current situation"].join(" · ") }],
+          explanation: explanation.en,
+        },
+      },
+    };
+  };
+}

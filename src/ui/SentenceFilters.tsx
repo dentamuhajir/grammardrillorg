@@ -100,7 +100,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const articleFocus = mode === "arrange" && draft.focus === "articles";
   const pluralFocus = mode === "arrange" && draft.focus === "plurals";
   const pronounFocus = mode === "arrange" && draft.focus === "pronouns";
-  const mixedFocus = mode === "arrange" && draft.focus === "mixed";
+  const mixedFocus = mode === "arrange" && (draft.focus === "mixed" || draft.focus === "combined");
   const passiveVoiceFocus = mode === "arrange" && draft.focus === "passiveVoice";
   const inversionFocus = mode === "arrange" && draft.focus === "inversion";
   const nounClauseFocus = mode === "arrange" && draft.focus === "nounClauses";
@@ -239,14 +239,15 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         </div>
         <GrammarPracticePicker
           query={topicQuery}
-          selection={draft.focus === "mixed"
+          selection={draft.focus === "combined" ? { entry: "combined" } : draft.focus === "mixed"
             ? { entry: "mixedTopics", exercise: "arrange" }
             : draft.focus
               ? { entry: "topic", topicId: topicForSentenceFocus(draft.focus), exercise: "arrange" }
               : { entry: "tensePractice" }}
           onTensePractice={() => chooseFocus(undefined)}
           onArrange={chooseFocus}
-          onMixedArrange={() => chooseFocus("mixed")}
+          onCombined={() => chooseFocus("combined")}
+            onMixedArrange={() => chooseFocus("mixed")}
           mixedLevel={draft.mixedLevel ?? "all"}
           onMixedLevel={mixedLevel => setDraft({ ...draft, mixedLevel })}
           onGeneralTopic={topic => {
