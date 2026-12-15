@@ -1,3 +1,4 @@
+import { CombinedSettings } from "./CombinedSettings";
 import { copySentenceFilter, getSentenceFocusGroups, getSentencePresets, matchingSentencePreset, selectGerundSettings, selectGeneralTopic, selectSentenceFocus, STARTER_SENTENCE_FILTER } from "../grammar/sentenceSettings";
 import { passiveVoiceFormsForPattern, passiveVoiceTensesForPattern } from "../grammar/passiveVoiceSentences";
 import { inversionTensesForPattern } from "../grammar/inversionSentences";
@@ -100,7 +101,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   const articleFocus = mode === "arrange" && draft.focus === "articles";
   const pluralFocus = mode === "arrange" && draft.focus === "plurals";
   const pronounFocus = mode === "arrange" && draft.focus === "pronouns";
-  const mixedFocus = mode === "arrange" && draft.focus === "mixed";
+  const mixedFocus = mode === "arrange" && (draft.focus === "mixed" || draft.focus === "combined");
   const passiveVoiceFocus = mode === "arrange" && draft.focus === "passiveVoice";
   const inversionFocus = mode === "arrange" && draft.focus === "inversion";
   const nounClauseFocus = mode === "arrange" && draft.focus === "nounClauses";
@@ -239,14 +240,15 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
         </div>
         <GrammarPracticePicker
           query={topicQuery}
-          selection={draft.focus === "mixed"
+          selection={draft.focus === "combined" ? { entry: "combined" } : draft.focus === "mixed"
             ? { entry: "mixedTopics", exercise: "arrange" }
             : draft.focus
               ? { entry: "topic", topicId: topicForSentenceFocus(draft.focus), exercise: "arrange" }
               : { entry: "tensePractice" }}
           onTensePractice={() => chooseFocus(undefined)}
           onArrange={chooseFocus}
-          onMixedArrange={() => chooseFocus("mixed")}
+          onCombined={() => chooseFocus("combined")}
+            onMixedArrange={() => chooseFocus("mixed")}
           mixedLevel={draft.mixedLevel ?? "all"}
           onMixedLevel={mixedLevel => setDraft({ ...draft, mixedLevel })}
           onGeneralTopic={topic => {
@@ -256,6 +258,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
           onCloze={topic => { onClose(); if (onOpenTopic) onOpenTopic(topic); else openClozePractice(locale, topic); }}
         /></>}
       </fieldset>}
+      {draft.focus === "combined" && <CombinedSettings selection={draft.combined} onChange={combined => setDraft({ ...draft, combined })} />}
       {draft.focus === "relativeClause" && <fieldset className="sentence-filter-group content-swap-enter">
         <legend>{t({ en: "Relative clause pattern", id: "Pola relative clause" })}</legend>
         {draft.focus === "relativeClause" && <small>{t({ en: "Selected tenses apply to the main clause.", id: "Tense yang dipilih berlaku untuk kalimat utama." })}</small>}

@@ -75,7 +75,7 @@ export const TOPIC_SLUGS: Record<BasicsTopic, string> = Object.fromEntries(
 export const SENTENCE_FOCUSES: LegacySentenceFocus[] = SENTENCE_FOCUS_GROUPS.flatMap((group) =>
   group.items
     .map((item) => item.value)
-    .filter((value): value is LegacySentenceFocus => value !== undefined && value !== "mixed"),
+    .filter((value): value is LegacySentenceFocus => value !== undefined && value !== "mixed" && value !== "combined"),
 );
 
 export const FOCUS_SLUGS: Record<LegacySentenceFocus, string> = Object.fromEntries(
@@ -120,7 +120,7 @@ export function isBasicsTopicId(value: unknown): value is BasicsTopic {
 }
 
 export function isSentenceFocusId(value: unknown): value is SentenceFocus {
-  return value === "mixed" || typeof value === "string" && Object.prototype.hasOwnProperty.call(FOCUS_SLUGS, value);
+  return value === "combined" || value === "mixed" || typeof value === "string" && Object.prototype.hasOwnProperty.call(FOCUS_SLUGS, value);
 }
 
 export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description: LocalizedText }> = {
@@ -446,15 +446,18 @@ export function getRouteMeta(
         };
   }
 
+  if (mode === "sentences" && detail === "combined") return locale === "en"
+    ? { title: "Combined patterns | Grammar Drill", description: "Build sentences with two grammar patterns at a time." }
+    : { title: "Gabungan Pola | Grammar Drill", description: "Susun kalimat dengan dua pola grammar sekaligus." };
   if (mode === "sentences" && detail === "mixed") {
     return locale === "en"
       ? {
-          title: "Mixed Topics — Sentence Practice | Grammar Drill",
-          description: "Random sentence-building practice across 23 English grammar topics on Grammar Drill.",
+          title: "Topic Shuffle — Sentence Practice | Grammar Drill",
+          description: "Random sentence-building practice across 24 English grammar topics on Grammar Drill.",
         }
       : {
-          title: "Campuran Topik — Susun Kalimat | Grammar Drill",
-          description: "Latihan susun kalimat acak lintas 23 topik grammar bahasa Inggris di Grammar Drill.",
+          title: "Acak Topik — Susun Kalimat | Grammar Drill",
+          description: "Latihan susun kalimat acak lintas 24 topik grammar bahasa Inggris di Grammar Drill.",
         };
   }
 
@@ -524,8 +527,10 @@ export function getRouteStructuredData(
       .flatMap((group) => group.items)
       .find((item) => item.value === detail);
     breadcrumbs.push({ name: hubLabel, url: toUrl("sentences") });
-    if (detail === "mixed") {
-      breadcrumbs.push({ name: locale === "en" ? "Mixed topics" : "Campuran Topik", url: pageUrl });
+    if (detail === "combined") {
+      breadcrumbs.push({ name: locale === "en" ? "Combined patterns" : "Gabungan Pola", url: pageUrl });
+    } else if (detail === "mixed") {
+      breadcrumbs.push({ name: locale === "en" ? "Topic shuffle" : "Acak Topik", url: pageUrl });
     } else if (focusItem) {
       breadcrumbs.push({ name: focusItem.label, url: pageUrl });
     }

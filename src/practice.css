@@ -273,3 +273,13 @@
   .practice-redesign .sentence-settings-panel .topics-nav-choice:has(input:checked) { background: var(--brand-soft); color: var(--ink); }
   .practice-redesign .qa-composer-tools { flex-wrap: wrap; }
 }
+.combined-settings label {
+  display: grid;
+  gap: .35rem;
+  margin-block: .65rem;
+}
+
+.combined-settings select {
+  width: 100%;
+  min-height: 2.5rem;
+}

@@ -1,4 +1,5 @@
 import { buildPassiveVoiceQuestion, PASSIVE_VOICE_PATTERNS, passiveVoiceFormsForPattern, passiveVoiceTensesForPattern, type PassiveVoicePattern } from "./passiveVoiceSentences";
+import { combinedCount, type CombinedSelection, createCombinedPatternCycle } from "./combinedPatterns";
 import { focusesForMixedLevel, type MixedTopicLevel } from "./topicCatalog";
 import { buildInversionQuestion, INVERSION_PATTERNS, inversionTensesForPattern, type InversionPattern } from "./inversionSentences";
 import { buildNounClauseQuestion, NOUN_CLAUSE_FORMS, NOUN_CLAUSE_PATTERNS, NOUN_CLAUSE_TENSES, type NounClausePattern } from "./nounClauseSentences";
@@ -76,8 +77,9 @@ export const MIXED_SENTENCE_FOCUSES = [
 
 export interface MultiQuizFilter extends ModalSelection {
   gerundFamily?: GerundFamily;
-  focus?: "mixed" | typeof MIXED_SENTENCE_FOCUSES[number];
+  focus?: "combined" | "mixed" | typeof MIXED_SENTENCE_FOCUSES[number];
   focusPattern?: FocusPattern;
+  combined?: CombinedSelection;
   mixedLevel?: MixedTopicLevel;
   tenses: Tense[];
   modes: Mode[];
@@ -103,7 +105,8 @@ export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
 interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern; phrasalVerbPattern?: PhrasalVerbPattern; nounClausePattern?: NounClausePattern; inversionPattern?: InversionPattern; passiveVoicePattern?: PassiveVoicePattern }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
-  if (filter.focus === "mixed") {
+  if (filter.focus === "combined" && !combinedCount(filter.combined)) return [];
+  if (filter.focus === "mixed" || filter.focus === "combined") {
     return [{ tense: "presentSimple", mode: "verbal", form: "positive" }];
   }
   if (filter.focus === "passiveVoice") {
@@ -216,6 +219,7 @@ export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
 
 /** Every supported combination appears once per cycle, in a shuffled order. */
 export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
+  if (filter.focus === "combined") return createCombinedPatternCycle(filter.combined);
   if (filter.focus === "mixed") {
     const activeFocuses = focusesForMixedLevel(filter.mixedLevel);
     const subCycles = new Map<typeof MIXED_SENTENCE_FOCUSES[number], () => Question>();

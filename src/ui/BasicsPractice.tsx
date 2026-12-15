@@ -328,7 +328,7 @@ export function BasicsTopicPicker({ filter, onChange, compact = false, query = "
       {!normalizedQuery && <label className="sentence-compact-choice topics-nav-choice topics-nav-all">
         <input type="radio" name={groupName} value="all" checked={filter === "all"} onChange={() => onChange("all")} />
         <span className="topics-nav-text">
-          <strong>{t({ en: "Mixed · all topics", id: "Campuran · semua topik" })}</strong>
+          <strong>{t({ en: "Topic shuffle · all topics", id: "Acak Topik · semua topik" })}</strong>
           <small>{t({ en: "All 28 grammar topics shuffled", id: "28 topik grammar secara acak" })}</small>
         </span>
       </label>}
@@ -367,7 +367,7 @@ export function BasicsTopicPicker({ filter, onChange, compact = false, query = "
   return <>
     {!normalizedQuery && <div className="topic-grid">
       <button type="button" className={`topic-pill ${filter === "all" ? "active" : ""}`} onClick={() => onChange("all")}>
-        {t({ en: "Mixed · all topics", id: "Campuran · semua topik" })}
+        {t({ en: "Topic shuffle · all topics", id: "Acak Topik · semua topik" })}
       </button>
     </div>}
     {visibleGroups.length === 0 && <p className="topics-search-empty">{t({ en: "No matching topic found.", id: "Topik tidak ditemukan." })}</p>}
@@ -392,7 +392,7 @@ export function BasicsPractice({
 }: {
   routeTopic?: BasicsFilter;
   onTopicChange?: (topic: BasicsFilter) => void;
-  onOpenSentences?: (focus?: LegacySentenceFocus | "mixed") => void;
+  onOpenSentences?: (focus?: LegacySentenceFocus | "mixed" | "combined") => void;
   routePattern?: QuestionPatternFilter; routeGuide?: boolean;
   onPatternRoute?: (pattern: QuestionPatternFilter, replace?: boolean) => void; onGuideChange?: (open: boolean) => void;
 } = {}) {
@@ -418,10 +418,10 @@ export function BasicsPractice({
 
   const summary = filter === "all"
     ? (mixedLevel === "all"
-      ? t({ en: "Mixed · all topics", id: "Campuran · semua topik" })
+      ? t({ en: "Topic shuffle · all topics", id: "Acak Topik · semua topik" })
       : t({
-          en: `Mixed · ${mixedTopicLevelInfo(mixedLevel).label.en} (${topicsForMixedLevel(mixedLevel).length} topics)`,
-          id: `Campuran · ${mixedTopicLevelInfo(mixedLevel).label.id} (${topicsForMixedLevel(mixedLevel).length} topik)`,
+          en: `Topic shuffle · ${mixedTopicLevelInfo(mixedLevel).label.en} (${topicsForMixedLevel(mixedLevel).length} topics)`,
+          id: `Acak Topik · ${mixedTopicLevelInfo(mixedLevel).label.id} (${topicsForMixedLevel(mixedLevel).length} topik)`,
         }))
     : BASICS_LABELS[filter];
   const searchPlaceholder = t({ en: "Search topics (e.g. modals, passive, if)…", id: "Cari topik (mis. modal, pasif, if)…" });
@@ -432,6 +432,7 @@ export function BasicsPractice({
     onCloze={topic => { selectTopic(topic); setSearch(""); }}
     onTensePractice={() => onOpenSentences ? onOpenSentences() : openSentencePractice(locale)}
     onArrange={focus => onOpenSentences ? onOpenSentences(focus) : openSentencePractice(locale, focus)}
+    onCombined={() => onOpenSentences ? onOpenSentences("combined") : openSentencePractice(locale, "combined")}
     onMixedArrange={() => onOpenSentences ? onOpenSentences("mixed") : openSentencePractice(locale, "mixed")}
     mixedLevel={mixedLevel}
     onMixedLevel={setMixedLevel}

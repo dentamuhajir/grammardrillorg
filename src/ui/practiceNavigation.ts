@@ -8,6 +8,6 @@ export function openClozePractice(locale: Locale, topic: BasicsFilter) {
   window.location.assign(buildAppHref(locale, "basics", getAppBase(), topic === "all" ? undefined : topic));
 }
 
-export function openSentencePractice(locale: Locale, focus?: LegacySentenceFocus | "mixed") {
+export function openSentencePractice(locale: Locale, focus?: LegacySentenceFocus | "mixed" | "combined") {
   window.location.assign(buildAppHref(locale, "sentences", getAppBase(), focus));
 }

@@ -3,6 +3,8 @@ import test from "node:test";
 import { conjugateNominal, conjugatePassive, conjugateVerbal } from "../src/grammar/engine";
 import { implicitContextCue, sentenceGuide } from "../src/grammar/explanations";
 import { checkAnswer } from "../src/grammar/check";
+import { combinedCount, combinedSentenceCount, type CombinedSelection } from "../src/grammar/combinedPatterns";
+import { parsePracticeQuery, practiceQuery } from "../src/practiceRoutes";
 import { VERBS } from "../src/grammar/data/verbs";
 import { INDEFINITE_PERSONS, SUBJECTS } from "../src/grammar/data/subjects";
 import { COMPLEMENTS } from "../src/grammar/data/complements";
@@ -46,6 +48,86 @@ import { SentenceExplanation } from "../src/ui/SentenceExplanation";
 import { buildFrequencyQuestion, FREQUENCY_ADVERBS, FREQUENCY_TENSES } from "../src/grammar/frequencySentences";
 import { buildModalQuestion, MODAL_PATTERNS, MODAL_FUNCTIONS, MODAL_TIMES, modalForms, modalPatterns, modalSummary } from "../src/grammar/modalSentences";
 import { INITIAL_SENTENCE_SESSION, sentenceSessionReducer } from "../src/ui/sentenceSession";
+
+test("combined practice renders a full cycle of distinct answers with ordered cues and valid agreement", () => {
+  const next = createQuestionCycle({ ...DEFAULT_MULTI_FILTER, focus: "combined" });
+  const answers = new Set<string>();
+  assert.ok(combinedSentenceCount >= 1000);
+  for (let i = 0; i < combinedSentenceCount; i++) {
+    const q = next();
+    assert.equal(q.combinedPatterns?.length, 2);
+    assert.ok(!answers.has(q.answer), q.answer);
+    answers.add(q.answer);
+    const cues = q.focused!.rows[0].cues.parts!.map(part => part.text);
+    if (q.form === "whQuestion") {
+      assert.equal(cues[2], q.subject.text);
+      const auxiliary = cues[1] === "be" ? (q.subject.number === "plural" ? "were" : "was") : cues[1];
+      assert.ok(q.answer.toLowerCase().startsWith([cues[0], auxiliary, cues[2]].join(" ").toLowerCase()), q.answer);
+    } else {
+      assert.equal(cues[0], q.subject.text);
+    }
+    assert.ok(checkAnswer(q, q.answer).correct);
+    for (const alternative of q.focused!.alternatives) assert.ok(checkAnswer(q, alternative).correct);
+  }
+  for (const expected of ["You need to practice speaking English.", "She needs to keep reading.", "When were the bridges built?", "I used to enjoy swimming."]) {
+    assert.ok(answers.has(expected), expected);
+  }
+  assert.ok(answers.has(next().answer));
+});
+
+test("combined phrasal verbs pair both noun orders with the corresponding pronoun exercise", () => {
+  const combined: CombinedSelection = { primary: "pronouns", partner: "phrasalVerbs" };
+  const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "combined", combined };
+  const parsed = parsePracticeQuery("sentences", "combined", practiceQuery({ filter }));
+  assert.equal(parsed.invalid, false);
+  const next = createQuestionCycle(parsed.options!.filter!);
+  const seen = new Set<string>();
+  const pronouns = new Set<string>();
+  for (let i = 0; i < combinedCount(combined); i += 2) {
+    const noun = next();
+    const pronoun = next();
+    const [subject, base, particle, object] = noun.focused!.rows[0].cues.parts!.map(p => p.text);
+    const replacement = ["the forms", "the words"].includes(object) ? "them" : "it";
+    pronouns.add(replacement);
+    assert.deepEqual(pronoun.focused!.rows[0].cues.parts!.map(p => p.text), [subject, base, object + " → ?", particle]);
+    const stem = noun.answer.slice(0, -(` ${particle} ${object}.`).length);
+    assert.ok(checkAnswer(noun, `${stem} ${object} ${particle}.`).correct);
+    assert.ok(checkAnswer(pronoun, `${stem} ${replacement} ${particle}.`).correct);
+    assert.equal(checkAnswer(pronoun, `${stem} ${particle} ${replacement}.`).correct, false);
+    assert.equal(checkAnswer(pronoun, noun.answer).correct, false);
+    seen.add(noun.answer);
+    seen.add(pronoun.answer);
+  }
+  assert.equal(seen.size, combinedCount(combined));
+  assert.deepEqual(pronouns, new Set(["it", "them"]));
+});
+
+test("combined selections survive URL round trips and constrain every question", () => {
+  const examples: [CombinedSelection, number, RegExp][] = [
+    [{ primary: "gerunds", partner: "modals", modifier: "must" }, 396, / must (keep|practice) /],
+    [{ primary: "modals", partner: "gerunds", modifier: "must" }, 396, / must (keep|practice) /],
+    [{ primary: "gerunds", partner: "gerunds", modifier: "pastSimple" }, 1152, / (wanted|planned|needed) to /],
+    [{ primary: "questions", modifier: "pastSimple" }, 204, / (was|were) /],
+  ];
+  for (const [combined, count, expects] of examples) {
+    const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "combined", combined };
+    const parsed = parsePracticeQuery("sentences", "combined", practiceQuery({ filter }));
+    assert.equal(parsed.invalid, false);
+    assert.deepEqual(parsed.options?.filter?.combined, { partner: undefined, ...combined });
+    assert.equal(combinedCount(combined), count);
+    const next = createQuestionCycle(parsed.options!.filter!);
+    const answers = new Set<string>();
+    for (let i = 0; i < count; i++) {
+      const q = next();
+      assert.match(q.answer, expects);
+      answers.add(q.answer);
+    }
+    assert.equal(answers.size, count);
+  }
+  const invalid = { ...DEFAULT_MULTI_FILTER, focus: "combined", combined: { primary: "habits", partner: "modals" } };
+  assert.equal(readSentenceFilter(invalid), undefined);
+  assert.ok(parsePracticeQuery("sentences", "combined", new URLSearchParams("primary=habits&partner=modals")).invalid);
+});
 
 test("session progress counts each finished exercise once and preserves repeated exercises", () => {
   const question = generateQuestion(DEFAULT_FILTER);
@@ -682,11 +764,11 @@ test("SentenceSidebar groups all 28 topics and separates tense and mixed practic
     assert.match(html, /Cari topik grammar/);
     assert.equal((html.match(/class="topics-filter-group/g) ?? []).length, 6);
     assert.match(html, /Latihan Tense/);
-    assert.match(html, /Campuran Topik/);
+    assert.match(html, /Acak Topik/);
     const inputs = html.match(/<input\b[^>]*>/g) ?? [];
     assert.ok(inputs.some(tag => tag.includes(`value="${item.value ? topicForSentenceFocus(item.value) : "general"}"`) && tag.includes('checked=""')), item.label);
     const mainName = inputs.find(tag => tag.includes('value="general"'))!.match(/name="([^"]+)"/)![1];
-    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, 30);
+    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, 31);
     if (!item.value) {
       assert.match(html, /Paket cepat/);
       assert.doesNotMatch(html, />Reset<\/button>/);

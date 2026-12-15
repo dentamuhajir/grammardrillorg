@@ -47,6 +47,7 @@ export type NonfiniteShape = "ing" | "to" | "notIng" | "notTo" | "passiveIng" | 
 
 // Explicit forms prevent extensions from producing decideed, finishs or stoped.
 const extraForms: [string, string, string, string, string][] = [
+  ["submit", "submits", "submitted", "submitted", "submitting"],
   ["enjoy", "enjoys", "enjoyed", "enjoyed", "enjoying"], ["avoid", "avoids", "avoided", "avoided", "avoiding"],
   ["want", "wants", "wanted", "wanted", "wanting"], ["keep", "keeps", "kept", "kept", "keeping"],
   ["mind", "minds", "minded", "minded", "minding"], ["suggest", "suggests", "suggested", "suggested", "suggesting"],

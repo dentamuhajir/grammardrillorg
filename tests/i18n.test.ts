@@ -473,10 +473,10 @@ test("Grammar Topics (all 28 guides, sublabels, 721 questions, mistakeHint & UI)
       ],
     }),
   );
-  assert.match(enBasicsHtml, /Mixed · all topics/);
+  assert.match(enBasicsHtml, /Topic shuffle · all topics/);
   assert.match(enBasicsHtml, /Nouns &amp; determiners/);
   assert.match(enBasicsHtml, /Your answer/);
-  assert.doesNotMatch(enBasicsHtml, /Campuran · semua topik/);
+  assert.doesNotMatch(enBasicsHtml, /Acak Topik · semua topik/);
   assert.doesNotMatch(enBasicsHtml, /Kata benda &amp; penentu/);
 
   const idBasicsHtml = renderToStaticMarkup(
@@ -485,7 +485,7 @@ test("Grammar Topics (all 28 guides, sublabels, 721 questions, mistakeHint & UI)
       children: createElement(BasicsTopicPicker, { filter: "all", onChange() {} }),
     }),
   );
-  assert.match(idBasicsHtml, /Campuran · semua topik/);
+  assert.match(idBasicsHtml, /Acak Topik · semua topik/);
   assert.match(idBasicsHtml, /Kata benda &amp; penentu/);
 });
 

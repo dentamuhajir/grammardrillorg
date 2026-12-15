@@ -125,7 +125,7 @@ function catalogFocusGroups(locale: Locale) {
   return [
     { label: locale === "en" ? "Practice" : "Latihan", items: items.filter(item => item.value === undefined) },
     ...GRAMMAR_TOPIC_CATEGORIES.map(category => ({ label: category.label[locale],
-      items: items.filter(item => item.value !== undefined && item.value !== "mixed" &&
+      items: items.filter(item => item.value !== undefined && item.value !== "mixed" && item.value !== "combined" &&
         (category.topics as readonly string[]).includes(topicForSentenceFocus(item.value))) })).filter(group => group.items.length),
   ];
 }
@@ -147,7 +147,7 @@ export function selectGeneralTopic(current: MultiQuizFilter, topic: GeneralGramm
 }
 
 export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuizFilter, focus: Focus): MultiQuizFilter {
-  if (focus === "mixed") return { tenses: ["presentSimple"], modes: ["verbal"], forms: ["positive"], includeRare: false, focus: "mixed", focusPattern: undefined };
+  if (focus === "combined" || focus === "mixed") return { tenses: ["presentSimple"], modes: ["verbal"], forms: ["positive"], includeRare: false, focus, focusPattern: undefined };
   if (!focus || focus === "relativeClause") return { ...copySentenceFilter(general), focus, focusPattern: undefined };
   const retain = <T,>(selected: T[], available: readonly T[]) => {
     const kept = selected.filter(item => available.includes(item));

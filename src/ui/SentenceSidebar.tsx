@@ -97,7 +97,7 @@ export function SentenceSidebar({
 
       <div className="sentence-settings-body">
           <GrammarPracticePicker
-            selection={filter.focus === "mixed"
+            selection={filter.focus === "combined" ? { entry: "combined" } : filter.focus === "mixed"
               ? { entry: "mixedTopics", exercise: "arrange" }
               : filter.focus
                 ? { entry: "topic", topicId: topicForSentenceFocus(filter.focus), exercise: "arrange" }
@@ -127,6 +127,7 @@ export function SentenceSidebar({
             onTensePractice={() => chooseFocus(undefined)}
             onCloze={topic => onOpenTopic ? onOpenTopic(topic) : openClozePractice(locale, topic)}
             onArrange={chooseFocus}
+            onCombined={() => chooseFocus("combined")}
             onMixedArrange={() => chooseFocus("mixed")}
             mixedLevel={filter.mixedLevel ?? "all"}
             onMixedLevel={mixedLevel => onSelect({ ...filter, focus: "mixed", mixedLevel }, "arrange", generalFilter)}
