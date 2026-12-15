@@ -1,3 +1,4 @@
+import { combinedTopics, combinedModifiers } from "./combinedPatterns";
 import { quizCombinations, type MultiQuizFilter } from "./generator";
 import { TENSE_ORDER } from "./labels";
 import { copySentenceFilter, SENTENCE_FOCUS_GROUPS, STARTER_SENTENCE_FILTER } from "./sentenceSettings";
@@ -76,6 +77,12 @@ export function readSentenceFilter(value: unknown): MultiQuizFilter | undefined 
     filter.focus = value.focus;
     if (!optionalChoice(value.focusPattern, patterns[filter.focus])) return;
     filter.focusPattern = value.focusPattern as MultiQuizFilter["focusPattern"];
+  }
+  if (filter.focus === "combined" && value.combined !== undefined) {
+    const c = value.combined;
+    if (!record(c) || !optionalChoice(c.primary, combinedTopics) || !optionalChoice(c.partner, combinedTopics)
+      || !optionalChoice(c.modifier, combinedModifiers) || (!c.primary && (c.partner || c.modifier))) return;
+    if (c.primary) filter.combined = { primary: c.primary, partner: c.partner, modifier: c.modifier };
   }
   if (filter.focus === "mixed") {
     if (!optionalChoice(value.mixedLevel, MIXED_TOPIC_LEVELS.map(level => level.id))) return;

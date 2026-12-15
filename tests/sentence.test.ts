@@ -3,7 +3,8 @@ import test from "node:test";
 import { conjugateNominal, conjugatePassive, conjugateVerbal } from "../src/grammar/engine";
 import { implicitContextCue, sentenceGuide } from "../src/grammar/explanations";
 import { checkAnswer } from "../src/grammar/check";
-import { combinedSentenceCount } from "../src/grammar/combinedPatterns";
+import { combinedCount, combinedSentenceCount, type CombinedSelection } from "../src/grammar/combinedPatterns";
+import { parsePracticeQuery, practiceQuery } from "../src/practiceRoutes";
 import { VERBS } from "../src/grammar/data/verbs";
 import { INDEFINITE_PERSONS, SUBJECTS } from "../src/grammar/data/subjects";
 import { COMPLEMENTS } from "../src/grammar/data/complements";
@@ -72,6 +73,33 @@ test("combined practice renders a full cycle of distinct answers with ordered cu
     assert.ok(answers.has(expected), expected);
   }
   assert.ok(answers.has(next().answer));
+});
+
+test("combined selections survive URL round trips and constrain every question", () => {
+  const examples: [CombinedSelection, number, RegExp][] = [
+    [{ primary: "gerunds", partner: "modals", modifier: "must" }, 396, / must (keep|practice) /],
+    [{ primary: "modals", partner: "gerunds", modifier: "must" }, 396, / must (keep|practice) /],
+    [{ primary: "gerunds", partner: "gerunds", modifier: "pastSimple" }, 1152, / (wanted|planned|needed) to /],
+    [{ primary: "questions", modifier: "pastSimple" }, 204, / (was|were) /],
+  ];
+  for (const [combined, count, expects] of examples) {
+    const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "combined", combined };
+    const parsed = parsePracticeQuery("sentences", "combined", practiceQuery({ filter }));
+    assert.equal(parsed.invalid, false);
+    assert.deepEqual(parsed.options?.filter?.combined, { partner: undefined, ...combined });
+    assert.equal(combinedCount(combined), count);
+    const next = createQuestionCycle(parsed.options!.filter!);
+    const answers = new Set<string>();
+    for (let i = 0; i < count; i++) {
+      const q = next();
+      assert.match(q.answer, expects);
+      answers.add(q.answer);
+    }
+    assert.equal(answers.size, count);
+  }
+  const invalid = { ...DEFAULT_MULTI_FILTER, focus: "combined", combined: { primary: "habits", partner: "modals" } };
+  assert.equal(readSentenceFilter(invalid), undefined);
+  assert.ok(parsePracticeQuery("sentences", "combined", new URLSearchParams("primary=habits&partner=modals")).invalid);
 });
 
 test("session progress counts each finished exercise once and preserves repeated exercises", () => {

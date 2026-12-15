@@ -8,6 +8,7 @@ import {
   type MultiQuizFilter,
 } from "../grammar/generator";
 import {
+  BASICS_LABELS,
   FORM_LABELS,
   MODE_LABELS,
   TENSE_LABELS,
@@ -53,7 +54,7 @@ import { sentencePracticeKey, usePracticeProgress, usePracticeQuestionKey, usePr
 import { useLocale } from "../i18n/LocaleContext";
 import type { Locale } from "../i18n";
 import type { PracticeRouteOptions } from "../practiceRoutes";
-import { combinedSentenceCount } from "../grammar/combinedPatterns";
+import { combinedCount } from "../grammar/combinedPatterns";
 
 const SHUFFLE_KEY = "grammar-drill.shuffle-sentence-cues.v1";
 type RememberedSettings = SentenceSettings & { generalPracticeMode: SentencePracticeMode };
@@ -186,8 +187,12 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   const formsText = en ? `${f.forms.length} ${f.forms.length === 1 ? "form" : "forms"}` : `${f.forms.length} bentuk`;
   const allPatterns = en ? "All patterns" : "Semua pola";
   if (f.focus === "combined") {
-    const count = combinedSentenceCount.toLocaleString(locale);
-    return en ? `Combined patterns · Automatic · ${count} sentences` : `Gabungan Pola · Otomatis · ${count} kalimat`;
+    const selection = f.combined;
+    const count = combinedCount(selection).toLocaleString(locale);
+    const focus = selection?.primary ? [BASICS_LABELS[selection.primary], selection.partner && BASICS_LABELS[selection.partner],
+      selection.modifier && (selection.modifier === "presentSimple" || selection.modifier === "pastSimple" ? TENSE_LABELS[selection.modifier] : selection.modifier)]
+      .filter(Boolean).join(" + ") : en ? "Automatic" : "Otomatis";
+    return en ? `Combined patterns · ${focus} · ${count} sentences` : `Gabungan Pola · ${focus} · ${count} kalimat`;
   }
   if (f.focus === "mixed") {
     const level = f.mixedLevel ?? "all";

@@ -1,3 +1,4 @@
+import { CombinedSettings } from "./CombinedSettings";
 import { copySentenceFilter, getSentenceFocusGroups, getSentencePresets, matchingSentencePreset, selectGerundSettings, selectGeneralTopic, selectSentenceFocus, STARTER_SENTENCE_FILTER } from "../grammar/sentenceSettings";
 import { passiveVoiceFormsForPattern, passiveVoiceTensesForPattern } from "../grammar/passiveVoiceSentences";
 import { inversionTensesForPattern } from "../grammar/inversionSentences";
@@ -257,6 +258,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
           onCloze={topic => { onClose(); if (onOpenTopic) onOpenTopic(topic); else openClozePractice(locale, topic); }}
         /></>}
       </fieldset>}
+      {draft.focus === "combined" && <CombinedSettings selection={draft.combined} onChange={combined => setDraft({ ...draft, combined })} />}
       {draft.focus === "relativeClause" && <fieldset className="sentence-filter-group content-swap-enter">
         <legend>{t({ en: "Relative clause pattern", id: "Pola relative clause" })}</legend>
         {draft.focus === "relativeClause" && <small>{t({ en: "Selected tenses apply to the main clause.", id: "Tense yang dipilih berlaku untuk kalimat utama." })}</small>}

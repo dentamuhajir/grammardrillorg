@@ -491,6 +491,31 @@ test("desktop App connects canonical topic choices to existing exercises while k
 const edit = (r: ReactTestRenderer, id: string, value: string) => act(() => r.root.findByProps({ id }).props.onChange({ target: { value } }));
 const submit = (r: ReactTestRenderer, kind: "sentence" | "basics") => act(() => byClass(r, kind === "sentence" ? "sentence-composer" : "basics-answer-form")[0].props.onSubmit({ preventDefault() {} }));
 
+test("combined settings apply the selected pair and modal on desktop and mobile", () => {
+  for (const desktop of [true, false]) {
+    const env = environment(desktop, "/id/sentences/combined-patterns/build");
+    let r: ReactTestRenderer | undefined;
+    try {
+      r = mountApp();
+      click(byClass(r, desktop ? "sentence-sidebar-customize-btn" : "filter-pill-bar")[0]);
+      const fields = () => byClass(r!, "combined-settings")[0].findAllByType("select");
+      const select = (i: number, value: string) => act(() => fields()[i].props.onChange({ target: { value } }));
+      select(0, "gerunds");
+      select(1, "gerunds");
+      assert.deepEqual(fields()[2].findAllByType("option").map(o => o.props.value), ["", "presentSimple", "pastSimple"]);
+      select(2, "pastSimple");
+      select(1, "modals");
+      assert.equal(fields()[2].props.value, "");
+      select(2, "should");
+      assert.match(text(byClass(r, "combined-settings")[0]), /396/);
+      click(button(r, "Terapkan"));
+      assert.match(env.location.search, /primary=gerunds&partner=modals&modifier=should/);
+      assert.deepEqual(loadSentenceSettings().filter.combined, { primary: "gerunds", partner: "modals", modifier: "should" });
+      assert.ok(byClass(r, "cue-strip")[0].findAllByType("button").map(text).includes("should"));
+    } finally { if (r) act(() => r!.unmount()); env.restore(); }
+  }
+});
+
 test("combined practice starts with ordered word cues even when another exercise used shuffle", () => {
   const env = environment(true, "/id/sentences/combined-patterns/build");
   const originalRandom = Math.random;

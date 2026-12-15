@@ -1,6 +1,6 @@
 # Roadmap Gabungan Pola untuk Sentence Practice
 
-Status per 14 Desember 2026. Tahap 1 tersedia di Sentence Practice melalui **Gabungan Pola**. Mode Otomatis menghasilkan 3.420 kalimat unik dari enam keluarga pola dengan menggabungkan subjek, predikat, dan kosakata yang sesuai. Bahan kata mengikuti urutan kalimat, termasuk modal atau kata bantu sebelum subjek pada pertanyaan. Satu sesi menghabiskan seluruh variasi sebelum mengulang kalimat. Siswa bisa membuka **Lihat pola** sebelum menjawab dan membaca penjelasan setelah memeriksa jawaban. Tahap 2 dan 3 masih dalam rencana.
+Status per 15 Desember 2026. Tahap 1 dan 2 tersedia di Sentence Practice melalui **Gabungan Pola**. Mode Otomatis menghasilkan 4.572 kalimat unik dari enam keluarga pola dengan menggabungkan subjek, predikat, dan kosakata yang sesuai. Bahan kata mengikuti urutan kalimat, termasuk modal atau kata bantu sebelum subjek pada pertanyaan. Satu sesi menghabiskan seluruh variasi sebelum mengulang kalimat. Siswa bisa membuka **Lihat pola** sebelum menjawab dan membaca penjelasan setelah memeriksa jawaban. Pengaturan tahap 2 tersedia melalui Atur pola & filter di desktop atau Ubah di ponsel. Tahap 3 masih dalam rencana.
 
 Dalam **Gabungan Pola**, satu soal Susun Kalimat menguji sedikitnya dua pola grammar. Dua pola bisa berasal dari satu topik atau lintas topik. Contoh acuan adalah *You need to practice speaking English*. Kata *practice* menjalankan dua peran sekaligus. Bentuk dasarnya mengikuti *need to*, lalu kata kerja setelahnya berbentuk *speaking*.
 
@@ -45,7 +45,7 @@ Mulai uji teknis dari Modal + Passive. Generator di `src/grammar/passiveVoiceSen
 | --- | --- |
 | Fokus utama | Siswa dapat memilih topik seperti Gerund & Infinitive. Setiap soal memuat fokus itu. |
 | Gabungkan dengan | Pilih otomatis, pola lain dalam topik yang sama, atau topik pasangan yang tersedia. Jika Modal dipilih sebagai pasangan Gerund, setiap soal memuat keduanya. |
-| Tense atau fungsi modal | Tampilkan pilihan yang didukung template. Misalnya, *She decided to keep practicing* memakai Past Simple pada *decided*. Untuk *should practice* atau *might enjoy*, fungsi seperti saran atau kemungkinan lebih relevan. |
+| Tense atau fungsi modal | Tampilkan pilihan yang didukung template. Dua pola Gerund & Infinitive mendukung Present Simple dan Past Simple, misalnya *She needed to keep reading*. Untuk pasangan modal, pilih saran (*should*), kemampuan atau izin (*can*), atau keharusan (*must*). |
 
 Pilihan pasangan dan filter mengikuti ketersediaan soal sehingga setiap konfigurasi yang ditawarkan menghasilkan sesi yang dapat dimainkan.
 

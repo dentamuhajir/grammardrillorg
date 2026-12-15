@@ -143,7 +143,7 @@ export function SentenceSidebar({
           <span className="sentence-sidebar-summary-label">{t({ en: "Active filter", id: "Filter aktif" })}</span>
           <span className="sentence-sidebar-summary-text" title={summaryText}>{summaryText}</span>
         </div>
-        {filter.focus !== "mixed" && filter.focus !== "combined" && <button
+        {filter.focus !== "mixed" && <button
           type="button"
           className="sentence-sidebar-customize-btn"
           onClick={onOpenSettings}

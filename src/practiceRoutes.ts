@@ -13,7 +13,7 @@ export interface PracticeRouteOptions {
   practiceMode?: SentencePracticeMode;
 }
 
-export const PRACTICE_QUERY_KEYS = ["view", "pattern", "tenses", "types", "forms", "rare", "family", "function", "time", "practice"] as const;
+export const PRACTICE_QUERY_KEYS = ["view", "pattern", "tenses", "types", "forms", "rare", "family", "function", "time", "practice", "primary", "partner", "modifier"] as const;
 export const grammarSlug = (value: string) => value.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 const topics = Object.keys(BASICS_LABELS) as GrammarTopicId[];
 const focuses = Object.keys(SENTENCE_TOPIC_BINDINGS) as LegacySentenceFocus[];
@@ -54,7 +54,11 @@ export function practiceQuery(options: PracticeRouteOptions = {}): URLSearchPara
   const params = new URLSearchParams();
   if (options.view === "guide") params.set("view", "guide");
   const filter = options.filter;
-  if (filter) {
+  if (filter?.focus === "combined") {
+    if (filter.combined?.primary) params.set("primary", filter.combined.primary);
+    if (filter.combined?.partner) params.set("partner", filter.combined.partner);
+    if (filter.combined?.modifier) params.set("modifier", filter.combined.modifier);
+  } else if (filter) {
     params.set("tenses", filter.tenses.join(","));
     params.set("types", filter.modes.join(","));
     params.set("forms", filter.forms.join(","));
@@ -78,6 +82,13 @@ export function parsePracticeQuery(mode: string, detail: string | undefined, par
     const pattern = params.get("pattern");
     if (detail === "questions" && (pattern === "all" || QUESTION_PATTERNS.some(p => p.id === pattern))) options.pattern = pattern as QuestionPatternFilter;
   } else {
+    if (detail === "combined") {
+      const defaults = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "combined");
+      options.filter = readSentenceFilter({ ...defaults, combined: {
+        primary: params.get("primary") ?? undefined, partner: params.get("partner") ?? undefined,
+        modifier: params.get("modifier") ?? undefined,
+      } }) ?? defaults;
+    }
     if (detail === "mixed" || detail === "combined") {
       const canonical = practiceQuery(options);
       const invalid = PRACTICE_QUERY_KEYS.some(key => params.getAll(key).length > 1 ||
