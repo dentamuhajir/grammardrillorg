@@ -1291,5 +1291,20 @@
   "science": "SAI-ens",
   "spiders": "SPAI-derz",
   "dark": "dark",
-  "math": "math"
+  "math": "math",
+  "travels": "TRAV-elz",
+  "traveled": "TRAV-eld",
+  "note": "nout",
+  "pen": "pen",
+  "pencil": "PEN-sil",
+  "title": "TAI-tel",
+  "receive": "ri-SIIV",
+  "receives": "ri-SIIVZ",
+  "received": "ri-SIIVD",
+  "booked": "bukt",
+  "drop": "drop",
+  "drops": "drops",
+  "dropped": "dropt",
+  "advance": "ed-VANS",
+  "front": "frant"
 }

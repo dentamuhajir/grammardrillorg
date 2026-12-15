@@ -887,6 +887,30 @@ test("dependent prepositions generate and check each word pair", () => {
   }
 });
 
+test("preposition uses and fixed phrases generate supported sentences", () => {
+  const patterns = [
+    ["meansBy", "by"], ["meansWith", "with"], ["purposeFor", "for"],
+    ["relationOf", "of"], ["relationFrom", "from"], ["phraseHome", "at"],
+    ["phraseWork", "at"], ["phraseOnTime", "on"], ["phraseAdvance", "in"],
+    ["phraseMistake", "by"], ["phraseFront", "in front of"],
+  ];
+  for (const [pattern, preposition] of patterns) {
+    for (const tense of ["presentSimple", "pastSimple", "futureSimple"] as const) {
+      for (const form of TIME_PREPOSITION_FORMS) {
+        for (const random of [0, 0.99]) {
+          const question = withRandom(random, () => buildTimePrepositionQuestion(tense, form, pattern));
+          const cue = question.focused!.rows[0].cues.objectComplement!;
+          const phrase = `${preposition} ${cue}`;
+          assert.ok(question.answer.includes(phrase), question.answer);
+          assert.equal(checkAnswer(question, question.answer).correct, true);
+          assert.equal(checkAnswer(question, question.answer.replace(phrase, `without ${cue}`)).correct, false);
+          assert.ok(sentenceReading(question.answer, question), question.answer);
+        }
+      }
+    }
+  }
+});
+
 test("time-preposition UI hides the preposition in cues and keeps meaningful phrases intact", () => {
   const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "timePrepositions", focusPattern: "timeDay",
     tenses: ["pastSimple"], forms: ["positive"], modes: ["verbal"] };

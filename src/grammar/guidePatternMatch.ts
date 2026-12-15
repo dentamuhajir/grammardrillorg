@@ -40,6 +40,8 @@ const FOCUS_PATTERN_RULE_INDICES: Partial<Record<LegacySentenceFocus, Record<str
     placeAt: [1],
     placeOn: [1],
     placeIn: [1],
+    meansBy: [1], meansWith: [3], purposeFor: [3], relationOf: [3], relationFrom: [3],
+    phraseHome: [1], phraseWork: [1], phraseOnTime: [0], phraseAdvance: [0], phraseMistake: [0], phraseFront: [1],
     depDepend: [3], depListen: [3], depWait: [3], depBelieve: [3],
     depInterested: [3], depAfraid: [3], depGood: [3], depProud: [3],
     depReason: [3], depSolution: [3], depInterest: [3], depNeed: [3],

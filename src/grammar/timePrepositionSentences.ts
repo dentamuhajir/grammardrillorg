@@ -13,31 +13,42 @@ export const TIME_PREPOSITION_PATTERNS = [
   { value: "placeAt", label: "Tempat · titik & lokasi (at)", labelEn: "Place · points & spots (at)" },
   { value: "placeOn", label: "Tempat · permukaan & lantai (on)", labelEn: "Place · surfaces & floors (on)" },
   { value: "placeIn", label: "Tempat · ruang & wilayah (in)", labelEn: "Place · enclosed spaces & areas (in)" },
-  { value: "timeFor", label: "Waktu ? durasi (for)", labelEn: "Time ? duration (for)" },
-  { value: "timeSince", label: "Waktu ? titik awal (since)", labelEn: "Time ? starting point (since)" },
-  { value: "timeBy", label: "Waktu ? batas akhir (by)", labelEn: "Time ? deadline (by)" },
-  { value: "timeDuring", label: "Waktu ? selama peristiwa (during)", labelEn: "Time ? during an event (during)" },
-  { value: "placeUnder", label: "Tempat ? di bawah (under)", labelEn: "Place ? under" },
-  { value: "placeBehind", label: "Tempat ? di belakang (behind)", labelEn: "Place ? behind" },
-  { value: "placeBetween", label: "Tempat ? di antara (between)", labelEn: "Place ? between" },
-  { value: "placeNextTo", label: "Tempat ? di sebelah (next to)", labelEn: "Place ? next to" },
-  { value: "placeTo", label: "Gerak ? tujuan (to)", labelEn: "Movement ? destination (to)" },
-  { value: "placeInto", label: "Gerak ? masuk (into)", labelEn: "Movement ? into" },
-  { value: "placeOutOf", label: "Gerak ? keluar (out of)", labelEn: "Movement ? out of" },
-  { value: "placeAcross", label: "Gerak ? melintasi (across)", labelEn: "Movement ? across" },
-  { value: "placeThrough", label: "Gerak ? melewati (through)", labelEn: "Movement ? through" },
-  { value: "depDepend", label: "Verb ? depend on", labelEn: "Verb ? depend on" },
-  { value: "depListen", label: "Verb ? listen to", labelEn: "Verb ? listen to" },
-  { value: "depWait", label: "Verb ? wait for", labelEn: "Verb ? wait for" },
-  { value: "depBelieve", label: "Verb ? believe in", labelEn: "Verb ? believe in" },
-  { value: "depInterested", label: "Adjective ? interested in", labelEn: "Adjective ? interested in" },
-  { value: "depAfraid", label: "Adjective ? afraid of", labelEn: "Adjective ? afraid of" },
-  { value: "depGood", label: "Adjective ? good at", labelEn: "Adjective ? good at" },
-  { value: "depProud", label: "Adjective ? proud of", labelEn: "Adjective ? proud of" },
-  { value: "depReason", label: "Noun ? reason for", labelEn: "Noun ? reason for" },
-  { value: "depSolution", label: "Noun ? solution to", labelEn: "Noun ? solution to" },
-  { value: "depInterest", label: "Noun ? interest in", labelEn: "Noun ? interest in" },
-  { value: "depNeed", label: "Noun ? need for", labelEn: "Noun ? need for" },
+  { value: "timeFor", label: "Waktu - durasi (for)", labelEn: "Time - duration (for)" },
+  { value: "timeSince", label: "Waktu - titik awal (since)", labelEn: "Time - starting point (since)" },
+  { value: "timeBy", label: "Waktu - batas akhir (by)", labelEn: "Time - deadline (by)" },
+  { value: "timeDuring", label: "Waktu - selama peristiwa (during)", labelEn: "Time - during an event (during)" },
+  { value: "placeUnder", label: "Tempat - di bawah (under)", labelEn: "Place - under" },
+  { value: "placeBehind", label: "Tempat - di belakang (behind)", labelEn: "Place - behind" },
+  { value: "placeBetween", label: "Tempat - di antara (between)", labelEn: "Place - between" },
+  { value: "placeNextTo", label: "Tempat - di sebelah (next to)", labelEn: "Place - next to" },
+  { value: "placeTo", label: "Gerak - tujuan (to)", labelEn: "Movement - destination (to)" },
+  { value: "placeInto", label: "Gerak - masuk (into)", labelEn: "Movement - into" },
+  { value: "placeOutOf", label: "Gerak - keluar (out of)", labelEn: "Movement - out of" },
+  { value: "placeAcross", label: "Gerak - melintasi (across)", labelEn: "Movement - across" },
+  { value: "placeThrough", label: "Gerak - melewati (through)", labelEn: "Movement - through" },
+  { value: "depDepend", label: "Verb - depend on", labelEn: "Verb - depend on" },
+  { value: "depListen", label: "Verb - listen to", labelEn: "Verb - listen to" },
+  { value: "depWait", label: "Verb - wait for", labelEn: "Verb - wait for" },
+  { value: "depBelieve", label: "Verb - believe in", labelEn: "Verb - believe in" },
+  { value: "depInterested", label: "Adjective - interested in", labelEn: "Adjective - interested in" },
+  { value: "depAfraid", label: "Adjective - afraid of", labelEn: "Adjective - afraid of" },
+  { value: "depGood", label: "Adjective - good at", labelEn: "Adjective - good at" },
+  { value: "depProud", label: "Adjective - proud of", labelEn: "Adjective - proud of" },
+  { value: "depReason", label: "Noun - reason for", labelEn: "Noun - reason for" },
+  { value: "depSolution", label: "Noun - solution to", labelEn: "Noun - solution to" },
+  { value: "depInterest", label: "Noun - interest in", labelEn: "Noun - interest in" },
+  { value: "depNeed", label: "Noun - need for", labelEn: "Noun - need for" },
+  { value: "meansBy", label: "Alat transportasi (by)", labelEn: "Transport (by)" },
+  { value: "meansWith", label: "Alat (with)", labelEn: "Instrument (with)" },
+  { value: "purposeFor", label: "Penerima (for)", labelEn: "Recipient (for)" },
+  { value: "relationOf", label: "Hubungan (of)", labelEn: "Relation (of)" },
+  { value: "relationFrom", label: "Asal (from)", labelEn: "Source (from)" },
+  { value: "phraseHome", label: "Frasa - at home", labelEn: "Phrase - at home" },
+  { value: "phraseWork", label: "Frasa - at work", labelEn: "Phrase - at work" },
+  { value: "phraseOnTime", label: "Frasa - on time", labelEn: "Phrase - on time" },
+  { value: "phraseAdvance", label: "Frasa - in advance", labelEn: "Phrase - in advance" },
+  { value: "phraseMistake", label: "Frasa - by mistake", labelEn: "Phrase - by mistake" },
+  { value: "phraseFront", label: "Frasa - in front of", labelEn: "Phrase - in front of" },
 ] as const;
 
 export function timePrepositionPatternLabel(value: string | undefined, locale: Locale = "id"): string {
@@ -48,7 +59,7 @@ export function timePrepositionPatternLabel(value: string | undefined, locale: L
 export const TIME_PREPOSITION_TENSES: Tense[] = ["presentSimple", "pastSimple", "futureSimple", "presentPerfect"];
 export const TIME_PREPOSITION_FORMS: SentenceForm[] = ["positive", "negative", "yesNoQuestion"];
 type Pattern = typeof TIME_PREPOSITION_PATTERNS[number]["value"];
-type PrepKind = "time" | "place" | "dependent";
+type PrepKind = "time" | "place" | "dependent" | "usage" | "phrase";
 type PrepItem = {
   pattern: Pattern;
   kind: PrepKind;
@@ -90,6 +101,16 @@ const discussReason = makeVerb("discuss", "discusses", "discussed", "discussed",
 const findSolution = makeVerb("find", "finds", "found", "found", "finding", "a solution");
 const showInterest = makeVerb("show", "shows", "showed", "shown", "showing", "an interest");
 const discussNeed = makeVerb("discuss", "discusses", "discussed", "discussed", "discussing", "the need");
+
+const travelVerb = makeVerb("travel", "travels", "traveled", "traveled", "traveling");
+const writeVerb = makeVerb("write", "writes", "wrote", "written", "writing", "the note");
+const prepareGift = makeVerb("prepare", "prepares", "prepared", "prepared", "preparing", "a gift");
+const readTitle = makeVerb("read", "reads", "read", "read", "reading", "the title");
+const receiveLetter = makeVerb("receive", "receives", "received", "received", "receiving", "a letter");
+const arriveVerb = makeVerb("arrive", "arrives", "arrived", "arrived", "arriving");
+const bookTickets = makeVerb("book", "books", "booked", "booked", "booking", "the tickets");
+const dropKeys = makeVerb("drop", "drops", "dropped", "dropped", "dropping", "the keys");
+const leaveBook = makeVerb("leave", "leaves", "left", "left", "leaving", "the book");
 
 const items: PrepItem[] = [
   ...["7 a.m.", "9 p.m.", "noon", "midnight"].map(cue => ({ pattern: "timeClock" as const, kind: "time" as const, cue, preposition: "at" as const, tenses: all })),
@@ -164,6 +185,24 @@ const items: PrepItem[] = [
   { pattern: "depNeed", kind: "dependent", cue: "more time", preposition: "for", tenses: all, verbs: [discussNeed] },
   { pattern: "depNeed", kind: "dependent", cue: "help", preposition: "for", tenses: all, verbs: [discussNeed] },
 
+  { pattern: "meansBy", kind: "usage", cue: "bus", preposition: "by", tenses: all, verbs: [travelVerb] },
+  { pattern: "meansBy", kind: "usage", cue: "train", preposition: "by", tenses: all, verbs: [travelVerb] },
+  { pattern: "meansWith", kind: "usage", cue: "a pen", preposition: "with", tenses: all, verbs: [writeVerb] },
+  { pattern: "meansWith", kind: "usage", cue: "a pencil", preposition: "with", tenses: all, verbs: [writeVerb] },
+  { pattern: "purposeFor", kind: "usage", cue: "Emma", preposition: "for", tenses: all, verbs: [prepareGift] },
+  { pattern: "purposeFor", kind: "usage", cue: "the teacher", preposition: "for", tenses: all, verbs: [prepareGift] },
+  { pattern: "relationOf", kind: "usage", cue: "the book", preposition: "of", tenses: all, verbs: [readTitle] },
+  { pattern: "relationOf", kind: "usage", cue: "the report", preposition: "of", tenses: all, verbs: [readTitle] },
+  { pattern: "relationFrom", kind: "usage", cue: "Emma", preposition: "from", tenses: all, verbs: [receiveLetter] },
+  { pattern: "relationFrom", kind: "usage", cue: "the teacher", preposition: "from", tenses: all, verbs: [receiveLetter] },
+  { pattern: "phraseHome", kind: "phrase", cue: "home", preposition: "at", tenses: all, verbs: [workVerb, studyVerb] },
+  { pattern: "phraseWork", kind: "phrase", cue: "work", preposition: "at", tenses: all, verbs: [readVerb, studyVerb] },
+  { pattern: "phraseOnTime", kind: "phrase", cue: "time", preposition: "on", tenses: all, verbs: [arriveVerb] },
+  { pattern: "phraseAdvance", kind: "phrase", cue: "advance", preposition: "in", tenses: all, verbs: [bookTickets] },
+  { pattern: "phraseMistake", kind: "phrase", cue: "mistake", preposition: "by", tenses: all, verbs: [dropKeys, leaveBook] },
+  { pattern: "phraseFront", kind: "phrase", cue: "the building", preposition: "in front of", tenses: all, verbs: [waitVerb] },
+  { pattern: "phraseFront", kind: "phrase", cue: "the station", preposition: "in front of", tenses: all, verbs: [waitVerb] },
+
 ];
 
 export function supportsTimePreposition(pattern: string | undefined, tense: Tense): boolean {
@@ -175,7 +214,7 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
     throw new RangeError("Unsupported time-preposition combination");
   }
   const candidates = items.filter(item => (!pattern || item.pattern === pattern) && item.tenses.includes(tense))
-    .flatMap(item => subjects.flatMap(subject => (item.verbs ?? actions).map(verb => {
+    .flatMap(item => subjects.filter(subject => !(item.kind === "usage" && subject.text === item.cue)).flatMap(subject => (item.verbs ?? actions).map(verb => {
       const phrase = [item.preposition, item.cue].filter(Boolean).join(" ");
       return { item, subject, verb, phrase, answer: conjugateVerbal(tense, subject, verb, form, { tail: phrase }) };
     })));
@@ -186,8 +225,11 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
 
   const isPlace = item.kind === "place";
   const isDependent = item.kind === "dependent";
+  const isUsage = item.kind === "usage";
+  const isPhrase = item.kind === "phrase";
+  const isOther = isDependent || isUsage || isPhrase;
   const alternatives: string[] = [];
-  if (!isPlace && !isDependent) {
+  if (!isPlace && !isOther) {
     const plain = conjugateVerbal(tense, subject, verb, form);
     const embedded = form === "yesNoQuestion" || subject.text[0] === subject.text[0].toLowerCase()
       ? plain[0].toLowerCase() + plain.slice(1) : plain;
@@ -195,6 +237,17 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
   }
 
   const extraExplanation: Record<string, [string, string]> = {
+    meansBy: ["Gunakan by untuk menyatakan moda transportasi.", "Use by to describe a means of transport."],
+    meansWith: ["Gunakan with untuk menyatakan alat yang dipakai.", "Use with to describe the instrument used."],
+    purposeFor: ["Gunakan for untuk menyatakan penerima hadiah.", "Use for to identify the recipient of a gift."],
+    relationOf: ["Gunakan of untuk menghubungkan judul dengan karya.", "Use of to connect a title to a work."],
+    relationFrom: ["Gunakan from untuk menyatakan pengirim atau asal.", "Use from to identify the sender or source."],
+    phraseHome: ["At home berarti di rumah.", "At home means at one's home."],
+    phraseWork: ["At work berarti di tempat kerja.", "At work means at one's workplace."],
+    phraseOnTime: ["On time berarti tepat waktu sesuai jadwal.", "On time means punctually, according to the schedule."],
+    phraseAdvance: ["In advance berarti sebelum waktu yang diperlukan.", "In advance means ahead of the expected time."],
+    phraseMistake: ["By mistake berarti secara tidak sengaja.", "By mistake means accidentally."],
+    phraseFront: ["In front of berarti di depan sesuatu.", "In front of indicates a position before something."],
     timeFor: ["Gunakan for untuk durasi.", "Use for for a duration."] ,
     timeSince: ["Gunakan since untuk titik awal.", "Use since for a starting point."] ,
     timeBy: ["Gunakan by untuk batas akhir.", "Use by for a deadline."] ,
@@ -209,7 +262,7 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
     placeAcross: ["Gunakan across untuk gerakan melintasi.", "Use across for movement across."] ,
     placeThrough: ["Gunakan through untuk gerakan melewati suatu ruang.", "Use through for movement through a space."] ,
   };
-  const explanation = isDependent ? `Gunakan pasangan ${timePrepositionPatternLabel(item.pattern).split(" ? ")[1]} bersama objeknya.` : extraExplanation[item.pattern]?.[0] ?? (isPlace
+  const explanation = isDependent ? `Gunakan pasangan ${timePrepositionPatternLabel(item.pattern).split(" - ")[1]} bersama objeknya.` : extraExplanation[item.pattern]?.[0] ?? (isPlace
     ? item.preposition === "at" ? "Gunakan at untuk titik atau lokasi spesifik seperti the bus stop, the station, atau the office."
       : item.preposition === "on" ? "Gunakan on untuk permukaan (the table, the desk, the shelf) atau lantai gedung (the second floor)."
       : "Gunakan in untuk ruang tertutup atau wilayah yang lebih luas seperti the library, the kitchen, the park, atau nama kota."
@@ -218,7 +271,7 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
       : item.preposition === "in" ? "Gunakan in untuk bulan, tahun, dan bagian hari seperti the morning."
       : "Today, yesterday, dan tomorrow serta frasa waktu dengan this, last, next, atau every tidak memakai at/on/in.");
 
-  const explanationEn = isDependent ? `Use ${timePrepositionPatternLabel(item.pattern, "en").split(" ? ")[1]} with its object.` : extraExplanation[item.pattern]?.[1] ?? (isPlace
+  const explanationEn = isDependent ? `Use ${timePrepositionPatternLabel(item.pattern, "en").split(" - ")[1]} with its object.` : extraExplanation[item.pattern]?.[1] ?? (isPlace
     ? item.preposition === "at" ? "Use “at” for a specific point or location such as the bus stop, the station, or the office."
       : item.preposition === "on" ? "Use “on” for a surface (the table, the desk, the shelf) or a building floor (the second floor)."
       : "Use “in” for enclosed spaces or larger areas like the library, the kitchen, the park, or a city."
@@ -228,11 +281,12 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
       : "Do not use at/on/in before today, yesterday, tomorrow, or time phrases starting with this, last, next, or every.");
 
   return {
-    tense, mode: "verbal", form, subject, verb, timeSignal: isPlace || isDependent ? undefined : phrase, answer,
+    tense, mode: "verbal", form, subject, verb, timeSignal: isPlace || isOther ? undefined : phrase, answer,
     focused: {
-      label: isDependent ? "Dependent prepositions" : isPlace ? "Preposisi tempat" : "Preposisi waktu",
+      label: isPhrase ? "Frasa preposisi" : isUsage ? "Penggunaan preposisi" : isDependent ? "Dependent prepositions" : isPlace ? "Preposisi tempat" : "Preposisi waktu",
       pattern: item.pattern,
-      instruction: `${timePrepositionPatternLabel(item.pattern)}. ` + (isDependent
+      instruction: `${timePrepositionPatternLabel(item.pattern)}. ` + (isUsage || isPhrase
+        ? "Susun kalimat dengan preposisi atau frasa yang sesuai." : isDependent
         ? "Susun kalimat dan gunakan pasangan kata dengan preposisi yang sesuai." : isPlace
         ? "Susun kalimat sesuai tense dan bentuk pada label. Gunakan pola preposisi yang dipilih untuk lokasi atau gerakan yang diberikan."
         : "Susun kalimat sesuai tense dan bentuk pada label. Gunakan pola preposisi yang dipilih untuk bahan waktu. Keterangan waktu boleh di awal atau akhir."),
@@ -243,7 +297,7 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
           subject: subject.text,
           verb: verb.base,
           complement: verb.object || undefined,
-          ...(isDependent ? { objectComplement: item.cue } : isPlace ? { place: item.cue } : { time: item.cue }),
+          ...(isOther ? { objectComplement: item.cue } : isPlace ? { place: item.cue } : { time: item.cue }),
         },
       }],
       explanation,
@@ -254,12 +308,13 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
           : [{ text: clusters.aux, role: "Auxiliary" }, { text: clusters.afterAux, role: "Verb utama" },
             ...(form === "negative" ? [{ text: "not", role: "Negasi" }] : [])]),
         ...(verb.object ? [{ text: verb.object, role: "Objek" }] : []),
-        ...(item.preposition ? [{ text: item.preposition, role: isDependent ? "Preposisi" : isPlace ? "Preposisi tempat" : "Preposisi waktu" }] : []),
-        { text: item.cue, role: isDependent ? "Objek preposisi" : isPlace ? "Keterangan tempat" : "Keterangan waktu" },
+        ...(item.preposition ? [{ text: item.preposition, role: isOther ? "Preposisi" : isPlace ? "Preposisi tempat" : "Preposisi waktu" }] : []),
+        { text: item.cue, role: isOther ? "Objek preposisi" : isPlace ? "Keterangan tempat" : "Keterangan waktu" },
       ] },
       en: {
-        label: isDependent ? "Dependent Prepositions" : isPlace ? "Prepositions of Place" : "Time Prepositions",
-        instruction: `${timePrepositionPatternLabel(item.pattern, "en")}. ` + (isDependent
+        label: isPhrase ? "Prepositional Phrases" : isUsage ? "Preposition Uses" : isDependent ? "Dependent Prepositions" : isPlace ? "Prepositions of Place" : "Time Prepositions",
+        instruction: `${timePrepositionPatternLabel(item.pattern, "en")}. ` + (isUsage || isPhrase
+          ? "Build the sentence using the appropriate preposition or phrase." : isDependent
           ? "Build the sentence using the appropriate word and preposition pair." : isPlace
           ? "Build a sentence matching the tense and form labels. Use the selected preposition pattern for the place or movement cue."
           : "Build a sentence matching the tense and form labels. Use the selected preposition pattern for the time cue. Time expressions may go at the start or end."),
