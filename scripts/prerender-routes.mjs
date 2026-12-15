@@ -23,7 +23,6 @@ const bundled = await build({
   stdin: {
     contents: `
       import {
-        hasStaticGuide,
 
         buildAppHref,
         buildAppPath,
@@ -52,10 +51,6 @@ const bundled = await build({
         return \`\${intro.paragraphs.map((p) => \`<p>\${esc(p)}</p>\`).join("")}
           <section><h2>\${faqTitle}</h2>\${intro.faq.map((item) => \`<h3>\${esc(item.q)}</h3><p>\${esc(item.a)}</p>\`).join("")}</section>\`;
       }
-
-      // The guide section sits below the app heading, so shift its headings one level down.
-      const demoteHeadings = (html) =>
-        html.replace(/<(\\/?)h3\\b/g, "<$1h4").replace(/<(\\/?)h2\\b/g, "<$1h3").replace(/<(\\/?)h1\\b/g, "<$1h2");
 
       const esc = (value) =>
         String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -298,17 +293,11 @@ const bundled = await build({
             const meta = getRouteMeta(locale, spec.mode, spec.detail);
             const jsonld = getRouteStructuredData(locale, spec.mode, spec.detail, origin, base);
             const article = renderBody(locale, base, spec.mode, spec.detail, meta);
-            const guide = hasStaticGuide(spec.mode, spec.detail);
-            // With a guide section, the app root keeps only the page heading; the full
-            // article lives in #seo-guide, which React does not replace on mount.
-            const h1 = guide ? (article.match(/<h1>([\\s\\S]*?)<\\/h1>/) || [])[1] || esc(meta.title) : "";
-            const body = renderShell(locale, base, spec.mode, spec.detail,
-              guide ? \`<h1>\${h1}</h1><p>\${esc(meta.description)}</p>\` : article);
+            const body = renderShell(locale, base, spec.mode, spec.detail, article);
             pages.push({
               locale,
               appPath,
               href: buildAppHref(locale, spec.mode, base, spec.detail),
-              guideHtml: guide ? demoteHeadings(article) : "",
               canonical: locale === "id" ? idUrl : enUrl,
               enUrl,
               idUrl,
@@ -370,10 +359,7 @@ try {
     <script id="grammar-drill-jsonld" type="application/ld+json">${jsonldStr}</script>
   </head>`,
       )
-      .replace('<div id="root"></div>', `<div id="root">${page.body}</div>${page.guideHtml
-        ? `\n    <section id="seo-guide" class="seo-guide" data-path="${escapeHtml(page.href)}" aria-label="${page.locale === "id" ? "Panduan dan ringkasan" : "Guide and overview"}">${page.guideHtml}</section>`
-        : ""}`)
-      .replace("<body>", page.guideHtml ? '<body class="has-seo-guide">' : "<body>");
+      .replace('<div id="root"></div>', `<div id="root">${page.body}</div>`);
 
     const segments = page.appPath.split("/").filter(Boolean);
     const destination = segments.length ? join(root, "dist", ...segments) : join(root, "dist");

@@ -568,44 +568,8 @@ export function getRouteStructuredData(
   });
 }
 
-export function hasStaticGuide(mode: PracticeMode, detail?: RouteDetail): boolean {
-  if (mode === "about" || mode === "privacy" || mode === "changelog") return false;
-  return !detail || (mode !== "explorer" && mode !== "playbooks");
-}
-
-let pendingGuide: AbortController | undefined;
-
-async function syncStaticGuide(locale: Locale, mode: PracticeMode, detail?: RouteDetail) {
-  // The dev server and component tests do not serve prerendered documents.
-  if (!import.meta.env?.PROD) return;
-  pendingGuide?.abort();
-  const current = document.getElementById("seo-guide");
-  const path = buildAppHref(locale, mode, getAppBase(), detail);
-  const matches = current?.dataset.path === path;
-  if (current) current.hidden = !matches;
-  document.body.classList.toggle("has-seo-guide", matches);
-  if (matches || !hasStaticGuide(mode, detail)) return;
-
-  const request = new AbortController();
-  pendingGuide = request;
-  try {
-    const response = await fetch(path, { signal: request.signal });
-    if (!response.ok) return;
-    const html = await response.text();
-    const page = new DOMParser().parseFromString(html, "text/html");
-    const guide = page.getElementById("seo-guide");
-    if (request.signal.aborted || guide?.dataset.path !== path) return;
-    if (current) current.replaceWith(guide);
-    else document.body.append(guide);
-    document.body.classList.add("has-seo-guide");
-  } catch {
-    // Navigation can cancel this request. Offline practice remains available.
-  }
-}
-
 export function applyRouteMeta(locale: Locale, mode: PracticeMode, detail?: RouteDetail): void {
   if (typeof document === "undefined") return;
-  void syncStaticGuide(locale, mode, detail);
   const meta = getRouteMeta(locale, mode, detail);
   document.documentElement.lang = locale;
   document.title = meta.title;

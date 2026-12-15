@@ -7750,26 +7750,3 @@ button:focus-visible {
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-/* Prerendered guide below the app (see scripts/prerender-routes.mjs). The root
-   must grow with the app so the guide starts after it instead of overlapping. */
-body.has-seo-guide #root { height: auto; min-height: 100%; }
-body.has-seo-guide .page { min-height: 100vh; min-height: 100dvh; }
-.seo-guide[hidden] { display: none; }
-.seo-guide {
-  max-width: 760px; margin: 0 auto;
-  padding: 2.5rem 1.25rem calc(7rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line, #dedbd5);
-  color: var(--ink-soft, #4d4e50); font-size: .95rem; line-height: 1.75;
-}
-.seo-guide h2 { color: var(--ink, #202124); font-size: 1.35rem; line-height: 1.35; margin: 0 0 .75rem; letter-spacing: -.02em; }
-.seo-guide h3 { color: var(--ink, #202124); font-size: 1.1rem; line-height: 1.4; margin: 2rem 0 .5rem; }
-.seo-guide h4 { color: var(--ink, #202124); font-size: 1rem; margin: 1.25rem 0 .35rem; }
-.seo-guide p { margin: 0 0 .85rem; }
-.seo-guide ul { padding-left: 1.2rem; margin: 0 0 1rem; }
-.seo-guide li { margin-bottom: .35rem; }
-.seo-guide a { color: var(--brand, #0f766e); text-underline-offset: .2rem; }
-.seo-guide code { font-size: .9em; padding: .1rem .35rem; border-radius: 6px; background: var(--surface-alt, #edebe7); }
-.seo-guide blockquote { margin: .5rem 0 1rem; padding: .5rem 1rem; border-left: 3px solid var(--brand, #0f766e); background: var(--surface, #fff); border-radius: 0 10px 10px 0; }
-@media (min-width: 900px) {
-  .seo-guide { padding-bottom: 4rem; }
-}

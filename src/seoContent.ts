@@ -2,8 +2,7 @@ import type { Locale } from "./i18n";
 
 /**
  * Static, crawlable intro copy for hub pages. Rendered at build time by
- * scripts/prerender-routes.mjs into the "guide" section below the app so hub
- * pages are not just a list of links.
+ * scripts/prerender-routes.mjs as part of the initial page content.
  */
 export interface HubIntro {
   paragraphs: string[];
