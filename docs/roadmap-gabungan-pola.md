@@ -1,6 +1,6 @@
 # Roadmap Gabungan Pola untuk Sentence Practice
 
-Status per 15 Desember 2026. Tahap 1 dan 2 tersedia di Sentence Practice melalui **Gabungan Pola**. Mode Otomatis menghasilkan 4.572 kalimat unik dari enam keluarga pola dengan menggabungkan subjek, predikat, dan kosakata yang sesuai. Bahan kata mengikuti urutan kalimat, termasuk modal atau kata bantu sebelum subjek pada pertanyaan. Satu sesi menghabiskan seluruh variasi sebelum mengulang kalimat. Siswa bisa membuka **Lihat pola** sebelum menjawab dan membaca penjelasan setelah memeriksa jawaban. Pengaturan tahap 2 tersedia melalui Atur pola & filter di desktop atau Ubah di ponsel. Tahap 3 masih dalam rencana.
+Status per 15 Desember 2026. Tahap 1, 2, dan 3A tersedia di Sentence Practice melalui **Gabungan Pola**. Mode Otomatis menghasilkan 4.764 kalimat unik dari tujuh keluarga pola dengan menggabungkan subjek, predikat, dan kosakata yang sesuai. Bahan kata mengikuti urutan kalimat, termasuk modal atau kata bantu sebelum subjek pada pertanyaan. Satu sesi menghabiskan seluruh variasi sebelum mengulang kalimat. Siswa bisa membuka **Lihat pola** sebelum menjawab dan membaca penjelasan setelah memeriksa jawaban. Pengaturan tahap 2 tersedia melalui Atur pola & filter di desktop atau Ubah di ponsel. Tahap 3B masih dalam rencana.
 
 Dalam **Gabungan Pola**, satu soal Susun Kalimat menguji sedikitnya dua pola grammar. Dua pola bisa berasal dari satu topik atau lintas topik. Contoh acuan adalah *You need to practice speaking English*. Kata *practice* menjalankan dua peran sekaligus. Bentuk dasarnya mengikuti *need to*, lalu kata kerja setelahnya berbentuk *speaking*.
 
@@ -49,9 +49,13 @@ Mulai uji teknis dari Modal + Passive. Generator di `src/grammar/passiveVoiceSen
 
 Pilihan pasangan dan filter mengikuti ketersediaan soal sehingga setiap konfigurasi yang ditawarkan menghasilkan sesi yang dapat dimainkan.
 
-## Tahap 3 — Perluas kombinasi
+## Tahap 3A — Phrasal Verb + Pronoun
 
-Tambahkan pasangan seperti Phrasal Verb + Pronoun (*Please turn it off*). Setelah alur dua pola teruji, coba soal tiga pola seperti *Should we keep practicing?* yang menggabungkan Question, Modal, dan Gerund. Kurasi setiap rangka menurut kewajaran kalimat dan bagian yang benar-benar harus disusun siswa.
+Mode Otomatis dan Atur latihan menyediakan pasangan Phrasal Verb + Pronoun dalam Present Simple. Delapan separable phrasal verbs dan 12 subjek menghasilkan 96 pasangan latihan (192 soal). Pada soal pertama, siswa bisa menulis *She turns off the light* atau *She turns the light off*. Soal berikutnya mempertahankan subjek dan tindakan, lalu meminta penggantian objek: *She turns it off*. Untuk objek jamak seperti *the forms*, siswa memakai *them*.
+
+## Tahap 3B — Tiga pola dalam satu soal
+
+Rencana selanjutnya adalah menguji kalimat seperti *Should we keep practicing?* yang menggabungkan Question, Modal, dan Gerund.
 
 ## Keputusan saat mencoba prototipe
 

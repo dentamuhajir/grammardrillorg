@@ -75,6 +75,33 @@ test("combined practice renders a full cycle of distinct answers with ordered cu
   assert.ok(answers.has(next().answer));
 });
 
+test("combined phrasal verbs pair both noun orders with the corresponding pronoun exercise", () => {
+  const combined: CombinedSelection = { primary: "pronouns", partner: "phrasalVerbs" };
+  const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "combined", combined };
+  const parsed = parsePracticeQuery("sentences", "combined", practiceQuery({ filter }));
+  assert.equal(parsed.invalid, false);
+  const next = createQuestionCycle(parsed.options!.filter!);
+  const seen = new Set<string>();
+  const pronouns = new Set<string>();
+  for (let i = 0; i < combinedCount(combined); i += 2) {
+    const noun = next();
+    const pronoun = next();
+    const [subject, base, particle, object] = noun.focused!.rows[0].cues.parts!.map(p => p.text);
+    const replacement = ["the forms", "the words"].includes(object) ? "them" : "it";
+    pronouns.add(replacement);
+    assert.deepEqual(pronoun.focused!.rows[0].cues.parts!.map(p => p.text), [subject, base, object + " → ?", particle]);
+    const stem = noun.answer.slice(0, -(` ${particle} ${object}.`).length);
+    assert.ok(checkAnswer(noun, `${stem} ${object} ${particle}.`).correct);
+    assert.ok(checkAnswer(pronoun, `${stem} ${replacement} ${particle}.`).correct);
+    assert.equal(checkAnswer(pronoun, `${stem} ${particle} ${replacement}.`).correct, false);
+    assert.equal(checkAnswer(pronoun, noun.answer).correct, false);
+    seen.add(noun.answer);
+    seen.add(pronoun.answer);
+  }
+  assert.equal(seen.size, combinedCount(combined));
+  assert.deepEqual(pronouns, new Set(["it", "them"]));
+});
+
 test("combined selections survive URL round trips and constrain every question", () => {
   const examples: [CombinedSelection, number, RegExp][] = [
     [{ primary: "gerunds", partner: "modals", modifier: "must" }, 396, / must (keep|practice) /],

@@ -61,7 +61,7 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
           <small>{entry === "tensePractice"
             ? t({ en: "Build sentences by tense and form", id: "Susun kalimat berdasarkan tense dan bentuk" })
             : entry === "combined" ? t({ en: "Use two patterns in one sentence", id: "Gunakan dua pola dalam satu kalimat" })
-            : t({ en: "Build sentences (24 topics) & fill-in (28 topics)", id: "Susun kalimat (24 topik) & isian (28 topik)" })}</small>
+            : t({ en: "Practice a different grammar topic each question.", id: "Latih topik grammar yang berbeda di setiap soal." })}</small>
         </span>
       </label>)}
     </fieldset>}

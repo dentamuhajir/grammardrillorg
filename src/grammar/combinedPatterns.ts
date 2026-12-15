@@ -1,3 +1,4 @@
+import { separableEntries } from "./phrasalVerbSentences";
 import { SUBJECTS } from "./data/subjects";
 import { gerundVerb } from "./gerundSentenceData";
 import type { Question, Subject } from "./types";
@@ -7,10 +8,13 @@ interface Exercise {
   cues: string[];
   words: string[];
   patterns: [string, string];
+  alternatives?: string[];
+  instruction?: { id: string; en: string };
+  followUp?: Exercise;
   explanation: { id: string; en: string };
 }
 
-export const combinedTopics = ["gerunds", "modals", "passiveVoice", "questions", "habits"] as const;
+export const combinedTopics = ["gerunds", "modals", "passiveVoice", "questions", "habits", "phrasalVerbs", "pronouns"] as const;
 export type CombinedTopic = typeof combinedTopics[number];
 export const combinedModifiers = ["presentSimple", "pastSimple", "should", "can", "must"] as const;
 export type CombinedModifier = typeof combinedModifiers[number];
@@ -23,6 +27,7 @@ export interface CombinedSelection {
 
 interface Family {
   topics: [CombinedTopic, CombinedTopic];
+  questionsPerItem?: number;
   modalAt?: (index: number) => string;
   tense: Question["tense"];
   mode: Question["mode"];
@@ -34,7 +39,7 @@ interface Family {
 // Store the vocabulary choices. Build only the sentence the learner is about to see.
 function family<S, P>(
   topics: Family["topics"], tense: Family["tense"], mode: Family["mode"], form: Family["form"],
-  subjects: S[], predicates: P[], build: (subject: S, predicate: P) => Exercise,
+  subjects: readonly S[], predicates: readonly P[], build: (subject: S, predicate: P) => Exercise,
   modalOf?: (predicate: P) => string,
 ): Family {
   return {
@@ -140,6 +145,34 @@ const families = [
         en: `Used to takes the base form ${link} for a past habit. Follow ${link} with ${verb.ing}.`,
       },
     })),
+  {
+    ...family(["phrasalVerbs", "pronouns"], "presentSimple", "verbal", "positive", people, separableEntries,
+      (subject, entry) => {
+        const { base, particle, noun, pronoun } = entry;
+        const verb = subject.person === 3 && subject.number === "singular" ? entry.thirdSingular : base;
+        const split = [subject.text, verb, noun, particle];
+        return {
+          subject, words: [subject.text, verb, particle, noun], cues: [subject.text, base, particle, noun],
+          alternatives: [sentenceText(split, false)],
+          patterns: ["separable phrasal verb", "noun object"],
+          instruction: { id: "1/2. Tulis kalimat memakai objek kata benda.", en: "1/2. Write the sentence using the noun object." },
+          explanation: {
+            id: `Objek ${noun} boleh mengikuti ${particle} atau berada di antara ${verb} dan ${particle}.`,
+            en: `The noun object ${noun} can follow ${particle} or go between ${verb} and ${particle}.`,
+          },
+          followUp: {
+            subject, words: [subject.text, verb, pronoun, particle], cues: [subject.text, base, noun + " \u2192 ?", particle],
+            patterns: ["separable phrasal verb", "object pronoun"],
+            instruction: { id: `2/2. Ganti ${noun} dengan kata ganti objek yang sesuai.`, en: `2/2. Replace ${noun} with the matching object pronoun.` },
+            explanation: {
+              id: `${noun} menjadi ${pronoun}. Letakkan ${pronoun} di antara ${verb} dan ${particle}.`,
+              en: `${pronoun} replaces ${noun}. Place ${pronoun} between ${verb} and ${particle}.`,
+            },
+          },
+        };
+      }),
+    questionsPerItem: 2,
+  },
 ];
 
 function matches(group: Family, { primary, partner }: CombinedSelection) {
@@ -175,10 +208,10 @@ function selectedPools(selection: CombinedSelection) {
 }
 
 export function combinedCount(selection: CombinedSelection = {}) {
-  return selectedPools(selection).reduce((sum, pool) => sum + pool.indices.length, 0);
+  return selectedPools(selection).reduce((sum, pool) => sum + pool.indices.length * (pool.group.questionsPerItem ?? 1), 0);
 }
 
-export const combinedSentenceCount = families.reduce((sum, group) => sum + group.size, 0);
+export const combinedSentenceCount = combinedCount();
 
 function draw<T>(bag: T[]): T {
   const index = Math.floor(Math.random() * bag.length);
@@ -191,9 +224,15 @@ function draw<T>(bag: T[]): T {
 export function createCombinedPatternCycle(selection: CombinedSelection = {}): () => Question {
   const selected = selectedPools(selection);
   if (!selected.length) throw new RangeError("No matching combined patterns");
+  let pending: Question | undefined;
   let bags: number[][] = [];
   let round: number[][] = [];
   return () => {
+    if (pending) {
+      const followUp = pending;
+      pending = undefined;
+      return followUp;
+    }
     if (!round.length) {
       if (!bags.some(bag => bag.length)) bags = selected.map(({ indices }) => [...indices]);
       const pairs = new Map<string, number[]>();
@@ -209,25 +248,35 @@ export function createCombinedPatternCycle(selection: CombinedSelection = {}): (
     const variants = draw(round);
     const familyIndex = draw(variants);
     const { group } = selected[familyIndex];
-    const { subject, cues, words, patterns, explanation } = group.build(draw(bags[familyIndex]));
-    const statement = words.filter(Boolean).join(" ");
-    const question = group.form === "whQuestion";
-    const answer = statement[0].toUpperCase() + statement.slice(1) + (question ? "?" : ".");
-    const british = answer.replace(/\bpractice\b/g, "practise").replace(/\bpracticing\b/g, "practising");
-    const past = group.tense === "pastSimple";
-    return {
-      subject, tense: group.tense, mode: group.mode, form: group.form, answer, combinedPatterns: patterns,
-      focused: {
-        label: "Gabungan Pola", instruction: "Susun kalimat dari bahan yang berurutan. Sesuaikan bentuk kata kerjanya.",
-        rows: [{ label: "Petunjuk kata", detail: [question ? "Pertanyaan langsung" : "Pernyataan", past ? "Masa lampau" : "Situasi sekarang"].join(" · "),
-          cues: { verb: "", parts: cues.filter(Boolean).map(text => ({ text, role: "cue" })) } }],
-        alternatives: british === answer ? [] : [british], explanation: explanation.id,
-        en: {
-          label: "Combined patterns", instruction: "Build a sentence from the ordered cues. Use the appropriate verb forms.",
-          rows: [{ label: "Word cues", detail: [question ? "Direct question" : "Statement", past ? "Past" : "Current situation"].join(" · ") }],
-          explanation: explanation.en,
-        },
+    const exercise = group.build(draw(bags[familyIndex]));
+    if (exercise.followUp) pending = combinedQuestion(group, exercise.followUp);
+    return combinedQuestion(group, exercise);
+  };
+}
+
+function sentenceText(words: string[], question: boolean) {
+  const statement = words.filter(Boolean).join(" ");
+  return statement[0].toUpperCase() + statement.slice(1) + (question ? "?" : ".");
+}
+
+function combinedQuestion(group: Family, exercise: Exercise): Question {
+  const { subject, cues, words, patterns, explanation, instruction } = exercise;
+  const question = group.form === "whQuestion";
+  const answer = sentenceText(words, question);
+  const british = answer.replace(/\bpractice\b/g, "practise").replace(/\bpracticing\b/g, "practising");
+  const past = group.tense === "pastSimple";
+  return {
+    subject, tense: group.tense, mode: group.mode, form: group.form, answer, combinedPatterns: patterns,
+    focused: {
+      label: "Gabungan Pola", instruction: instruction?.id ?? "Susun kalimat dari bahan yang berurutan. Sesuaikan bentuk kata kerjanya.",
+      rows: [{ label: "Petunjuk kata", detail: [question ? "Pertanyaan langsung" : "Pernyataan", past ? "Masa lampau" : "Situasi sekarang"].join(" · "),
+        cues: { verb: "", parts: cues.filter(Boolean).map(text => ({ text, role: "cue" })) } }],
+      alternatives: exercise.alternatives ?? (british === answer ? [] : [british]), explanation: explanation.id,
+      en: {
+        label: "Combined patterns", instruction: instruction?.en ?? "Build a sentence from the ordered cues. Use the appropriate verb forms.",
+        rows: [{ label: "Word cues", detail: [question ? "Direct question" : "Statement", past ? "Past" : "Current situation"].join(" · ") }],
+        explanation: explanation.en,
       },
-    };
+    },
   };
 }

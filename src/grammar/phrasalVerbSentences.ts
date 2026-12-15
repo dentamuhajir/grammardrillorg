@@ -26,7 +26,7 @@ interface PhrasalVerbEntry {
   meaningEn: string;
 }
 
-const separableEntries: readonly PhrasalVerbEntry[] = [
+export const separableEntries: readonly PhrasalVerbEntry[] = [
   { base: "turn", thirdSingular: "turns", past: "turned", participle: "turned", ing: "turning", particle: "off", noun: "the light", pronoun: "it", objectNumber: "singular", meaningId: "mematikan", meaningEn: "switch off" },
   { base: "turn", thirdSingular: "turns", past: "turned", participle: "turned", ing: "turning", particle: "on", noun: "the radio", pronoun: "it", objectNumber: "singular", meaningId: "menyalakan", meaningEn: "switch on" },
   { base: "pick", thirdSingular: "picks", past: "picked", participle: "picked", ing: "picking", particle: "up", noun: "the package", pronoun: "it", objectNumber: "singular", meaningId: "mengambil", meaningEn: "collect" },

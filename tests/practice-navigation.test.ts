@@ -516,6 +516,36 @@ test("combined settings apply the selected pair and modal on desktop and mobile"
   }
 });
 
+test("learners can select phrasal verbs and pronouns and complete both steps", () => {
+  const env = environment(true, "/id/sentences/combined-patterns/build");
+  const originalRandom = Math.random;
+  let r: ReactTestRenderer | undefined;
+  try {
+    Math.random = () => 0;
+    r = mountApp();
+    click(byClass(r, "sentence-sidebar-customize-btn")[0]);
+    const fields = () => byClass(r!, "combined-settings")[0].findAllByType("select");
+    act(() => fields()[0].props.onChange({ target: { value: "phrasalVerbs" } }));
+    act(() => fields()[1].props.onChange({ target: { value: "pronouns" } }));
+    click(button(r, "Terapkan"));
+    edit(r, "sentence-answer", "I turn the light off.");
+    submit(r, "sentence");
+    assert.equal(byClass(r, "feedback-ok").length, 1);
+    click(button(r, "Soal berikutnya"));
+    assert.match(text(r.root), /Ganti the light/);
+    edit(r, "sentence-answer", "I turn off it.");
+    submit(r, "sentence");
+    assert.equal(byClass(r, "feedback-bad").length, 1);
+    edit(r, "sentence-answer", "I turn it off.");
+    submit(r, "sentence");
+    assert.equal(byClass(r, "feedback-ok").length, 1);
+  } finally {
+    Math.random = originalRandom;
+    if (r) act(() => r!.unmount());
+    env.restore();
+  }
+});
+
 test("combined practice starts with ordered word cues even when another exercise used shuffle", () => {
   const env = environment(true, "/id/sentences/combined-patterns/build");
   const originalRandom = Math.random;
