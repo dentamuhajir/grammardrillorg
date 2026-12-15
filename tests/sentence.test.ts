@@ -866,6 +866,27 @@ test("time and place prepositions match raw cues, tense, and supported positions
   assert.throws(() => buildTimePrepositionQuestion("presentSimple", "positive", "many"), RangeError);
 });
 
+test("dependent prepositions generate and check each word pair", () => {
+  const patterns = [
+    ["depDepend", "on"], ["depListen", "to"], ["depWait", "for"], ["depBelieve", "in"],
+    ["depInterested", "in"], ["depAfraid", "of"], ["depGood", "at"], ["depProud", "of"],
+    ["depReason", "for"], ["depSolution", "to"], ["depInterest", "in"], ["depNeed", "for"],
+  ];
+  for (const [pattern, preposition] of patterns) {
+    for (const tense of ["presentSimple", "pastSimple", "futureSimple"] as const) {
+      for (const form of TIME_PREPOSITION_FORMS) {
+        const question = buildTimePrepositionQuestion(tense, form, pattern);
+        const object = question.focused!.rows[0].cues.objectComplement!;
+        assert.ok(object);
+        assert.ok(question.answer.includes(`${preposition} ${object}`), question.answer);
+        assert.equal(checkAnswer(question, question.answer).correct, true);
+        assert.equal(checkAnswer(question, question.answer.replace(`${preposition} ${object}`, `without ${object}`)).correct, false);
+        assert.ok(sentenceReading(question.answer, question), question.answer);
+      }
+    }
+  }
+});
+
 test("time-preposition UI hides the preposition in cues and keeps meaningful phrases intact", () => {
   const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, focus: "timePrepositions", focusPattern: "timeDay",
     tenses: ["pastSimple"], forms: ["positive"], modes: ["verbal"] };
