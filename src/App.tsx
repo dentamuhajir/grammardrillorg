@@ -375,9 +375,9 @@ function AppContent() {
           onBack={exitExplorer}
         />
       ) : practice === "sentences" || practice === "basics" ? null : practice === "about" ? <AboutPage /> : practice === "privacy" ? <PrivacyPage /> : practice === "changelog" ? <ChangelogPage onBack={() => selectMode("sentences")} /> : practice === "playbooks" || practice === "articles" ? null : practice === "story" ? (
-        <StoryChallengePractice />
+        <><h1 className="visually-hidden">{t({ en: "Story Challenge — English writing practice", id: "Story Challenge — Latihan menulis cerita bahasa Inggris" })}</h1><StoryChallengePractice /></>
       ) : (
-        <QAPractice onOpenPlaybook={openPlaybookFromChat} />
+        <><h1 className="visually-hidden">{t({ en: "Chat & Q&A — Everyday English practice", id: "Chat & Q&A — Latihan percakapan bahasa Inggris" })}</h1><QAPractice onOpenPlaybook={openPlaybookFromChat} /></>
       )}
 
       {(practice === "playbooks" || learningOrigin?.mode === "playbooks") && <div style={{ display: practice === "playbooks" ? "contents" : "none" }}>

@@ -8,7 +8,7 @@ import {
   type PRACTICE_LABELS,
 } from "./grammar/labels";
 import { getSentenceFocusGroups, SENTENCE_FOCUS_GROUPS } from "./grammar/sentenceSettings";
-import type { LegacySentenceFocus } from "./grammar/topicCatalog";
+import { SENTENCE_TOPIC_BINDINGS, type LegacySentenceFocus } from "./grammar/topicCatalog";
 import { getTenseGuide } from "./grammar/tenseGuides";
 import type { Tense } from "./grammar/types";
 import type { PlaybookId } from "./grammar/playbooks";
@@ -158,7 +158,7 @@ export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description
   },
   explorer: {
     title: {
-      en: "12 English Tenses — Rules, Timeline & Examples | Grammar Drill",
+      en: "12 English Tenses — Rules & Examples | Grammar Drill",
       id: "12 Tenses Bahasa Inggris — Rumus & Contoh | Grammar Drill",
     },
     description: {
@@ -169,7 +169,7 @@ export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description
   playbooks: {
     title: {
       en: "Grammar Playbooks — Real-Life Language Maps | Grammar Drill",
-      id: "Grammar Playbooks — Pola Kalimat Situasi Nyata | Grammar Drill",
+      id: "Grammar Playbooks — Pola Kalimat Sehari-hari | Grammar Drill",
     },
     description: {
       en: "Explore 25 real-life English playbooks with language patterns, common mistakes, and guided roleplay for work, travel, study, and daily conversations.",
@@ -354,6 +354,18 @@ export function buildAppHref(
   return appPath === "/" ? normalizedBase : `${normalizedBase}${appPath.slice(1)}`;
 }
 
+/**
+ * The route search engines should index for a page. Sentence-builder pages reuse
+ * their topic guide, so the topic's fill-in page is canonical to avoid duplicates.
+ */
+export function getCanonicalRoute(mode: PracticeMode, detail?: RouteDetail): { mode: PracticeMode; detail?: RouteDetail } {
+  if (mode === "sentences" && typeof detail === "string" && Object.prototype.hasOwnProperty.call(SENTENCE_TOPIC_BINDINGS, detail)) {
+    const topicId = SENTENCE_TOPIC_BINDINGS[detail as LegacySentenceFocus].topicId;
+    if (isBasicsTopicId(topicId)) return { mode: "basics", detail: topicId };
+  }
+  return detail ? { mode, detail } : { mode };
+}
+
 export function getAppBase(): string {
   const env = (import.meta as { env?: { BASE_URL?: string } }).env;
   return normalizeBase(env?.BASE_URL ?? "/");
@@ -412,9 +424,7 @@ export function getRouteMeta(
   if (mode === "playbooks" && isPlaybookId(detail)) {
     const playbook = getPlaybookMetaById(detail)!;
     return {
-      title: locale === "en"
-        ? `${playbook.title.en} — English Playbook | Grammar Drill`
-        : `${playbook.title.id} — Playbook Inggris | Grammar Drill`,
+      title: `${playbook.title[locale]} | Grammar Drill`,
       description: playbook.subtitle[locale],
     };
   }
@@ -437,11 +447,11 @@ export function getRouteMeta(
     const sublabel = getBasicsSublabel(detail, locale);
     return locale === "en"
       ? {
-          title: `${label} — Grammar Guide & Quiz | Grammar Drill`,
+          title: `${label} Quiz | Grammar Drill`,
           description: `Learn ${label} (${sublabel}) with visual grammar rules and interactive practice quizzes.`,
         }
       : {
-          title: `${label} — Materi & Latihan | Grammar Drill`,
+          title: `Latihan ${label} | Grammar Drill`,
           description: `Pelajari ${label} (${sublabel}) dengan panduan visual dan kuis latihan interaktif.`,
         };
   }
@@ -558,8 +568,44 @@ export function getRouteStructuredData(
   });
 }
 
+export function hasStaticGuide(mode: PracticeMode, detail?: RouteDetail): boolean {
+  if (mode === "about" || mode === "privacy" || mode === "changelog") return false;
+  return !detail || (mode !== "explorer" && mode !== "playbooks");
+}
+
+let pendingGuide: AbortController | undefined;
+
+async function syncStaticGuide(locale: Locale, mode: PracticeMode, detail?: RouteDetail) {
+  // The dev server and component tests do not serve prerendered documents.
+  if (!import.meta.env?.PROD) return;
+  pendingGuide?.abort();
+  const current = document.getElementById("seo-guide");
+  const path = buildAppHref(locale, mode, getAppBase(), detail);
+  const matches = current?.dataset.path === path;
+  if (current) current.hidden = !matches;
+  document.body.classList.toggle("has-seo-guide", matches);
+  if (matches || !hasStaticGuide(mode, detail)) return;
+
+  const request = new AbortController();
+  pendingGuide = request;
+  try {
+    const response = await fetch(path, { signal: request.signal });
+    if (!response.ok) return;
+    const html = await response.text();
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const guide = page.getElementById("seo-guide");
+    if (request.signal.aborted || guide?.dataset.path !== path) return;
+    if (current) current.replaceWith(guide);
+    else document.body.append(guide);
+    document.body.classList.add("has-seo-guide");
+  } catch {
+    // Navigation can cancel this request. Offline practice remains available.
+  }
+}
+
 export function applyRouteMeta(locale: Locale, mode: PracticeMode, detail?: RouteDetail): void {
   if (typeof document === "undefined") return;
+  void syncStaticGuide(locale, mode, detail);
   const meta = getRouteMeta(locale, mode, detail);
   document.documentElement.lang = locale;
   document.title = meta.title;
@@ -570,7 +616,8 @@ export function applyRouteMeta(locale: Locale, mode: PracticeMode, detail?: Rout
   const base = getAppBase();
   const origin = base === "/" ? CANONICAL_ORIGIN : (window.location.origin || CANONICAL_ORIGIN);
   const siteUrl = new URL(base, origin).href;
-  const absolute = (targetLocale: Locale) => new URL(buildAppHref(targetLocale, mode, base, detail), origin).href;
+  const canonicalRoute = getCanonicalRoute(mode, detail);
+  const absolute = (targetLocale: Locale) => new URL(buildAppHref(targetLocale, canonicalRoute.mode, base, canonicalRoute.detail), origin).href;
   const pageUrl = absolute(locale);
   const upsertLink = (selector: string, attributes: Record<string, string>) => {
     let element = document.querySelector<HTMLLinkElement>(selector);

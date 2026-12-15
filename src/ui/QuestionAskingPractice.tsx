@@ -175,7 +175,7 @@ export function QuestionAskingPractice({ modeSwitch }: { modeSwitch?: ReactNode 
     <AskingSession key={scenarioId} scenario={scenario} desktop />
   </div>;
   return <div className="asking-practice">
-    <header className="asking-header">{modeSwitch}<h1>{t({ en: "Ask, follow up, clarify", id: "Bertanya, follow-up, klarifikasi" })}</h1>
+    <header className="asking-header">{modeSwitch}<h2>{t({ en: "Ask, follow up, clarify", id: "Bertanya, follow-up, klarifikasi" })}</h2>
       <p>{t({ en: "You lead the conversation. Ask a question, explore the reply, then clarify an unclear detail.", id: "Kamu yang memimpin percakapan. Ajukan pertanyaan, gali responsnya, lalu perjelas detail yang belum jelas." })}</p>
       <label>{t({ en: "Scenario", id: "Skenario" })} <select value={scenarioId} onChange={event => setScenarioId(event.target.value)}>
         {ASKING_SCENARIOS.map(item => <option key={item.id} value={item.id}>{pick(item.title)}</option>)}

@@ -31,7 +31,7 @@ import { SentencePlayback } from "./SentencePlayback";
 import { VoiceInputBar } from "./VoiceInputBar";
 import { loadPracticeMode, savePracticeMode, type SentencePracticeMode } from "../grammar/practiceMode";
 import { sentenceTranslation, checkTranslationAnswer } from "../grammar/translation";
-import { copySentenceFilter, matchingSentencePreset, selectSentenceFocus } from "../grammar/sentenceSettings";
+import { copySentenceFilter, getSentenceFocusGroups, matchingSentencePreset, selectSentenceFocus } from "../grammar/sentenceSettings";
 import { loadSentenceSettings, saveSentenceSettings, type SentenceSettings } from "../grammar/sentencePreferences";
 import { useAutoResizeTextarea } from "./useAutoResizeTextarea";
 import { SwipeGuide } from "./SwipeGuide";
@@ -346,6 +346,12 @@ export function SentencePractice({
   const reason = question.reasonClause;
   const focused = question.focused ? resolveFocused(question.focused, locale) : undefined;
   const focusLabel = relative ? "Relative clause" : reason ? t({ en: "Cause & reason", id: "Sebab dan alasan" }) : focused?.label;
+  // Page heading names the chosen focus so each route has its own H1 (also for search engines).
+  const routeFocusTitle = filter.focus
+    ? getSentenceFocusGroups(locale).flatMap(group => group.items).find(item => item.value === filter.focus)?.label
+    : undefined;
+  const practiceTitle = t({ en: "Sentence practice", id: "Latihan kalimat" });
+  const pageTitle = routeFocusTitle ? `${routeFocusTitle} · ${practiceTitle}` : practiceTitle;
   const activeFocus = filter.focus === "mixed" ? (question.mixedFocus as MultiQuizFilter["focus"]) : filter.focus;
   const structureFocus = usesStructureBank(activeFocus, filter.focusPattern) ? activeFocus as StructureFocus : undefined;
   const gerundGuideSelection = activeFocus === "gerundInfinitive"
@@ -606,7 +612,7 @@ export function SentencePractice({
       />}
       <div className="sentence-practice-column">
       <div className="sentence-workspace-toolbar">
-      {desktop ? <h1 className="sentence-question-title">{t({ en: "Sentence practice", id: "Latihan kalimat" })}</h1> : <button
+      {desktop ? <h1 className="sentence-question-title">{pageTitle}</h1> : <><h1 className="visually-hidden">{pageTitle}</h1><button
         type="button"
         className="filter-pill-bar"
         onClick={() => setFiltersOpen(true)}
@@ -616,7 +622,7 @@ export function SentencePractice({
           <span className="filter-toggle-summary">{fullSummary}</span>
         </span>
         <span className="filter-pill-action">{t({ en: "Change", id: "Ubah" })}</span>
-      </button>}
+      </button></>}
       </div>
 
       <div className="swipe-card-surface" {...(desktop ? {} : swipeHandlers)}>
