@@ -16,6 +16,7 @@ export function SupportButton() {
 }
 
 export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { locale } = useLocale();
   const copy = ABOUT_CONTENT.en;
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -37,7 +38,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
       <section className="about-story-card">
         <h3>{copy.storyTitle}</h3>
         <p>{copy.shortStory}</p>
-        <a className="about-full-link" href={buildAppHref("en", "about", getAppBase())}>{copy.fullStory} →</a>
+        <a className="about-full-link" href={buildAppHref(locale, "about", getAppBase())}>{copy.fullStory} →</a>
       </section>
       <section className="about-support-card" aria-label="Support Grammar Drill">
         <p>{copy.supportNote}</p>
@@ -46,7 +47,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
       <footer className="about-credit-card">
         <p>{copy.credit} {CREATOR_NAME}</p>
         <div className="about-dialog-footer-links">
-          <a href={buildAppHref("en", "privacy", getAppBase())}>Privacy Policy</a>
+          <a href={buildAppHref(locale, "privacy", getAppBase())}>Privacy Policy</a>
           <span aria-hidden="true">·</span>
           <a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>Contact</a>
         </div>

@@ -23,6 +23,8 @@ const bundled = await build({
   stdin: {
     contents: `
       import {
+        hasStaticGuide,
+
         buildAppHref,
         buildAppPath,
         getCanonicalRoute,
@@ -40,6 +42,20 @@ const bundled = await build({
       import { SENTENCE_TOPIC_BINDINGS } from "./src/grammar/topicCatalog";
       import { getSentenceFocusGroups } from "./src/grammar/sentenceSettings";
       import { PRIVACY_CONTENT } from "./src/privacyContent";
+      export { legacyAliases } from "./scripts/legacy-route-aliases";
+      import { getHubIntro } from "./src/seoContent";
+
+      function renderHubIntro(mode, locale) {
+        const intro = getHubIntro(mode, locale);
+        if (!intro) return "";
+        const faqTitle = locale === "en" ? "Frequently asked questions" : "Pertanyaan yang sering diajukan";
+        return \`\${intro.paragraphs.map((p) => \`<p>\${esc(p)}</p>\`).join("")}
+          <section><h2>\${faqTitle}</h2>\${intro.faq.map((item) => \`<h3>\${esc(item.q)}</h3><p>\${esc(item.a)}</p>\`).join("")}</section>\`;
+      }
+
+      // The guide section sits below the app heading, so shift its headings one level down.
+      const demoteHeadings = (html) =>
+        html.replace(/<(\\/?)h3\\b/g, "<$1h4").replace(/<(\\/?)h2\\b/g, "<$1h3").replace(/<(\\/?)h1\\b/g, "<$1h2");
 
       const esc = (value) =>
         String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -176,6 +192,9 @@ const bundled = await build({
             <h1>\${esc(label)} — \${isEn ? "Grammar Guide & Fill-in Practice" : "Panduan Grammar & Latihan Isian"}</h1>
             <p>\${esc(sublabel)}</p>
             \${renderTopicGuideHtml(detail, locale)}
+            \${Object.entries(SENTENCE_TOPIC_BINDINGS)
+              .filter(([, binding]) => binding.topicId === detail)
+              .map(([focus]) => \`<p><a href="\${esc(buildAppHref(locale, "sentences", base, focus))}">\${isEn ? "Build sentences" : "Latihan susun kalimat"} · \${esc(getSentenceFocusGroups(locale).flatMap(group => group.items).find(item => item.value === focus)?.label || label)}</a></p>\`).join("")}
             \${renderTopicLinks(locale, base)}
           </article>\`;
         }
@@ -215,18 +234,19 @@ const bundled = await build({
         }
 
         if (mode === "explorer") {
-          return \`<article><h1>\${esc(meta.title)}</h1><p>\${esc(meta.description)}</p>\${renderTenseLinks(locale, base)}</article>\`;
+          return \`<article><h1>\${esc(meta.title)}</h1><p>\${esc(meta.description)}</p>\${renderHubIntro("explorer", locale)}\${renderTenseLinks(locale, base)}</article>\`;
         }
         if (mode === "playbooks") {
-          return \`<article><h1>\${esc(meta.title)}</h1><p>\${esc(meta.description)}</p>\${renderPlaybookLinks(locale, base)}</article>\`;
+          return \`<article><h1>\${esc(meta.title)}</h1><p>\${esc(meta.description)}</p>\${renderHubIntro("playbooks", locale)}\${renderPlaybookLinks(locale, base)}</article>\`;
         }
         if (mode === "basics") {
-          return \`<article><h1>\${esc(meta.title)}</h1><p>\${esc(meta.description)}</p>\${renderTopicLinks(locale, base)}</article>\`;
+          return \`<article><h1>\${esc(meta.title)}</h1><p>\${esc(meta.description)}</p>\${renderHubIntro("basics", locale)}\${renderTopicLinks(locale, base)}</article>\`;
         }
         if (mode === "sentences") {
           return \`<article>
             <h1>\${isEn ? "Grammar Drill — Free English Grammar Practice" : "Grammar Drill — Latihan Grammar Bahasa Inggris Gratis"}</h1>
             <p>\${esc(meta.description)}</p>
+            \${renderHubIntro("sentences", locale)}
             \${renderTenseLinks(locale, base)}
             \${renderPlaybookLinks(locale, base)}
             \${renderTopicLinks(locale, base)}
@@ -236,6 +256,7 @@ const bundled = await build({
         return \`<article>
           <h1>\${esc(meta.title)}</h1>
           <p>\${esc(meta.description)}</p>
+          \${renderHubIntro(mode, locale)}
           \${renderTenseLinks(locale, base)}
         </article>\`;
       }
@@ -250,6 +271,8 @@ const bundled = await build({
           { mode: "story" },
           { mode: "qa" },
           { mode: "privacy" },
+          { mode: "sentences", detail: "mixed" },
+          { mode: "sentences", detail: "combined" },
           ...Object.keys(TENSE_SLUGS).map((detail) => ({ mode: "explorer", detail })),
           ...Object.keys(PLAYBOOK_SLUGS).map((detail) => ({ mode: "playbooks", detail })),
           ...Object.keys(TOPIC_SLUGS).map((detail) => ({ mode: "basics", detail })),
@@ -274,10 +297,18 @@ const bundled = await build({
             const appPath = buildAppPath(locale, spec.mode, spec.detail);
             const meta = getRouteMeta(locale, spec.mode, spec.detail);
             const jsonld = getRouteStructuredData(locale, spec.mode, spec.detail, origin, base);
-            const body = renderShell(locale, base, spec.mode, spec.detail, renderBody(locale, base, spec.mode, spec.detail, meta));
+            const article = renderBody(locale, base, spec.mode, spec.detail, meta);
+            const guide = hasStaticGuide(spec.mode, spec.detail);
+            // With a guide section, the app root keeps only the page heading; the full
+            // article lives in #seo-guide, which React does not replace on mount.
+            const h1 = guide ? (article.match(/<h1>([\\s\\S]*?)<\\/h1>/) || [])[1] || esc(meta.title) : "";
+            const body = renderShell(locale, base, spec.mode, spec.detail,
+              guide ? \`<h1>\${h1}</h1><p>\${esc(meta.description)}</p>\` : article);
             pages.push({
               locale,
               appPath,
+              href: buildAppHref(locale, spec.mode, base, spec.detail),
+              guideHtml: guide ? demoteHeadings(article) : "",
               canonical: locale === "id" ? idUrl : enUrl,
               enUrl,
               idUrl,
@@ -306,7 +337,7 @@ const escapeHtml = (value) =>
 
 try {
   await writeFile(bundleFile, bundled.outputFiles[0].text);
-  const { buildPrerenderPages } = await import(pathToFileURL(bundleFile).href);
+  const { buildPrerenderPages, legacyAliases } = await import(pathToFileURL(bundleFile).href);
   const pages = buildPrerenderPages(origin, base);
 
   for (const page of pages) {
@@ -339,12 +370,27 @@ try {
     <script id="grammar-drill-jsonld" type="application/ld+json">${jsonldStr}</script>
   </head>`,
       )
-      .replace('<div id="root"></div>', `<div id="root">${page.body}</div>`);
+      .replace('<div id="root"></div>', `<div id="root">${page.body}</div>${page.guideHtml
+        ? `\n    <section id="seo-guide" class="seo-guide" data-path="${escapeHtml(page.href)}" aria-label="${page.locale === "id" ? "Panduan dan ringkasan" : "Guide and overview"}">${page.guideHtml}</section>`
+        : ""}`)
+      .replace("<body>", page.guideHtml ? '<body class="has-seo-guide">' : "<body>");
 
     const segments = page.appPath.split("/").filter(Boolean);
     const destination = segments.length ? join(root, "dist", ...segments) : join(root, "dist");
     await mkdir(destination, { recursive: true });
     await writeFile(join(destination, "index.html"), html);
+  }
+
+  const enPaths = pages.filter(page => page.locale === "en").map(page => page.appPath);
+  for (const [alias, href] of legacyAliases([...enPaths, "/about", "/changelog"], base)) {
+    const dir = join(root, "dist", alias);
+    await mkdir(dir, { recursive: true });
+    const url = escapeHtml(new URL(href, origin).href);
+    const redirect = `<!doctype html><html><head><meta charset="utf-8"><title>Grammar Drill</title>
+<link rel="canonical" href="${url}">
+<script>location.replace(${JSON.stringify(href)} + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0;url=${escapeHtml(href)}"></head><body><a href="${escapeHtml(href)}">Grammar Drill</a></body></html>`;
+    await writeFile(join(dir, "index.html"), redirect);
   }
 
   process.stdout.write(`Prerendered ${pages.length} static SEO pages (EN & ID) for ${origin}.\n`);

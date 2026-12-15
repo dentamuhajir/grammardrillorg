@@ -634,6 +634,7 @@ export function TensesExplorer({
   const activeSummary = `${TENSE_LABELS[question.tense]} · ${modeLabel} · ${formLabel}`;
 
   return <main className="card explorer-page" aria-label="Tenses">
+    {!desktop && <h1 className="visually-hidden">{routeTense ? TENSE_LABELS[routeTense] : t({ en: "12 English Tenses", id: "12 Tenses Bahasa Inggris" })}</h1>}
     {!desktop && (
       <button
         type="button"

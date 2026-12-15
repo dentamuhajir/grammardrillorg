@@ -31,7 +31,7 @@ const bundled = await build({
           pairs.push({
             en: buildAppHref("en", mode, base, detail),
             id: buildAppHref("id", mode, base, detail),
-            priority,
+            mode, detail, priority,
             changefreq,
           });
         };
@@ -97,13 +97,19 @@ try {
   const pairs = collectRoutePairs(base);
   const entries = [];
 
+  // Editorial dates reflect a substantive content change and stay stable across builds.
+  const hubContentUpdated = "2026-12-15";
+  const hubModes = new Set(["sentences", "basics", "playbooks", "explorer", "articles", "qa", "story"]);
   for (const pair of pairs) {
+    const lastmod = pair.mode === "privacy" ? "2026-12-13"
+      : !pair.detail && hubModes.has(pair.mode) ? hubContentUpdated : undefined;
     const enUrl = new URL(pair.en, origin).href;
     const idUrl = new URL(pair.id, origin).href;
     for (const loc of [enUrl, idUrl]) {
       entries.push(
         `  <url>\n` +
         `    <loc>${xmlEscape(loc)}</loc>\n` +
+        (lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : "") +
         `    <changefreq>${pair.changefreq}</changefreq>\n` +
         `    <priority>${pair.priority}</priority>\n` +
         `    <xhtml:link rel="alternate" hreflang="en" href="${xmlEscape(enUrl)}" />\n` +

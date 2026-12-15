@@ -1,3 +1,4 @@
+import { legacyAliases } from "../scripts/legacy-route-aliases";
 import { SENTENCE_TOPIC_BINDINGS } from "../src/grammar/topicCatalog";
 import { selectSentenceFocus, STARTER_SENTENCE_FILTER } from "../src/grammar/sentenceSettings";
 import { sentencePracticeKey } from "../src/ui/PracticeWorkspace";
@@ -135,6 +136,7 @@ test("About tells the creator's story in English with direct routes and SociaBuz
     }
     const modal = renderToStaticMarkup(createElement(LocaleProvider, { initialLocale: locale }, createElement(AboutDialog, { open: true, onClose() {} })));
     assert.match(modal, /<dialog/);
+    for (const mode of ["about", "privacy"] as const) assert.ok(modal.includes(`href="${buildAppHref(locale, mode)}"`));
     assert.match(modal, /aria-labelledby="about-dialog-title"/);
     assert.ok(modal.includes(`<p>Built by ${CREATOR_NAME}</p>`));
     assert.ok(modal.includes('>Privacy Policy</a>'));
@@ -814,4 +816,14 @@ test("sentence-builder pages declare their topic fill-in page as the SEO canonic
   assert.deepEqual(getCanonicalRoute("sentences", "mixed"), { mode: "sentences", detail: "mixed" });
   assert.deepEqual(getCanonicalRoute("basics", "articles"), { mode: "basics", detail: "articles" });
   assert.deepEqual(getCanonicalRoute("explorer", "presentPerfect"), { mode: "explorer", detail: "presentPerfect" });
+});
+
+test("legacy deep links resolve to existing route shapes and unknown nested slugs stay missing", () => {
+  const aliases = legacyAliases(["/", "/tenses/present-perfect", "/playbooks/shared-living"], "/");
+  assert.equal(aliases.get("/id/explorer/presentPerfect"), "/id/tenses/present-perfect");
+  assert.equal(aliases.get("/topics/passiveVoice"), "/sentences/passive-voice/fill-in");
+  assert.equal(aliases.get("/en/playbooks/shared-living"), "/playbooks/shared-living");
+  for (const path of ["/id/tenses/unknown", "/about/extra", "/sentences/modals/build/unknown", "/id/unknown"]) {
+    assert.equal(aliases.has(path), false, path);
+  }
 });

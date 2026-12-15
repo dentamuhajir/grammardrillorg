@@ -151,7 +151,9 @@ function BasicsSessionContent({ filter, mixedLevel = "all", routeGuide, onGuideC
     <>
       <div className="sentence-practice-column">
       <div className="sentence-workspace-toolbar">
-        <h1 className="sentence-question-title">{t({ en: "Sentence practice · Fill in", id: "Latihan kalimat · Isian" })}</h1>
+        <h1 className="sentence-question-title">{filter === "all"
+          ? t({ en: "Sentence practice · Fill in", id: "Latihan kalimat · Isian" })
+          : `${BASICS_LABELS[filter]} · ${t({ en: "Fill-in practice", id: "Latihan isian" })}`}</h1>
       </div>
       <div className="swipe-card-surface" {...(desktop ? {} : swipeHandlers)}>
         <main
