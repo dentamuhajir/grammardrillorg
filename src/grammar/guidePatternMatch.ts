@@ -40,6 +40,9 @@ const FOCUS_PATTERN_RULE_INDICES: Partial<Record<LegacySentenceFocus, Record<str
     placeAt: [1],
     placeOn: [1],
     placeIn: [1],
+    timeFor: [2], timeSince: [2], timeBy: [2], timeDuring: [2],
+    placeUnder: [1], placeBehind: [1], placeBetween: [1], placeNextTo: [1],
+    placeTo: [1], placeInto: [1], placeOutOf: [1], placeAcross: [1], placeThrough: [1],
   },
   frequencyAdverbs: {
     usually: [1],

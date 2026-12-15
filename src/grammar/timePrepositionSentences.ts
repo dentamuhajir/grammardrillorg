@@ -13,6 +13,19 @@ export const TIME_PREPOSITION_PATTERNS = [
   { value: "placeAt", label: "Tempat · titik & lokasi (at)", labelEn: "Place · points & spots (at)" },
   { value: "placeOn", label: "Tempat · permukaan & lantai (on)", labelEn: "Place · surfaces & floors (on)" },
   { value: "placeIn", label: "Tempat · ruang & wilayah (in)", labelEn: "Place · enclosed spaces & areas (in)" },
+  { value: "timeFor", label: "Waktu ? durasi (for)", labelEn: "Time ? duration (for)" },
+  { value: "timeSince", label: "Waktu ? titik awal (since)", labelEn: "Time ? starting point (since)" },
+  { value: "timeBy", label: "Waktu ? batas akhir (by)", labelEn: "Time ? deadline (by)" },
+  { value: "timeDuring", label: "Waktu ? selama peristiwa (during)", labelEn: "Time ? during an event (during)" },
+  { value: "placeUnder", label: "Tempat ? di bawah (under)", labelEn: "Place ? under" },
+  { value: "placeBehind", label: "Tempat ? di belakang (behind)", labelEn: "Place ? behind" },
+  { value: "placeBetween", label: "Tempat ? di antara (between)", labelEn: "Place ? between" },
+  { value: "placeNextTo", label: "Tempat ? di sebelah (next to)", labelEn: "Place ? next to" },
+  { value: "placeTo", label: "Gerak ? tujuan (to)", labelEn: "Movement ? destination (to)" },
+  { value: "placeInto", label: "Gerak ? masuk (into)", labelEn: "Movement ? into" },
+  { value: "placeOutOf", label: "Gerak ? keluar (out of)", labelEn: "Movement ? out of" },
+  { value: "placeAcross", label: "Gerak ? melintasi (across)", labelEn: "Movement ? across" },
+  { value: "placeThrough", label: "Gerak ? melewati (through)", labelEn: "Movement ? through" },
 ] as const;
 
 export function timePrepositionPatternLabel(value: string | undefined, locale: Locale = "id"): string {
@@ -20,7 +33,7 @@ export function timePrepositionPatternLabel(value: string | undefined, locale: L
   if (!found) return locale === "en" ? "All patterns" : "Semua pola";
   return locale === "en" ? found.labelEn : found.label;
 }
-export const TIME_PREPOSITION_TENSES: Tense[] = ["presentSimple", "pastSimple", "futureSimple"];
+export const TIME_PREPOSITION_TENSES: Tense[] = ["presentSimple", "pastSimple", "futureSimple", "presentPerfect"];
 export const TIME_PREPOSITION_FORMS: SentenceForm[] = ["positive", "negative", "yesNoQuestion"];
 type Pattern = typeof TIME_PREPOSITION_PATTERNS[number]["value"];
 type PrepKind = "time" | "place";
@@ -28,11 +41,11 @@ type PrepItem = {
   pattern: Pattern;
   kind: PrepKind;
   cue: string;
-  preposition: "" | "at" | "on" | "in";
+  preposition: string;
   tenses: Tense[];
   verbs?: Verb[];
 };
-const all = TIME_PREPOSITION_TENSES;
+const all: Tense[] = ["presentSimple", "pastSimple", "futureSimple"];
 const subjects = SUBJECTS.filter(s => ["I", "you", "we", "they", "he", "she", "Emma", "the students"].includes(s.text));
 const actions = VERBS.filter(v => ["work", "study", "read"].includes(v.base)).map(v => ({
   ...v, object: v.base === "work" ? "" : v.base === "read" ? "some books" : "English",
@@ -48,6 +61,11 @@ const readVerb = actions.find(v => v.base === "read")!;
 const cookVerb = makeVerb("cook", "cooks", "cooked", "cooked", "cooking", "dinner");
 const leaveKeysVerb = makeVerb("leave", "leaves", "left", "left", "leaving", "the keys");
 const putBookVerb = makeVerb("put", "puts", "put", "put", "putting", "the book");
+
+const liveVerb = makeVerb("live", "lives", "lived", "lived", "living");
+const walkVerb = makeVerb("walk", "walks", "walked", "walked", "walking");
+const hideVerb = makeVerb("hide", "hides", "hid", "hidden", "hiding");
+const finishVerb = makeVerb("finish", "finishes", "finished", "finished", "finishing", "the report");
 
 const items: PrepItem[] = [
   ...["7 a.m.", "9 p.m.", "noon", "midnight"].map(cue => ({ pattern: "timeClock" as const, kind: "time" as const, cue, preposition: "at" as const, tenses: all })),
@@ -74,6 +92,29 @@ const items: PrepItem[] = [
   { pattern: "placeIn", kind: "place", cue: "the kitchen", preposition: "in", tenses: all, verbs: [cookVerb] },
   { pattern: "placeIn", kind: "place", cue: "Jakarta", preposition: "in", tenses: all, verbs: [workVerb, studyVerb] },
   { pattern: "placeIn", kind: "place", cue: "the park", preposition: "in", tenses: all, verbs: [readVerb] },
+  ...["two years", "six months"].map(cue => ({ pattern: "timeFor" as const, kind: "time" as const, cue, preposition: "for", tenses: ["presentPerfect"] as Tense[], verbs: [liveVerb] })),
+  ...["2020", "January"].map(cue => ({ pattern: "timeSince" as const, kind: "time" as const, cue, preposition: "since", tenses: ["presentPerfect"] as Tense[], verbs: [liveVerb] })),
+  ...["tomorrow", "Friday"].map(cue => ({ pattern: "timeBy" as const, kind: "time" as const, cue, preposition: "by", tenses: ["futureSimple"] as Tense[], verbs: [finishVerb] })),
+  ...["the meeting", "the lesson"].map(cue => ({ pattern: "timeDuring" as const, kind: "time" as const, cue, preposition: "during", tenses: all, verbs: [studyVerb] })),
+  { pattern: "placeUnder", kind: "place", cue: "the table", preposition: "under", tenses: all, verbs: [hideVerb] },
+  { pattern: "placeUnder", kind: "place", cue: "the bed", preposition: "under", tenses: all, verbs: [hideVerb] },
+  { pattern: "placeBehind", kind: "place", cue: "the door", preposition: "behind", tenses: all, verbs: [hideVerb] },
+  { pattern: "placeBehind", kind: "place", cue: "the curtain", preposition: "behind", tenses: all, verbs: [hideVerb] },
+  { pattern: "placeBetween", kind: "place", cue: "the two buildings", preposition: "between", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeBetween", kind: "place", cue: "the two trees", preposition: "between", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeNextTo", kind: "place", cue: "the window", preposition: "next to", tenses: all, verbs: [waitVerb] },
+  { pattern: "placeNextTo", kind: "place", cue: "the entrance", preposition: "next to", tenses: all, verbs: [waitVerb] },
+  { pattern: "placeTo", kind: "place", cue: "the station", preposition: "to", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeTo", kind: "place", cue: "the park", preposition: "to", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeInto", kind: "place", cue: "the room", preposition: "into", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeInto", kind: "place", cue: "the building", preposition: "into", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeOutOf", kind: "place", cue: "the room", preposition: "out of", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeOutOf", kind: "place", cue: "the building", preposition: "out of", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeAcross", kind: "place", cue: "the street", preposition: "across", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeAcross", kind: "place", cue: "the bridge", preposition: "across", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeThrough", kind: "place", cue: "the tunnel", preposition: "through", tenses: all, verbs: [walkVerb] },
+  { pattern: "placeThrough", kind: "place", cue: "the forest", preposition: "through", tenses: all, verbs: [walkVerb] },
+
 ];
 
 export function supportsTimePreposition(pattern: string | undefined, tense: Tense): boolean {
@@ -103,32 +144,47 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
     alternatives.push(`${phrase[0].toUpperCase() + phrase.slice(1)}, ${embedded}`);
   }
 
-  const explanation = isPlace
+  const extraExplanation: Record<string, [string, string]> = {
+    timeFor: ["Gunakan for untuk durasi.", "Use for for a duration."] ,
+    timeSince: ["Gunakan since untuk titik awal.", "Use since for a starting point."] ,
+    timeBy: ["Gunakan by untuk batas akhir.", "Use by for a deadline."] ,
+    timeDuring: ["Gunakan during untuk waktu berlangsungnya peristiwa.", "Use during for the time of an event."] ,
+    placeUnder: ["Gunakan under untuk posisi di bawah.", "Use under for a position below."] ,
+    placeBehind: ["Gunakan behind untuk posisi di belakang.", "Use behind for a position behind."] ,
+    placeBetween: ["Gunakan between untuk posisi di antara dua hal.", "Use between for a position between two things."] ,
+    placeNextTo: ["Gunakan next to untuk posisi di sebelah.", "Use next to for a position beside."] ,
+    placeTo: ["Gunakan to untuk tujuan.", "Use to for a destination."] ,
+    placeInto: ["Gunakan into untuk gerakan masuk.", "Use into for movement inside."] ,
+    placeOutOf: ["Gunakan out of untuk gerakan keluar.", "Use out of for movement outside."] ,
+    placeAcross: ["Gunakan across untuk gerakan melintasi.", "Use across for movement across."] ,
+    placeThrough: ["Gunakan through untuk gerakan melewati suatu ruang.", "Use through for movement through a space."] ,
+  };
+  const explanation = extraExplanation[item.pattern]?.[0] ?? (isPlace
     ? item.preposition === "at" ? "Gunakan at untuk titik atau lokasi spesifik seperti the bus stop, the station, atau the office."
       : item.preposition === "on" ? "Gunakan on untuk permukaan (the table, the desk, the shelf) atau lantai gedung (the second floor)."
       : "Gunakan in untuk ruang tertutup atau wilayah yang lebih luas seperti the library, the kitchen, the park, atau nama kota."
     : item.preposition === "at" ? "Gunakan at untuk jam atau titik waktu seperti noon dan midnight."
       : item.preposition === "on" ? "Gunakan on untuk hari, tanggal, dan bagian hari yang menyebut hari tertentu."
       : item.preposition === "in" ? "Gunakan in untuk bulan, tahun, dan bagian hari seperti the morning."
-      : "Today, yesterday, dan tomorrow serta frasa waktu dengan this, last, next, atau every tidak memakai at/on/in.";
+      : "Today, yesterday, dan tomorrow serta frasa waktu dengan this, last, next, atau every tidak memakai at/on/in.");
 
-  const explanationEn = isPlace
+  const explanationEn = extraExplanation[item.pattern]?.[1] ?? (isPlace
     ? item.preposition === "at" ? "Use “at” for a specific point or location such as the bus stop, the station, or the office."
       : item.preposition === "on" ? "Use “on” for a surface (the table, the desk, the shelf) or a building floor (the second floor)."
       : "Use “in” for enclosed spaces or larger areas like the library, the kitchen, the park, or a city."
     : item.preposition === "at" ? "Use “at” for exact clock times and specific moments like noon or midnight."
       : item.preposition === "on" ? "Use “on” for days, dates, and specific parts of named days."
       : item.preposition === "in" ? "Use “in” for months, years, and parts of the day like the morning."
-      : "Do not use at/on/in before today, yesterday, tomorrow, or time phrases starting with this, last, next, or every.";
+      : "Do not use at/on/in before today, yesterday, tomorrow, or time phrases starting with this, last, next, or every.");
 
   return {
     tense, mode: "verbal", form, subject, verb, timeSignal: isPlace ? undefined : phrase, answer,
     focused: {
       label: isPlace ? "Preposisi tempat" : "Preposisi waktu",
       pattern: item.pattern,
-      instruction: isPlace
-        ? "Susun kalimat sesuai tense dan bentuk pada label. Pilih preposisi tempat at, on, atau in untuk lokasi yang diberikan."
-        : "Susun kalimat sesuai tense dan bentuk pada label. Pilih at, on, in, atau tanpa preposisi untuk bahan waktu. Keterangan waktu boleh di awal atau akhir.",
+      instruction: `${timePrepositionPatternLabel(item.pattern)}. ` + (isPlace
+        ? "Susun kalimat sesuai tense dan bentuk pada label. Gunakan pola preposisi yang dipilih untuk lokasi atau gerakan yang diberikan."
+        : "Susun kalimat sesuai tense dan bentuk pada label. Gunakan pola preposisi yang dipilih untuk bahan waktu. Keterangan waktu boleh di awal atau akhir."),
       rows: [{
         label: "Bahan kalimat",
         detail: `${TENSE_LABELS[tense]} · Verbal · ${FORM_LABELS[form]}`,
@@ -152,9 +208,9 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
       ] },
       en: {
         label: isPlace ? "Prepositions of Place" : "Time Prepositions",
-        instruction: isPlace
-          ? "Build a sentence matching the tense and form labels. Choose at, on, or in for the given place cue."
-          : "Build a sentence matching the tense and form labels. Choose at, on, in, or no preposition for the time cue. Time expressions may go at the start or end.",
+        instruction: `${timePrepositionPatternLabel(item.pattern, "en")}. ` + (isPlace
+          ? "Build a sentence matching the tense and form labels. Use the selected preposition pattern for the place or movement cue."
+          : "Build a sentence matching the tense and form labels. Use the selected preposition pattern for the time cue. Time expressions may go at the start or end."),
         rows: [{ label: "Sentence cues" }],
         explanation: explanationEn,
       },
