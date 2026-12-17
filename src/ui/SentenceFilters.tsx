@@ -519,7 +519,7 @@ export function SentenceFilters({ filter, generalFilter, practiceMode, generalPr
   </aside>;
 
   return <BottomSheet open swipeToClose={false} onClose={onClose} title={modalDialog ? t({ en: "Modal practice settings", id: "Pengaturan latihan modal" }) : t({ en: "Practice settings", id: "Pengaturan latihan" })}
-    panelClassName="sentence-settings-panel sheet-panel-fullscreen" footer={footer}>
+    panelClassName="sentence-settings-panel" footer={footer}>
     {fields}
   </BottomSheet>;
 }

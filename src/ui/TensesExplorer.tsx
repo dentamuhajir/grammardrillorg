@@ -723,7 +723,6 @@ export function TensesExplorer({
       open={!desktop && controlsOpen}
       onClose={() => setControlsOpen(false)}
       swipeToClose={false}
-      panelClassName="sheet-panel-fullscreen"
       title={t({ en: "Customize sentence", id: "Atur kalimat" })}
       footer={
         <button type="button" className="btn btn-primary" onClick={() => runViewTransition(() => setControlsOpen(false), "subtle")}>
