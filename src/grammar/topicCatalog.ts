@@ -109,7 +109,7 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
 export const GRAMMAR_PRACTICE_ENTRIES = {
   tensePractice: { label: { id: "Latihan Tense", en: "Tense practice" }, legacyMode: "sentences", practiceModes: ["arrange", "context", "translate"] },
   combined: { label: { id: "Gabungan Pola", en: "Combined patterns" }, practiceModes: ["arrange"] },
-  mixedTopics: { label: { id: "Acak Topik", en: "Topic shuffle" }, legacyMode: "basics", legacyFilter: "all", practiceModes: ["arrange", "cloze"] },
+  mixedTopics: { label: { id: "Topik Grammar", en: "Grammar topics" }, legacyMode: "basics", legacyFilter: "all", practiceModes: ["arrange", "cloze"] },
 } as const;
 
 /** Existing general exercises relate to these topics, without a dedicated focus. */
@@ -149,24 +149,24 @@ export const MIXED_TOPIC_LEVELS: readonly {
     id: "starter",
     label: { id: "Dasar", en: "Starter" },
     description: {
-      id: "Dasar (A2–B1): struktur kalimat, there & it, articles, plurals, pronouns, determiners, quantifiers, preposisi, adjectives & comparatives.",
-      en: "Starter (A2–B1): sentence structure, there & it, articles, plurals, pronouns, determiners, quantifiers, prepositions, adjectives & comparatives.",
+      id: "A2–B1 · 10 topik fondasi kalimat & kata benda",
+      en: "A2–B1 · 10 core sentence & noun topics",
     },
   },
   {
     id: "intermediate",
     label: { id: "Menengah", en: "Intermediate" },
     description: {
-      id: "Menengah (B1–B2): mencakup Dasar + questions, modals, gerunds, passive voice, habits, conjunctions, relatives, conditionals, reported speech & phrasal verbs.",
-      en: "Intermediate (B1–B2): includes Starter + questions, modals, gerunds, passive voice, habits, conjunctions, relatives, conditionals, reported speech & phrasal verbs.",
+      id: "B1–B2 · 21 topik, tambah modals, pasif & klausa",
+      en: "B1–B2 · 21 topics, adds modals, passive & clauses",
     },
   },
   {
     id: "all",
     label: { id: "Semua topik", en: "All topics" },
     description: {
-      id: "Semua topik (A2–C1): mencakup seluruh topik termasuk inversion, noun clauses, wishes, causatives, participles & ellipsis.",
-      en: "All topics (A2–C1): includes every topic such as inversion, noun clauses, wishes, causatives, participles & ellipsis.",
+      id: "A2–C1 · Semua 28 topik termasuk struktur lanjutan",
+      en: "A2–C1 · All 28 topics including advanced structures",
     },
   },
 ];

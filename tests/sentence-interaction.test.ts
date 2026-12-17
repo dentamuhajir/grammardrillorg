@@ -125,6 +125,7 @@ test("general context preference survives specialized focus, reopening and retur
   const restore = environment(true); let renderer: ReactTestRenderer | undefined;
   try {
     rememberContext(); renderer = mount();
+    act(() => renderer!.root.findAllByProps({ type: "radio", value: "all" })[0].props.onChange());
     act(() => renderer!.root.findByProps({ type: "radio", value: "modals" }).props.onChange());
     assert.equal(byClass(renderer, "implicit-context-box").length, 0);
     assert.equal(loadSentenceSettings().filter.focus, "modals");

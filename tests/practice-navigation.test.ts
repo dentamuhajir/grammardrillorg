@@ -174,7 +174,12 @@ const text = (node: ReactTestInstance | string): string => typeof node === "stri
 const byClass = (r: ReactTestRenderer, token: string) => r.root.findAll(node => typeof node.type === "string" && String(node.props.className ?? "").split(" ").includes(token));
 const click = (node: ReactTestInstance) => act(() => node.props.onClick({ preventDefault() {}, button: 0 }));
 const button = (r: ReactTestRenderer, label: string) => r.root.findAllByType("button").find(node => text(node).includes(label))!;
-const choose = (r: ReactTestRenderer, value: string) => act(() => r.root.findByProps({ type: "radio", value }).props.onChange());
+const choose = (r: ReactTestRenderer, value: string) => {
+  if (!r.root.findAllByProps({ type: "radio", value }).length && value !== "general" && value !== "all" && value !== "combined") {
+    act(() => r.root.findAllByProps({ type: "radio", value: "all" })[0].props.onChange());
+  }
+  act(() => r.root.findAllByProps({ type: "radio", value })[0].props.onChange());
+};
 
 test("mobile dock hides during scrolling in either direction, returns after idle, and leaves desktop navigation visible", async () => {
   for (const desktop of [false, true]) {
@@ -305,7 +310,9 @@ test("Sentence filter history and question-pattern history restore their own dra
     edit(r, "sentence-answer", "Modal draft");
     assert.equal(parseAppRoute(env.location.pathname + env.location.search).options?.filter?.focus, "modals");
     act(() => env.back());
+    act(() => env.back());
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "General draft");
+    act(() => env.forward());
     act(() => env.forward());
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "Modal draft");
     choose(r, "questions");
@@ -449,6 +456,7 @@ test("desktop App connects canonical topic choices to Build Sentences while keep
     assert.equal(byClass(r, "sentence-session-progress").length, 0);
     assert.ok(text(nav).includes("Reading Lab"));
     assert.doesNotMatch(text(nav), /Topics|Chat|Stories/);
+    choose(r, "all");
     choose(r, "modals");
     assert.equal(env.location.pathname, "/id/sentences/modals/build");
     assert.equal(byClass(r, "grammar-exercise-picker").length, 0);
@@ -473,6 +481,9 @@ test("desktop App connects canonical topic choices to Build Sentences while keep
     click(button(r, "Next exercise"));
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "");
     assert.ok(r.root.findAllByType("summary").some(node => text(node) === "Show patterns"));
+    assert.equal(byClass(r, "topics-filter-group").length, 0);
+    assert.equal(byClass(r, "combined-settings").length, 1);
+    choose(r, "all");
     choose(r, "passiveVoice");
     assert.equal(env.location.pathname, "/sentences/passive-voice/build");
     assert.ok(r.root.findByProps({ id: "sentence-answer" }));
@@ -489,7 +500,8 @@ test("combined settings apply the selected pair and modal on desktop and mobile"
     let r: ReactTestRenderer | undefined;
     try {
       r = mountApp();
-      click(byClass(r, desktop ? "sentence-sidebar-customize-btn" : "filter-pill-bar")[0]);
+      assert.equal(byClass(r, "topics-filter-group").length, 0);
+      if (!desktop) click(byClass(r, "filter-pill-bar")[0]);
       const fields = () => byClass(r!, "combined-settings")[0].findAllByType("select");
       const select = (i: number, value: string) => act(() => fields()[i].props.onChange({ target: { value } }));
       select(0, "gerunds");
@@ -500,7 +512,7 @@ test("combined settings apply the selected pair and modal on desktop and mobile"
       assert.equal(fields()[2].props.value, "");
       select(2, "should");
       assert.match(text(byClass(r, "combined-settings")[0]), /396/);
-      click(button(r, "Terapkan"));
+      if (!desktop) click(button(r, "Terapkan"));
       assert.match(env.location.search, /primary=gerunds&partner=modals&modifier=should/);
       assert.deepEqual(loadSentenceSettings().filter.combined, { primary: "gerunds", partner: "modals", modifier: "should" });
       assert.ok(byClass(r, "cue-strip")[0].findAllByType("button").map(text).includes("should"));
@@ -515,11 +527,9 @@ test("learners can select phrasal verbs and pronouns and complete both steps", (
   try {
     Math.random = () => 0;
     r = mountApp();
-    click(byClass(r, "sentence-sidebar-customize-btn")[0]);
     const fields = () => byClass(r!, "combined-settings")[0].findAllByType("select");
     act(() => fields()[0].props.onChange({ target: { value: "phrasalVerbs" } }));
     act(() => fields()[1].props.onChange({ target: { value: "pronouns" } }));
-    click(button(r, "Terapkan"));
     edit(r, "sentence-answer", "I turn the light off.");
     submit(r, "sentence");
     assert.equal(byClass(r, "feedback-ok").length, 1);

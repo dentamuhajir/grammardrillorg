@@ -662,7 +662,7 @@ test("settings replace home shortcuts and keep presets and extra modes inside th
     filter: STARTER_SENTENCE_FILTER, generalFilter: STARTER_SENTENCE_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
   }));
   assert.match(general, /aria-label="Pengaturan latihan"/);
-  for (const group of SENTENCE_FOCUS_GROUPS) assert.ok(general.includes(group.label.replaceAll("&", "&amp;")));
+  assert.doesNotMatch(general, /class="topics-filter-group/);
   assert.match(general, /Paket latihan/);
   assert.match(general, /Sehari-hari/);
   assert.match(general, /Lebih lengkap/);
@@ -672,6 +672,7 @@ test("settings replace home shortcuts and keep presets and extra modes inside th
     filter: selectSentenceFocus(STARTER_SENTENCE_FILTER, STARTER_SENTENCE_FILTER, "conditionals"),
     generalFilter: STARTER_SENTENCE_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
   }));
+  for (const group of SENTENCE_FOCUS_GROUPS) assert.ok(specialized.includes(group.label.replaceAll("&", "&amp;")));
   assert.match(specialized, /Cari topik grammar/);
   assert.doesNotMatch(specialized, /Paket latihan|Sembunyikan nama tense|Terjemahkan/);
 });
@@ -762,13 +763,13 @@ test("SentenceSidebar groups all 28 topics and separates tense and mixed practic
     assert.match(html, /class="sentence-settings-sidebar sentence-nav-sidebar"/);
     assert.match(html, /Atur pola &amp; filter…/);
     assert.match(html, /Cari topik grammar/);
-    assert.equal((html.match(/class="topics-filter-group/g) ?? []).length, 6);
+    assert.equal((html.match(/class="topics-filter-group/g) ?? []).length, item.value ? 6 : 0);
     assert.match(html, /Latihan Tense/);
-    assert.match(html, /Acak Topik/);
+    assert.match(html, /Topik Grammar/);
     const inputs = html.match(/<input\b[^>]*>/g) ?? [];
     assert.ok(inputs.some(tag => tag.includes(`value="${item.value ? topicForSentenceFocus(item.value) : "general"}"`) && tag.includes('checked=""')), item.label);
     const mainName = inputs.find(tag => tag.includes('value="general"'))!.match(/name="([^"]+)"/)![1];
-    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, 31);
+    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, item.value ? 31 : 3);
     if (!item.value) {
       assert.match(html, /Paket cepat/);
       assert.doesNotMatch(html, />Reset<\/button>/);
@@ -2959,7 +2960,7 @@ test("Mixed Topics level packs filter Build Sentences and Fill-in cleanly across
     filter: { ...selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "mixed"), mixedLevel: "starter" },
     generalFilter: DEFAULT_MULTI_FILTER, practiceMode: "arrange", onClose() {}, onApply() {},
   }));
-  assert.match(markup, /Level topik/);
+  assert.match(markup, /Acak topik/);
   assert.match(markup, /Dasar/);
   assert.match(markup, /Menengah/);
   assert.match(markup, /Semua topik/);

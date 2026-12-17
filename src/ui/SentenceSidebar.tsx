@@ -13,6 +13,7 @@ import { useLocale } from "../i18n/LocaleContext";
 import type { BasicsFilter } from "../grammar/basics/engine";
 import { topicForSentenceFocus } from "../grammar/topicCatalog";
 import { GrammarPracticePicker } from "./GrammarPracticePicker";
+import { CombinedSettings } from "./CombinedSettings";
 import { openClozePractice } from "./practiceNavigation";
 
 export function SentenceSidebar({
@@ -123,6 +124,11 @@ export function SentenceSidebar({
                 ))}
               </div>
             </fieldset>}
+            combinedOptions={<CombinedSettings
+              compact
+              selection={filter.combined}
+              onChange={combined => onSelect({ ...filter, focus: "combined", combined }, "arrange", generalFilter)}
+            />}
             query={search}
             onTensePractice={() => chooseFocus(undefined)}
             onCloze={topic => onOpenTopic ? onOpenTopic(topic) : openClozePractice(locale, topic)}
@@ -143,7 +149,7 @@ export function SentenceSidebar({
           <span className="sentence-sidebar-summary-label">{t({ en: "Active filter", id: "Filter aktif" })}</span>
           <span className="sentence-sidebar-summary-text" title={summaryText}>{summaryText}</span>
         </div>
-        {filter.focus !== "mixed" && <button
+        {filter.focus !== "mixed" && filter.focus !== "combined" && <button
           type="button"
           className="sentence-sidebar-customize-btn"
           onClick={onOpenSettings}

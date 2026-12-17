@@ -15,7 +15,7 @@ export type GrammarPracticeSelection =
 export const SHOW_FILL_IN_OPTION = false;
 
 /** Shared topic navigation. Each choice still opens an existing exercise provider. */
-export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, onCombined, mixedLevel = "all", onMixedLevel, onGeneralTopic, tenseOptions, showFillIn = SHOW_FILL_IN_OPTION }: {
+export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, onCombined, mixedLevel = "all", onMixedLevel, onGeneralTopic, tenseOptions, combinedOptions, descriptiveLevels = false, showFillIn = SHOW_FILL_IN_OPTION }: {
   selection: GrammarPracticeSelection;
   query?: string;
   onTensePractice: () => void;
@@ -27,6 +27,8 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
   onMixedLevel?: (level: MixedTopicLevel) => void;
   onGeneralTopic?: (topic: GeneralGrammarTopic) => void;
   tenseOptions?: ReactNode;
+  combinedOptions?: ReactNode;
+  descriptiveLevels?: boolean;
   showFillIn?: boolean;
 }) {
   const { locale, t } = useLocale();
@@ -54,22 +56,27 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
     else onCloze(topic);
   }
 
+  const showTopics = Boolean(normalized) || selection.entry === "mixedTopics" || selection.entry === "topic";
+  const inTopicsMode = selection.entry === "mixedTopics" || selection.entry === "topic";
+
   return <div className="grammar-practice-picker sheet-form topics-filter-list">
     {entries.length > 0 && <fieldset className="sentence-filter-group grammar-practice-entries">
       <legend className="topics-nav-legend">{t({ en: "Practice", id: "Latihan" })}</legend>
-      {entries.map(entry => <label key={entry} className="sentence-compact-choice topics-nav-choice">
+      {entries.map(entry => <label key={entry} className={`sentence-compact-choice topics-nav-choice${entry === "mixedTopics" && selection.entry === "topic" ? " is-mode-active" : ""}`}>
         <input type="radio" name={name} value={entry === "tensePractice" ? "general" : entry === "combined" ? "combined" : "all"}
           checked={selection.entry === entry} onChange={() => entry === "tensePractice" ? onTensePractice() : entry === "combined" ? onCombined() : (onMixedArrange ? onMixedArrange() : onCloze("all"))} />
         <span className="topics-nav-text"><strong>{GRAMMAR_PRACTICE_ENTRIES[entry].label[locale]}</strong>
           <small>{entry === "tensePractice"
             ? t({ en: "Build sentences by tense and form", id: "Susun kalimat berdasarkan tense dan bentuk" })
             : entry === "combined" ? t({ en: "Use two patterns in one sentence", id: "Gunakan dua pola dalam satu kalimat" })
-            : t({ en: "Practice a different grammar topic each question.", id: "Latih topik grammar yang berbeda di setiap soal." })}</small>
+            : t({ en: "Shuffle all topics or pick one to focus on", id: "Acak semua topik atau pilih satu topik" })}</small>
         </span>
       </label>)}
     </fieldset>}
 
     {selection.entry === "tensePractice" && !normalized && tenseOptions && <div className="content-swap-enter">{tenseOptions}</div>}
+
+    {selection.entry === "combined" && !normalized && combinedOptions && <div className="content-swap-enter">{combinedOptions}</div>}
 
     {selection.entry === "mixedTopics" && (showFillIn || selection.exercise === "cloze") && <fieldset className="sentence-filter-group grammar-exercise-picker content-swap-enter">
       <legend>{t({ en: "Exercise type", id: "Jenis latihan" })}</legend>
@@ -81,14 +88,40 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
       </div>
     </fieldset>}
 
-    {selection.entry === "mixedTopics" && onMixedLevel && <fieldset className="sentence-filter-group sentence-sidebar-presets mixed-level-presets content-swap-enter">
-      <legend className="sentence-sidebar-subhead">{t({ en: "Topic level", id: "Level topik" })}</legend>
-      <div className="sentence-sidebar-preset-grid" role="group" aria-label={t({ en: "Mixed topics level", id: "Level campuran topik" })}>
-        {MIXED_TOPIC_LEVELS.map(level => <button key={level.id} type="button"
-          className={`sentence-sidebar-preset-chip ${mixedLevel === level.id ? "active" : ""}${level.id === "all" ? " is-full-span" : ""}`}
-          aria-pressed={mixedLevel === level.id}
-          onClick={() => onMixedLevel(level.id)}><span>{level.label[locale]}</span></button>)}
-      </div>
+    {inTopicsMode && !normalized && onMixedLevel && <fieldset className="sentence-filter-group sentence-sidebar-presets mixed-level-presets content-swap-enter">
+      <legend className={descriptiveLevels ? undefined : "sentence-sidebar-subhead"}>{t({ en: "Shuffle topics", id: "Acak topik" })}</legend>
+      {descriptiveLevels ? (
+        <div className="sentence-preset-grid" role="group" aria-label={t({ en: "Mixed topics level", id: "Level campuran topik" })}>
+          {MIXED_TOPIC_LEVELS.map(level => {
+            const isActive = selection.entry === "mixedTopics" && mixedLevel === level.id;
+            return <button key={level.id} type="button"
+              className={`sentence-preset ${isActive ? "active" : ""}${level.id === "all" ? " is-full-span" : ""}`}
+              aria-pressed={isActive}
+              onClick={() => onMixedLevel(level.id)}>
+              <strong>{level.label[locale]}</strong>
+              <small>{level.description[locale]}</small>
+            </button>;
+          })}
+        </div>
+      ) : (
+        <>
+          <div className="sentence-sidebar-preset-grid" role="group" aria-label={t({ en: "Mixed topics level", id: "Level campuran topik" })}>
+            {MIXED_TOPIC_LEVELS.map(level => {
+              const isActive = selection.entry === "mixedTopics" && mixedLevel === level.id;
+              return <button key={level.id} type="button"
+                title={level.description[locale]}
+                className={`sentence-sidebar-preset-chip ${isActive ? "active" : ""}${level.id === "all" ? " is-full-span" : ""}`}
+                aria-pressed={isActive}
+                onClick={() => onMixedLevel(level.id)}><span>{level.label[locale]}</span></button>;
+            })}
+          </div>
+          {selection.entry === "mixedTopics" && (
+            <small className="mixed-level-desc">
+              {(MIXED_TOPIC_LEVELS.find(item => item.id === mixedLevel) ?? MIXED_TOPIC_LEVELS[2]).description[locale]}
+            </small>
+          )}
+        </>
+      )}
     </fieldset>}
 
     {activeTopic && (showFillIn || selection.entry === "topic" && selection.exercise === "cloze") && <fieldset key={activeTopic} className="sentence-filter-group grammar-exercise-picker content-swap-enter">
@@ -103,8 +136,8 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
       </div>
     </fieldset>}
 
-    <fieldset className="sentence-filter-group">
-      <legend className="topics-nav-legend">{t({ en: "Grammar topics", id: "Topik grammar" })}</legend>
+    {showTopics && <fieldset className="sentence-filter-group content-swap-enter">
+      <legend className="topics-nav-legend">{t({ en: "Choose a topic", id: "Pilih satu topik" })}</legend>
       {!groups.length && !entries.length && <p className="topics-search-empty">{t({ en: "No matching topic found.", id: "Topik tidak ditemukan." })}</p>}
       {groups.map(group => {
         const active = group.topics.some(topic => topic === activeTopic);
@@ -125,6 +158,6 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
           </div>
         </details>;
       })}
-    </fieldset>
+    </fieldset>}
   </div>;
 }
