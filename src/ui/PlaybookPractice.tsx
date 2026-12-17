@@ -11,6 +11,7 @@ import {
   type PlaybookGrammarLink,
 } from "../grammar/playbooks";
 import { BASICS_LABELS, TENSE_LABELS } from "../grammar/labels";
+import { getGrammarTopic } from "../grammar/topicCatalog";
 import { getSentenceFocusGroups } from "../grammar/sentenceSettings";
 import { buildAppHref, getAppBase, type RouteDetail, type PracticeRouteOptions } from "../routing";
 import { useLocale } from "../i18n/LocaleContext";
@@ -37,18 +38,20 @@ function GrammarLinks({ links, onNavigateRoute }: {
   return (
     <nav className="playbook-grammar-links" aria-label={t({ en: "Explore this grammar", id: "Pelajari grammar ini" })}>
       {links.map((link) => {
-        const mode = link.kind === "tense" ? "explorer" : link.kind === "topic" ? "basics" : "sentences";
+        const focus = link.kind === "topic" ? getGrammarTopic(link.id).sentenceFocuses[0] : undefined;
+        const mode: GrammarMode = link.kind === "tense" ? "explorer" : link.kind === "topic" ? (focus ? "sentences" : "basics") : "sentences";
+        const detail: RouteDetail = link.kind === "topic" ? (focus ?? link.id) : link.id;
         const options: PracticeRouteOptions | undefined = link.kind === "topic" ? { view: "guide" } : undefined;
         const name = link.label ? t(link.label) : link.kind === "tense" ? TENSE_LABELS[link.id]
           : link.kind === "topic" ? BASICS_LABELS[link.id]
           : getSentenceFocusGroups(locale).flatMap((group) => group.items).find((item) => item.value === link.id)?.label;
         const action = link.kind === "sentence" ? t({ en: "Practice", id: "Latihan" }) : t({ en: "Study", id: "Pelajari" });
         return (
-          <a key={`${link.kind}-${link.id}`} href={buildAppHref(locale, mode, getAppBase(), link.id, options)}
+          <a key={`${link.kind}-${link.id}`} href={buildAppHref(locale, mode, getAppBase(), detail, options)}
             onClick={(event) => {
               if (!onNavigateRoute || !isPlainLeftClick(event)) return;
               event.preventDefault();
-              onNavigateRoute(mode, link.id, options);
+              onNavigateRoute(mode, detail, options);
             }}>
             {action}: {name}
           </a>

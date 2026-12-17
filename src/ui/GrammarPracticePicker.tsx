@@ -12,8 +12,10 @@ export type GrammarPracticeSelection =
   | { entry: "mixedTopics"; exercise?: "cloze" | "arrange" }
   | { entry: "topic"; topicId: GrammarTopicId; exercise: "cloze" | "arrange" };
 
+export const SHOW_FILL_IN_OPTION = false;
+
 /** Shared topic navigation. Each choice still opens an existing exercise provider. */
-export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, onCombined, mixedLevel = "all", onMixedLevel, onGeneralTopic, tenseOptions }: {
+export function GrammarPracticePicker({ selection, query = "", onTensePractice, onCloze, onArrange, onMixedArrange, onCombined, mixedLevel = "all", onMixedLevel, onGeneralTopic, tenseOptions, showFillIn = SHOW_FILL_IN_OPTION }: {
   selection: GrammarPracticeSelection;
   query?: string;
   onTensePractice: () => void;
@@ -25,6 +27,7 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
   onMixedLevel?: (level: MixedTopicLevel) => void;
   onGeneralTopic?: (topic: GeneralGrammarTopic) => void;
   tenseOptions?: ReactNode;
+  showFillIn?: boolean;
 }) {
   const { locale, t } = useLocale();
   const name = useId();
@@ -68,13 +71,13 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
 
     {selection.entry === "tensePractice" && !normalized && tenseOptions && <div className="content-swap-enter">{tenseOptions}</div>}
 
-    {selection.entry === "mixedTopics" && <fieldset className="sentence-filter-group grammar-exercise-picker content-swap-enter">
+    {selection.entry === "mixedTopics" && (showFillIn || selection.exercise === "cloze") && <fieldset className="sentence-filter-group grammar-exercise-picker content-swap-enter">
       <legend>{t({ en: "Exercise type", id: "Jenis latihan" })}</legend>
       <div className="tenses-pill-row">
         {onMixedArrange && <button type="button" className={`tenses-option-pill ${(selection.exercise ?? "cloze") === "arrange" ? "active" : ""}`}
           aria-pressed={(selection.exercise ?? "cloze") === "arrange"} onClick={() => { if ((selection.exercise ?? "cloze") !== "arrange") onMixedArrange(); }}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
-        <button type="button" className={`tenses-option-pill ${(selection.exercise ?? "cloze") === "cloze" ? "active" : ""}`}
-          aria-pressed={(selection.exercise ?? "cloze") === "cloze"} onClick={() => { if ((selection.exercise ?? "cloze") !== "cloze") onCloze("all"); }}>{t({ en: "Fill in", id: "Isian" })}</button>
+        {showFillIn && <button type="button" className={`tenses-option-pill ${(selection.exercise ?? "cloze") === "cloze" ? "active" : ""}`}
+          aria-pressed={(selection.exercise ?? "cloze") === "cloze"} onClick={() => { if ((selection.exercise ?? "cloze") !== "cloze") onCloze("all"); }}>{t({ en: "Fill in", id: "Isian" })}</button>}
       </div>
     </fieldset>}
 
@@ -88,13 +91,13 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
       </div>
     </fieldset>}
 
-    {activeTopic && <fieldset key={activeTopic} className="sentence-filter-group grammar-exercise-picker content-swap-enter">
+    {activeTopic && (showFillIn || selection.entry === "topic" && selection.exercise === "cloze") && <fieldset key={activeTopic} className="sentence-filter-group grammar-exercise-picker content-swap-enter">
       <legend>{t({ en: "Exercise type", id: "Jenis latihan" })}</legend>
       <div className="tenses-pill-row">
         {activeFocus && <button type="button" className={`tenses-option-pill ${selection.entry === "topic" && selection.exercise === "arrange" ? "active" : ""}`}
           aria-pressed={selection.entry === "topic" && selection.exercise === "arrange"} onClick={() => { if (selection.entry === "topic" && selection.exercise !== "arrange") onArrange(activeFocus); }}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
-        <button type="button" className={`tenses-option-pill ${selection.entry === "topic" && selection.exercise === "cloze" ? "active" : ""}`}
-          aria-pressed={selection.entry === "topic" && selection.exercise === "cloze"} onClick={() => { if (selection.entry === "topic" && selection.exercise !== "cloze") onCloze(activeTopic); }}>{t({ en: "Fill in", id: "Isian" })}</button>
+        {showFillIn && <button type="button" className={`tenses-option-pill ${selection.entry === "topic" && selection.exercise === "cloze" ? "active" : ""}`}
+          aria-pressed={selection.entry === "topic" && selection.exercise === "cloze"} onClick={() => { if (selection.entry === "topic" && selection.exercise !== "cloze") onCloze(activeTopic); }}>{t({ en: "Fill in", id: "Isian" })}</button>}
         {!activeFocus && activeTopic in GENERAL_TOPIC_CONNECTIONS && onGeneralTopic && <button type="button" className="tenses-option-pill grammar-related-practice"
           onClick={() => onGeneralTopic(activeTopic as GeneralGrammarTopic)}>{t({ en: "Build sentences", id: "Susun kalimat" })}</button>}
       </div>

@@ -309,12 +309,10 @@ test("Sentence filter history and question-pattern history restore their own dra
     act(() => env.forward());
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "Modal draft");
     choose(r, "questions");
-    click(button(r, "Isian"));
-    assert.equal(byClass(r, "question-pattern-picker").length, 0);
-    edit(r, "basics-answer", "All pattern draft");
+    edit(r, "sentence-answer", "Question draft");
     choose(r, "articles");
     choose(r, "questions");
-    assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "All pattern draft");
+    assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "Question draft");
   } finally { if (r) act(() => r!.unmount()); env.restore(); }
 });
 
@@ -325,7 +323,7 @@ test("Playbook Study and Practice links use distinct intent and return to the sa
     const source = byClass(r, "playbooks-workspace")[0];
     const search = byClass(r, "playbooks-search")[0].findByType("input");
     act(() => search.props.onChange({ target: { value: "modal" } }));
-    const topicLink = byClass(r, "playbook-grammar-links").flatMap(node => node.findAllByType("a")).find(node => node.props.href.includes("/fill-in"))!;
+    const topicLink = byClass(r, "playbook-grammar-links").flatMap(node => node.findAllByType("a")).find(node => node.props.href.includes("?view=guide"))!;
     assert.ok(topicLink); click(topicLink);
     assert.equal(env.location.search, "?view=guide");
     assert.equal(byClass(r, "is-collapsed").length, 0);
@@ -333,7 +331,7 @@ test("Playbook Study and Practice links use distinct intent and return to the sa
     assert.equal(env.location.pathname, "/id/playbooks/shared-living");
     assert.equal(byClass(r, "playbooks-workspace")[0], source);
     assert.equal(byClass(r, "playbooks-search")[0].findByType("input").props.value, "modal");
-    const practiceLink = byClass(r, "playbook-grammar-links").flatMap(node => node.findAllByType("a")).find(node => node.props.href.includes("/build"))!;
+    const practiceLink = byClass(r, "playbook-grammar-links").flatMap(node => node.findAllByType("a")).find(node => node.props.href.includes("/build") && !node.props.href.includes("?view=guide"))!;
     assert.ok(practiceLink); click(practiceLink);
     assert.equal(env.location.search, "");
     assert.ok(r.root.findByProps({ id: "sentence-answer" }));
@@ -354,7 +352,7 @@ test("Article lesson navigation retains the selected reading, phrase and draft w
     const items = byClass(r, "article-sentence-item");
     await act(async () => { await items[1].props.onClick(); });
     const links = byClass(r, "reader-material-links").flatMap(node => node.findAllByType("a"));
-    const topic = links.find(node => node.props.href.includes("/fill-in"));
+    const topic = links.find(node => node.props.href.includes("?view=guide"));
     assert.ok(topic); const source = byClass(r, "article-workspace")[0];
     const selected = items[1].props["aria-current"];
     click(topic);
@@ -422,14 +420,18 @@ test("shared picker covers 28 canonical topics, six categories and separate tens
   } finally { env.restore(); }
 });
 
-test("picker keeps the exercise type when supported, falls back to cloze and searches legacy focus aliases", () => {
+test("picker hides Fill-in by default, keeps exercise type when explicitly enabled, and searches legacy focus aliases", () => {
   const env = environment(true); let r!: ReactTestRenderer;
   const calls: string[] = [];
   const props = { selection: { entry: "topic", topicId: "gerunds", exercise: "arrange" } as GrammarPracticeSelection,
     onCombined() { calls.push("combined"); }, onTensePractice() { calls.push("tense"); }, onCloze(topic: string) { calls.push(`cloze:${topic}`); }, onArrange(focus: string) { calls.push(`arrange:${focus}`); } };
   try {
     act(() => { r = create(createElement(LocaleProvider, { initialLocale: "id" }, createElement(GrammarPracticePicker, props))); });
-    choose(r, "modals"); choose(r, "articles"); click(button(r, "Isian"));
+    assert.equal(byClass(r, "grammar-exercise-picker").length, 0);
+    choose(r, "modals"); choose(r, "articles");
+    assert.deepEqual(calls, ["arrange:modals", "arrange:articles"]);
+    act(() => r.update(createElement(LocaleProvider, { initialLocale: "id" }, createElement(GrammarPracticePicker, { ...props, showFillIn: true }))));
+    click(button(r, "Isian"));
     assert.deepEqual(calls, ["arrange:modals", "arrange:articles", "cloze:gerunds"]);
     act(() => r.update(createElement(LocaleProvider, { initialLocale: "id" }, createElement(GrammarPracticePicker, { ...props, query: "timePrepositions" }))));
     assert.deepEqual(r.root.findAllByType("input").map(node => node.props.value), ["prepositions"]);
@@ -437,7 +439,7 @@ test("picker keeps the exercise type when supported, falls back to cloze and sea
   } finally { act(() => r.unmount()); env.restore(); }
 });
 
-test("desktop App connects canonical topic choices to existing exercises while keeping hidden features out of navigation", () => {
+test("desktop App connects canonical topic choices to Build Sentences while keeping hidden features out of navigation", () => {
   const env = environment(true); let r: ReactTestRenderer | undefined;
   try {
     r = mountApp();
@@ -449,24 +451,17 @@ test("desktop App connects canonical topic choices to existing exercises while k
     assert.doesNotMatch(text(nav), /Topics|Chat|Stories/);
     choose(r, "modals");
     assert.equal(env.location.pathname, "/id/sentences/modals/build");
+    assert.equal(byClass(r, "grammar-exercise-picker").length, 0);
     const answer = r.root.findByProps({ id: "sentence-answer" });
     act(() => answer.props.onChange({ target: { value: "My draft" } }));
     click(r.root.findByProps({ id: "test-locale" }));
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "My draft");
-    click(button(r, "Fill in"));
-    assert.equal(env.location.pathname, "/sentences/modals/fill-in");
-    assert.ok(r.root.findByProps({ id: "basics-answer" }));
-    assert.equal(byClass(r, "desktop-nav")[0].findAllByType("a").find(node => text(node) === "Practice")!.props["aria-current"], "page");
-    click(button(r, "Build sentences"));
-    assert.equal(env.location.pathname, "/sentences/modals/build");
     assert.equal(loadSentenceSettings().filter.focus, "modals");
     choose(r, "articles");
     assert.equal(env.location.pathname, "/sentences/articles/build/articles");
-    assert.ok(button(r, "Build sentences"));
     choose(r, "all");
     assert.equal(env.location.pathname, "/sentences/mixed/build");
-    click(button(r, "Fill in"));
-    assert.equal(env.location.pathname, "/sentences/mixed");
+    assert.equal(byClass(r, "grammar-exercise-picker").length, 0);
     choose(r, "combined");
     assert.equal(env.location.pathname, "/sentences/combined-patterns/build");
     assert.ok(r.root.findAllByType("summary").some(node => text(node) === "Show patterns"));
@@ -478,10 +473,7 @@ test("desktop App connects canonical topic choices to existing exercises while k
     click(button(r, "Next exercise"));
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "");
     assert.ok(r.root.findAllByType("summary").some(node => text(node) === "Show patterns"));
-    choose(r, "all");
-    click(button(r, "Fill in"));
     choose(r, "passiveVoice");
-    click(button(r, "Build sentences"));
     assert.equal(env.location.pathname, "/sentences/passive-voice/build");
     assert.ok(r.root.findByProps({ id: "sentence-answer" }));
     assert.match(text(byClass(r, "tag-clickable")[0]), /Passive Voice/);
@@ -566,13 +558,10 @@ test("combined practice starts with ordered word cues even when another exercise
   }
 });
 
-test("one Sentence workspace restores both drafts, hints and completed questions across exercise switches", () => {
-  const env = environment(true); let r: ReactTestRenderer | undefined;
+test("one Sentence workspace restores both drafts, hints and completed questions across direct fill-in and build switches", () => {
+  const env = environment(true, "/id/sentences/modals/fill-in"); let r: ReactTestRenderer | undefined;
   try {
-    r = mountApp(); choose(r, "modals");
-    const cues = byClass(r, "cue-strip").map(text);
-    edit(r, "sentence-answer", "My unfinished sentence");
-    click(button(r, "Isian"));
+    r = mountApp();
     const prompt = text(byClass(r, "basics-prompt")[0]);
     const q = BASICS_POOL.find(q => q.prompt === prompt)!;
     assert.ok(q);
@@ -580,9 +569,9 @@ test("one Sentence workspace restores both drafts, hints and completed questions
     assert.equal(byClass(r, "tag-hint-btn").length, 0);
     click(byClass(r, "tag-clickable")[0]);
     click(button(r, "Susun kalimat"));
-    assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "My unfinished sentence");
-    assert.deepEqual(byClass(r, "cue-strip").map(text), cues);
-    click(button(r, "Isian"));
+    const cues = byClass(r, "cue-strip").map(text);
+    edit(r, "sentence-answer", "My unfinished sentence");
+    act(() => env.back());
     assert.equal(text(byClass(r, "basics-prompt")[0]), prompt);
     assert.equal(r.root.findByProps({ id: "basics-answer" }).props.value, "wrong");
     assert.equal(byClass(r, "feedback-bad").length, 1);
@@ -591,11 +580,13 @@ test("one Sentence workspace restores both drafts, hints and completed questions
     edit(r, "basics-answer", resolveBasicsQuestion(q, "en").answer); submit(r, "basics");
     assert.equal(byClass(r, "sentence-session-progress").length, 0);
     click(button(r, "Build sentences"));
+    assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "My unfinished sentence");
+    assert.deepEqual(byClass(r, "cue-strip").map(text), cues);
     edit(r, "sentence-answer", "");
     click(byClass(r, "sentence-skip-action")[0]);
     edit(r, "sentence-answer", "wrong"); submit(r, "sentence");
     click(button(r, "Show answer"));
-    click(button(r, "Fill in"));
+    act(() => env.back());
     assert.equal(byClass(r, "feedback-ok").length, 1);
     assert.equal(r.root.findByProps({ id: "basics-answer" }).props.readOnly, true);
     submit(r, "basics");
@@ -628,9 +619,9 @@ test("Sentence answers, main-clause questions and custom focus settings survive 
 });
 
 test("cloze patterns, drafts and the last exercise resume after visiting Playbooks", () => {
-  const env = environment(true); let r: ReactTestRenderer | undefined;
+  const env = environment(true, "/id/sentences/questions/fill-in"); let r: ReactTestRenderer | undefined;
   try {
-    r = mountApp(); choose(r, "questions"); click(button(r, "Isian"));
+    r = mountApp();
     assert.equal(byClass(r, "question-pattern-picker").length, 0);
     const prompt = text(byClass(r, "basics-prompt")[0]);
     edit(r, "basics-answer", "My draft");
@@ -669,12 +660,12 @@ test("Context and Translate retain separate drafts and applying unchanged settin
 });
 
 test("inline AI draft resumes on the same completed question without another opening request", async () => {
-  const env = environment(true); let r: ReactTestRenderer | undefined;
+  const env = environment(true, "/id/sentences/modals/fill-in"); let r: ReactTestRenderer | undefined;
   const originalFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => { calls++; return new Response(JSON.stringify({ question: "What can you do well?", hint: "Use can." }), { status: 200 }); };
   try {
-    r = mountApp(); choose(r, "modals"); click(button(r, "Isian"));
+    r = mountApp();
     const prompt = text(byClass(r, "basics-prompt")[0]);
     const q = BASICS_POOL.find(q => q.prompt === prompt)!;
     edit(r, "basics-answer", q.answer); submit(r, "basics");
@@ -682,7 +673,7 @@ test("inline AI draft resumes on the same completed question without another ope
     const reply = () => r!.root.findByType(ApplyPractice).findByType("textarea");
     act(() => reply().props.onChange({ target: { value: "I can swim." } }));
     click(r.root.findByType(ApplyPractice).findAllByType("button").find(node => node.props["aria-label"] === "Tutup")!);
-    click(button(r, "Susun kalimat")); click(button(r, "Isian"));
+    click(button(r, "Susun kalimat")); act(() => env.back());
     await act(async () => { button(r!, "Coba pakai sendiri").props.onClick(); });
     assert.equal(calls, 1);
     assert.equal(reply().props.value, "I can swim.");
@@ -714,8 +705,8 @@ test("mobile App uses the same picker, applies a focused draft and exposes all 4
     click(button(r, "Terapkan"));
     assert.equal(env.location.pathname, "/id/sentences/gerunds/build");
     click(byClass(r, "filter-pill-bar")[0]);
-    click(button(r, "Isian"));
-    assert.equal(env.location.pathname, "/id/sentences/gerunds/fill-in");
+    assert.equal(byClass(r, "grammar-exercise-picker").length, 0);
+    click(byClass(r, "sheet-close")[0]);
     assert.equal(byClass(r, "sheet-backdrop").length, 0);
     const nav = byClass(r, "bottom-nav")[0];
     assert.equal(nav.findAllByType("button").length, 0);

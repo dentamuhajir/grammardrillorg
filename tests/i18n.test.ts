@@ -1,5 +1,5 @@
 import { legacyAliases } from "../scripts/legacy-route-aliases";
-import { SENTENCE_TOPIC_BINDINGS } from "../src/grammar/topicCatalog";
+import { getGrammarTopic, SENTENCE_TOPIC_BINDINGS } from "../src/grammar/topicCatalog";
 import { selectSentenceFocus, STARTER_SENTENCE_FILTER } from "../src/grammar/sentenceSettings";
 import { sentencePracticeKey } from "../src/ui/PracticeWorkspace";
 import assert from "node:assert/strict";
@@ -694,8 +694,10 @@ test("all playbook language maps and quiz kinds render in EN and ID without tran
           assert.ok(!html.includes(escaped(situation.commonMistake!.note.id)), situation.id);
         }
         for (const link of situation.links!) {
-          const mode = link.kind === "tense" ? "explorer" : link.kind === "topic" ? "basics" : "sentences";
-          assert.ok(html.includes(`href="${buildAppHref(locale, mode, "/", link.id, link.kind === "topic" ? { view: "guide" } : undefined)}"`));
+          const focus = link.kind === "topic" ? getGrammarTopic(link.id).sentenceFocuses[0] : undefined;
+          const mode = link.kind === "tense" ? "explorer" : link.kind === "topic" ? (focus ? "sentences" : "basics") : "sentences";
+          const detail = link.kind === "topic" ? (focus ?? link.id) : link.id;
+          assert.ok(html.includes(`href="${buildAppHref(locale, mode, "/", detail, link.kind === "topic" ? { view: "guide" } : undefined)}"`));
         }
       }
       if (locale === "en") assert.doesNotMatch(html, /Kesalahan umum|Pelajari grammar ini|should \(saran\)|could \(opsi\)/);
