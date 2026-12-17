@@ -60,6 +60,30 @@ const FOCUS_PATTERN_RULE_INDICES: Partial<Record<LegacySentenceFocus, Record<str
     comparative: [0],
     superlative: [1],
   },
+  agreement: {
+    headNoun: [0],
+    indefinite: [1],
+    numberOf: [2],
+    eitherOr: [3],
+  },
+  participles: {
+    reducedActive: [0, 2],
+    reducedPassive: [0, 2],
+    adverbialParticiple: [1],
+    perfectParticiple: [1],
+  },
+  ellipsis: {
+    soNeither: [0, 1],
+    substitutionSoNot: [2],
+    substitutionOne: [3],
+    auxiliaryEllipsis: [3],
+  },
+  collocations: {
+    makeDo: [0, 1],
+    takeHave: [2, 3],
+    highFrequency: [3],
+    troublesomeVerbs: [4],
+  },
   passiveVoice: {
     corePassive: [0, 1, 2],
     modalPassive: [3],

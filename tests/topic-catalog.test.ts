@@ -42,7 +42,7 @@ test("migration categories cover exactly the 28 existing topic IDs and saved art
 test("every legacy sentence focus and Playbook topic resolves without renaming stored IDs", () => {
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items)
     .map(item => item.value).filter((id): id is LegacySentenceFocus => id !== undefined);
-  assert.equal(focuses.length, 24);
+  assert.equal(focuses.length, 28);
   assert.deepEqual([...focuses].sort(), Object.keys(SENTENCE_TOPIC_BINDINGS).sort());
   assert.equal(topicForSentenceFocus("gerundInfinitive"), "gerunds");
   assert.equal(topicForSentenceFocus("relativeClause"), "relatives");
@@ -81,10 +81,11 @@ test("inventory accounts for stored and active bank questions separately from ge
   }
 });
 
-test("isian-only topics and general passive/question exercises are not advertised as dedicated focuses", () => {
+test("all 28 topics have dedicated sentence focuses and general passive/question exercises keep their connections", () => {
   for (const id of ["agreement", "participles", "ellipsis", "collocations"] as GrammarTopicId[]) {
     const topic = getTopicInventory(id);
-    assert.deepEqual(topic.sentence.focuses, []);
+    assert.equal(topic.sentence.focuses.length, 1, id);
+    assert.equal(topic.sentence.focuses[0].focus, id);
     assert.equal(topic.sentence.generalConnection, null);
   }
   const questions = getTopicInventory("questions");

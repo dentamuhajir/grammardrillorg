@@ -1,4 +1,8 @@
 import { buildPassiveVoiceQuestion, PASSIVE_VOICE_PATTERNS, passiveVoiceFormsForPattern, passiveVoiceTensesForPattern, type PassiveVoicePattern } from "./passiveVoiceSentences";
+import { AGREEMENT_FORMS, AGREEMENT_MODES, AGREEMENT_PATTERNS as AGREEMENT_SENTENCE_PATTERNS, AGREEMENT_TENSES, buildAgreementQuestion, type AgreementSentencePattern } from "./agreementSentences";
+import { buildParticipleQuestion, PARTICIPLE_PATTERNS, participleTensesForPattern, type ParticiplePattern } from "./participleSentences";
+import { buildEllipsisQuestion, ELLIPSIS_PATTERNS, ellipsisTensesForPattern, type EllipsisPattern } from "./ellipsisSentences";
+import { buildCollocationQuestion, COLLOCATION_FORMS, COLLOCATION_PATTERNS, COLLOCATION_TENSES, type CollocationPattern } from "./collocationSentences";
 import { combinedCount, type CombinedSelection, createCombinedPatternCycle } from "./combinedPatterns";
 import { focusesForMixedLevel, type MixedTopicLevel } from "./topicCatalog";
 import { buildInversionQuestion, INVERSION_PATTERNS, inversionTensesForPattern, type InversionPattern } from "./inversionSentences";
@@ -69,6 +73,7 @@ export const DEFAULT_FILTER: QuizFilter = {
 };
 
 export const MIXED_SENTENCE_FOCUSES = [
+  "agreement", "participles", "ellipsis", "collocations",
   "passiveVoice", "inversion", "nounClauses", "phrasalVerbs", "determiners", "questions", "pronouns",
   "plurals", "articles", "timePrepositions", "comparisons", "gerundInfinitive", "relativeClause",
   "reasonClause", "quantifiers", "conditionals", "frequencyAdverbs", "modals", "sentenceStructure",
@@ -103,11 +108,41 @@ export const BEGINNER_FILTER: MultiQuizFilter = {
 
 export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
-interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern; phrasalVerbPattern?: PhrasalVerbPattern; nounClausePattern?: NounClausePattern; inversionPattern?: InversionPattern; passiveVoicePattern?: PassiveVoicePattern }
+interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern; phrasalVerbPattern?: PhrasalVerbPattern; nounClausePattern?: NounClausePattern; inversionPattern?: InversionPattern; passiveVoicePattern?: PassiveVoicePattern; agreementPattern?: AgreementSentencePattern; participlePattern?: ParticiplePattern; ellipsisPattern?: EllipsisPattern; collocationPattern?: CollocationPattern }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
   if (filter.focus === "combined" && !combinedCount(filter.combined)) return [];
   if (filter.focus === "mixed" || filter.focus === "combined") {
     return [{ tense: "presentSimple", mode: "verbal", form: "positive" }];
+  }
+  if (filter.focus === "agreement") {
+    const patterns = AGREEMENT_SENTENCE_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
+    return patterns.flatMap(pattern =>
+      filter.tenses.filter(t => AGREEMENT_TENSES.includes(t)).flatMap(tense =>
+        filter.modes.filter(m => AGREEMENT_MODES.includes(m)).flatMap(mode =>
+          filter.forms.filter(f => AGREEMENT_FORMS.includes(f))
+            .map(form => ({ tense, mode, form, agreementPattern: pattern.value })))));
+  }
+  if (filter.focus === "participles") {
+    if (!filter.modes.includes("verbal") || !filter.forms.includes("positive")) return [];
+    const patterns = PARTICIPLE_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
+    return patterns.flatMap(pattern =>
+      filter.tenses.filter(t => participleTensesForPattern(pattern.value).includes(t))
+        .map(tense => ({ tense, mode: "verbal" as const, form: "positive" as const, participlePattern: pattern.value })));
+  }
+  if (filter.focus === "ellipsis") {
+    if (!filter.modes.includes("verbal") || !filter.forms.includes("positive")) return [];
+    const patterns = ELLIPSIS_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
+    return patterns.flatMap(pattern =>
+      filter.tenses.filter(t => ellipsisTensesForPattern(pattern.value).includes(t))
+        .map(tense => ({ tense, mode: "verbal" as const, form: "positive" as const, ellipsisPattern: pattern.value })));
+  }
+  if (filter.focus === "collocations") {
+    if (!filter.modes.includes("verbal")) return [];
+    const patterns = COLLOCATION_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
+    return patterns.flatMap(pattern =>
+      filter.tenses.filter(t => COLLOCATION_TENSES.includes(t)).flatMap(tense =>
+        filter.forms.filter(f => COLLOCATION_FORMS.includes(f))
+          .map(form => ({ tense, mode: "verbal" as const, form, collocationPattern: pattern.value }))));
   }
   if (filter.focus === "passiveVoice") {
     if (!filter.modes.includes("passive")) return [];
@@ -267,6 +302,26 @@ export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
     const combination = remaining.pop()!;
     previous = combination;
     const {tense, mode, form} = combination;
+    if (filter.focus === "agreement") {
+      const question = buildAgreementQuestion(mode, form, combination.agreementPattern!, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
+    if (filter.focus === "participles") {
+      const question = buildParticipleQuestion(tense, combination.participlePattern!, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
+    if (filter.focus === "ellipsis") {
+      const question = buildEllipsisQuestion(tense, combination.ellipsisPattern!, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
+    if (filter.focus === "collocations") {
+      const question = buildCollocationQuestion(tense, form, combination.collocationPattern!, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
     if (filter.focus === "passiveVoice") {
       const question = buildPassiveVoiceQuestion(tense, form, combination.passiveVoicePattern!, previousFocusedAnswer);
       previousFocusedAnswer = question.answer;

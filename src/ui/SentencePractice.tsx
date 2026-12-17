@@ -21,6 +21,10 @@ import { SentenceSidebar } from "./SentenceSidebar";
 import { timePrepositionPatternLabel } from "../grammar/timePrepositionSentences";
 import { adjectiveAdverbPatternLabel } from "../grammar/frequencySentences";
 import { passiveVoicePatternLabel } from "../grammar/passiveVoiceSentences";
+import { agreementPatternLabel } from "../grammar/agreementSentences";
+import { participlePatternLabel } from "../grammar/participleSentences";
+import { ellipsisPatternLabel } from "../grammar/ellipsisSentences";
+import { collocationPatternLabel } from "../grammar/collocationSentences";
 import { SentenceExplanation } from "./SentenceExplanation";
 import { BottomSheet } from "./BottomSheet";
 import { useSwipeCard } from "./useSwipeCard";
@@ -201,6 +205,10 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
     const label = mixedTopicLevelInfo(level).label[locale];
     return en ? `Topic shuffle · ${label} (${count} topics)` : `Acak Topik · ${label} (${count} topik)`;
   }
+  if (f.focus === "agreement") return `Subject–Verb Agreement · ${agreementPatternLabel(f.focusPattern, locale)} · Present Simple · ${formsText}`;
+  if (f.focus === "participles") return `Participles & Reduced Clauses · ${participlePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
+  if (f.focus === "ellipsis") return `Ellipsis & Substitution · ${ellipsisPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
+  if (f.focus === "collocations") return `Collocations & Natural Chunks · ${collocationPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "passiveVoice") return `Passive Voice · ${passiveVoicePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "inversion") return `Inversion & Emphasis · ${f.focusPattern === "negativeAdverbial" ? "Never / Rarely / Seldom" : f.focusPattern === "notOnly" ? "Not only … but also" : f.focusPattern === "cleftEmphasis" ? "It-cleft" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "nounClauses") return `Noun Clauses · ${f.focusPattern === "thatClause" ? "that-clause" : f.focusPattern === "whetherClause" ? "whether / if" : f.focusPattern === "whClause" ? "wh-clause" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
@@ -367,6 +375,10 @@ export function SentencePractice({
     ? getBasicsTopicGuide(structureFocus === "relativeClause" ? "relatives" : structureFocus === "reasonClause" ? "conjunctions" : structureFocus, locale)
     : activeFocus === "gerundInfinitive" ? gerundGuide(gerundGuideSelection, locale)
     : activeFocus === "comparisons" ? getBasicsTopicGuide("comparatives", locale)
+    : activeFocus === "agreement" ? getBasicsTopicGuide("agreement", locale)
+    : activeFocus === "participles" ? getBasicsTopicGuide("participles", locale)
+    : activeFocus === "ellipsis" ? getBasicsTopicGuide("ellipsis", locale)
+    : activeFocus === "collocations" ? getBasicsTopicGuide("collocations", locale)
     : activeFocus === "passiveVoice" ? getBasicsTopicGuide("passiveVoice", locale)
     : activeFocus === "inversion" ? getBasicsTopicGuide("inversion", locale)
     : activeFocus === "nounClauses" ? getBasicsTopicGuide("nounClauses", locale)

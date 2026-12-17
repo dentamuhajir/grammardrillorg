@@ -26,6 +26,10 @@ const patternValues = (items: readonly { value: string }[]) => items.map(item =>
 const patterns: Record<NonNullable<MultiQuizFilter["focus"]>, readonly string[]> = {
   mixed: [],
   combined: [],
+  agreement: patternValues(FOCUS_PATTERNS.agreement),
+  participles: patternValues(FOCUS_PATTERNS.participles),
+  ellipsis: patternValues(FOCUS_PATTERNS.ellipsis),
+  collocations: patternValues(FOCUS_PATTERNS.collocations),
   passiveVoice: patternValues(FOCUS_PATTERNS.passiveVoice),
   inversion: patternValues(FOCUS_PATTERNS.inversion),
   nounClauses: patternValues(FOCUS_PATTERNS.nounClauses),

@@ -1,5 +1,9 @@
 import { DEFAULT_MULTI_FILTER, quizCombinations, type MultiQuizFilter } from "./generator";
 import { PASSIVE_VOICE_FORMS, PASSIVE_VOICE_TENSES } from "./passiveVoiceSentences";
+import { AGREEMENT_FORMS, AGREEMENT_MODES, AGREEMENT_TENSES } from "./agreementSentences";
+import { PARTICIPLE_TENSES } from "./participleSentences";
+import { ELLIPSIS_TENSES } from "./ellipsisSentences";
+import { COLLOCATION_FORMS, COLLOCATION_TENSES } from "./collocationSentences";
 import { INVERSION_TENSES } from "./inversionSentences";
 import { NOUN_CLAUSE_FORMS, NOUN_CLAUSE_TENSES } from "./nounClauseSentences";
 import { PHRASAL_VERB_FORMS, PHRASAL_VERB_TENSES } from "./phrasalVerbSentences";
@@ -61,6 +65,7 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
   ] },
   { label: "Pola kata", items: [
     { value: "frequencyAdverbs", label: "Adjectives & Adverbs", sublabel: "Frekuensi, manner (-ly) & urutan adjective" },
+    { value: "agreement", label: "Subject–Verb Agreement", sublabel: "Inti subjek, everyone/each, number of & either/neither" },
     { value: "modals", label: "Modals", sublabel: "Can, must, should, have to & able to" },
     { value: "passiveVoice", label: "Passive Voice", sublabel: "Be + V3, modal passive, get-passive & reporting" },
     { value: "timePrepositions", label: "Preposisi", sublabel: "Waktu, tempat, pasangan kata, dan frasa" },
@@ -73,6 +78,9 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Kebiasaan dulu vs terbiasa sekarang" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Menyuruh / meminta (have, get, make)" },
+    { value: "participles", label: "Participles & Reduced Clauses", sublabel: "Reduced relative V-ing/V3 & Having + V3" },
+    { value: "ellipsis", label: "Ellipsis & Substitution", sublabel: "So/Neither, so/not, one/ones & auxiliary" },
+    { value: "collocations", label: "Collocations & Natural Chunks", sublabel: "make/do, take/have, ungkapan umum & raise/rise" },
     { value: "phrasalVerbs", label: "Phrasal Verbs & Everyday Expressions", sublabel: "Separable, posisi pronoun & inseparable" },
     { value: "inversion", label: "Inversion & Emphasis", sublabel: "Never/Rarely, Not only … but also & It-cleft" },
   ] },
@@ -95,6 +103,7 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
   ] },
   { label: "Word patterns", items: [
     { value: "frequencyAdverbs", label: "Adjectives & Adverbs", sublabel: "Frequency, manner (-ly) & adjective order" },
+    { value: "agreement", label: "Subject–Verb Agreement", sublabel: "Head nouns, everyone/each, number of & either/neither" },
     { value: "modals", label: "Modals", sublabel: "Can, must, should, have to & able to" },
     { value: "passiveVoice", label: "Passive Voice", sublabel: "Be + V3, modal passive, get-passive & reporting" },
     { value: "timePrepositions", label: "Prepositions", sublabel: "Time, place, word pairs, and phrases" },
@@ -107,6 +116,9 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Past habits vs being accustomed now" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Have, get, and make patterns" },
+    { value: "participles", label: "Participles & Reduced Clauses", sublabel: "Reduced relative V-ing/V3 & Having + V3" },
+    { value: "ellipsis", label: "Ellipsis & Substitution", sublabel: "So/Neither, so/not, one/ones & auxiliary" },
+    { value: "collocations", label: "Collocations & Natural Chunks", sublabel: "make/do, take/have, common chunks & raise/rise" },
     { value: "phrasalVerbs", label: "Phrasal Verbs & Everyday Expressions", sublabel: "Separable, pronoun placement & inseparable" },
     { value: "inversion", label: "Inversion & Emphasis", sublabel: "Never/Rarely, Not only … but also & It-cleft" },
   ] },
@@ -165,6 +177,22 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     }
     return next;
   }
+  if (focus === "agreement") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, AGREEMENT_TENSES),
+    modes: retain(current.modes, AGREEMENT_MODES),
+    forms: retain(current.forms, AGREEMENT_FORMS) };
+  if (focus === "participles") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, PARTICIPLE_TENSES),
+    modes: ["verbal"],
+    forms: ["positive"] };
+  if (focus === "ellipsis") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, ELLIPSIS_TENSES),
+    modes: ["verbal"],
+    forms: ["positive"] };
+  if (focus === "collocations") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, COLLOCATION_TENSES),
+    modes: ["verbal"],
+    forms: retain(current.forms, COLLOCATION_FORMS) };
   if (focus === "passiveVoice") return { ...current, focus, focusPattern: undefined,
     tenses: retain(current.tenses, PASSIVE_VOICE_TENSES),
     modes: ["passive"],

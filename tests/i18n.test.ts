@@ -81,7 +81,8 @@ test("legacy topic and sentence URLs retain their exercise intent and normalize 
       assert.equal(parseAppRoute(buildAppHref(locale, old.mode, base, old.detail), base).detail, focus);
     }
   }
-  assert.equal(parseAppRoute("/sentences/ellipsis/build").mode, "basics");
+  assert.equal(parseAppRoute("/sentences/ellipsis/build").mode, "sentences");
+  assert.equal(parseAppRoute("/sentences/ellipsis/build").detail, "ellipsis");
   assert.equal(parseAppRoute("/sentences/prepositions/build/time-prepositions").detail, "timePrepositions");
   assert.equal(parseAppRoute("/sentences/adjectives/build/frequency-adverbs").detail, "frequencyAdverbs");
   assert.deepEqual(parseAppRoute("/__proto__"), { locale: "en", mode: "sentences", needsNormalize: true });
@@ -540,7 +541,7 @@ test("URL routing maps default EN at root and ID under /id across all modes and 
   }
 });
 
-test("deep-link routing covers all 12 tenses, 28 topics, and 24 sentence focuses in EN and ID", () => {
+test("deep-link routing covers all 12 tenses, 28 topics, and 28 sentence focuses in EN and ID", () => {
   assert.equal(TENSE_ORDER.length, 12);
   for (const tense of TENSE_ORDER) {
     const slug = TENSE_SLUGS[tense];
@@ -577,7 +578,7 @@ test("deep-link routing covers all 12 tenses, 28 topics, and 24 sentence focuses
     );
   }
 
-  assert.equal(SENTENCE_FOCUSES.length, 24);
+  assert.equal(SENTENCE_FOCUSES.length, 28);
   for (const focus of SENTENCE_FOCUSES) {
     const slug = FOCUS_SLUGS[focus];
     assert.match(slug, /^[a-z]+(-[a-z]+)*$/);

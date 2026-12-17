@@ -43,6 +43,10 @@ interface SentenceTopicBinding {
 
 /** Keep canonical Topics IDs: Articles/API records and Playbooks already store them. */
 export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, SentenceTopicBinding>> = {
+  agreement: { topicId: "agreement", scope: "topic", source: "generator", tenseControl: "selectable", providers: ["agreementSentences.ts"] },
+  participles: { topicId: "participles", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["participleSentences.ts"] },
+  ellipsis: { topicId: "ellipsis", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["ellipsisSentences.ts"] },
+  collocations: { topicId: "collocations", scope: "topic", source: "generator", tenseControl: "selectable", providers: ["collocationSentences.ts"] },
   passiveVoice: { topicId: "passiveVoice", scope: "topic", source: "generator", tenseControl: "selectable", providers: ["passiveVoiceSentences.ts"] },
   inversion: { topicId: "inversion", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["inversionSentences.ts"] },
   nounClauses: { topicId: "nounClauses", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["nounClauseSentences.ts"] },
@@ -83,21 +87,21 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   adjectives: "Susun frequency adverbs (usually/often/always), manner adverbs (-ly), dan urutan adjective; pola adjective/adverb lain tetap pada isian.",
   gerunds: "Generator konstruksi khusus dengan keluarga, pola, template, konteks, dan alternatif; tense berlaku pada predikat utama.",
   relatives: "Generator sisipan who/which dan bank defining clause; tense pilihan pada generator sisipan berlaku pada klausa utama.",
-  agreement: "Isian dinamis be/verb/have Present Simple, positif/negatif/Yes-No; kasus khusus tetap terkurasi. Agreement pada Latihan Tense bukan fokus khusus kasus lanjutan.",
+  agreement: "Susun kalimat Present Simple dengan subjek jebakan (head noun + frasa, everyone/each of, a/the number of, either/neither) pada bentuk positif, negatif, dan Yes/No.",
   passiveVoice: "Susun pasif dasar (be + V3), modal passive, get-passive, dan reporting passive; transformasi aktif-pasif penuh juga tersedia pada Latihan Tense.",
   wishes: "Bank wish sekarang/lampau dan would rather/high time; bentuk lampau dapat menyatakan makna tidak nyata sekarang.",
-  ellipsis: "Isian ellipsis/substitution; belum ada fokus susun atau transformasi khusus.",
+  ellipsis: "Susun respons singkat So/Neither, substitusi klausa so/not, substitusi one/ones, serta elipsis setelah auxiliary/modal/to.",
   modals: "Fungsi dan waktu/konteks menentukan pola serta bentuk; presentSimple pada kombinasi internal bukan pilihan tense bebas.",
   conjunctions: "Bank penghubung yang dipilih dan generator because tanpa pola; batas bentuk klausa mengikuti jalur yang digunakan.",
   conditionals: "Generator zero/first/second/third dengan pasangan situasi terkurasi; tense internal pada penjadwalan bukan tense kedua klausa.",
   habits: "Bank susun used to/be used to/get used to; would untuk kebiasaan masih pada isian.",
-  collocations: "Bank pasangan kata dan konteks; belum ada generator susun khusus atau pengacakan pasangan kata bebas.",
+  collocations: "Susun kalimat pasangan kata alami (make vs do, take & have, ungkapan umum, raise/rise, set/sit, lay/lie) dengan verb disembunyikan pada cue di tiga Simple tense.",
   phrasalVerbs: "Susun phrasal verb separable (objek noun atau pronoun di tengah) dan inseparable/three-word pada tiga Simple tense verbal P/N/Q. Ungkapan harian lain tetap pada isian.",
   causatives: "Bank have/get/make/let; cakupan tense/jenis/bentuk mengikuti item, bukan perkalian semua filter.",
   determiners: "Susun demonstrative this/that/these/those dengan konteks jarak dan jumlah; tiga Simple tense verbal/nominal positif, negatif, dan Yes/No. Determiner lain tetap pada isian.",
   reportedSpeech: "Bank pernyataan, pertanyaan, dan permintaan/larangan; belum ada transformasi dinamis untuk seluruh konteks pelaporan.",
   nounClauses: "Susun that-clause, whether/if, dan wh-clause dengan urutan pernyataan pada tiga Simple tense; mandative subjunctive tetap pada isian.",
-  participles: "Isian participles/reduced clauses; belum ada fokus susun atau transformasi khusus.",
+  participles: "Susun reduced relative aktif (V-ing) dan pasif (V3), klausa participle di awal kalimat, serta perfect participle (Having + V3).",
   inversion: "Susun negative adverbial (Never/Rarely/Seldom), Not only … but also, dan It-cleft; conditional inversion dan pola lain tetap pada isian.",
 };
 

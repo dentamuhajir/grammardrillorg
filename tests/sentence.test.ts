@@ -614,8 +614,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 25);
-  assert.equal(new Set(focuses).size, 25);
+  assert.equal(focuses.length, 29);
+  assert.equal(new Set(focuses).size, 29);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -2877,22 +2877,22 @@ test("Passive Voice dedicated focus supports core, modal, get-passive, and repor
   assert.match(markup, /Reporting passive/);
 });
 
-test("Mixed Build Sentences cycles through all 24 topic focuses with valid answers and topic metadata", () => {
+test("Mixed Build Sentences cycles through all 28 topic focuses with valid answers and topic metadata", () => {
   const filter = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "mixed");
   assert.equal(filter.focus, "mixed");
   assert.equal(quizCombinations(filter).length, 1);
   const next = createQuestionCycle(filter);
   const seen = new Set<string>();
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 28; i++) {
     const q = next();
     assert.ok(q.mixedFocus);
     seen.add(q.mixedFocus);
     assert.ok(checkAnswer(q, q.answer).correct, `${q.mixedFocus}: ${q.answer}`);
   }
-  assert.equal(seen.size, 24);
+  assert.equal(seen.size, 28);
 });
 
-test("TopicGuide pattern-aware highlight resolves valid rule indices for all 24 focuses and renders active badge in ID/EN", () => {
+test("TopicGuide pattern-aware highlight resolves valid rule indices for all 28 focuses and renders active badge in ID/EN", () => {
   for (const focus of Object.keys(SENTENCE_TOPIC_BINDINGS) as LegacySentenceFocus[]) {
     const inventory = getSentenceFocusInventory(focus);
     const guide = focus === "gerundInfinitive"
@@ -2963,4 +2963,27 @@ test("Mixed Topics level packs filter Build Sentences and Fill-in cleanly across
   assert.match(markup, /Dasar/);
   assert.match(markup, /Menengah/);
   assert.match(markup, /Semua topik/);
+});
+
+test("new sentence focuses (agreement, participles, ellipsis, collocations) generate valid questions across all patterns", () => {
+  for (const focus of ["agreement", "participles", "ellipsis", "collocations"] as const) {
+    const base = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, focus);
+    const combos = quizCombinations(base);
+    assert.ok(combos.length > 0, `${focus} has combinations`);
+    const next = createQuestionCycle(base);
+    for (let i = 0; i < combos.length; i++) {
+      const q = next();
+      assert.ok(q.focused, `${focus} has focused metadata`);
+      assert.ok(q.focused.en, `${focus} has EN metadata`);
+      assert.equal(checkAnswer(q, q.answer).correct, true, `${focus}: ${q.answer}`);
+      assert.ok(sentenceReading(q.answer, q), `${focus} has reading: ${q.answer}`);
+      for (const alt of q.focused.alternatives ?? []) {
+        assert.equal(checkAnswer(q, alt).correct, true, `${focus} alt: ${alt}`);
+      }
+      if (focus === "collocations") {
+        const blankPart = q.focused.rows[0].cues.parts?.find(p => p.role === "cue");
+        assert.ok(blankPart && blankPart.text.startsWith("___ "), `collocations cue hides target verb: ${blankPart?.text}`);
+      }
+    }
+  }
 });
