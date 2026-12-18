@@ -1848,7 +1848,8 @@ test("Explorer handles imported mid-adverbs, it and passive questions", () => {
   assert.equal(changeExplorerQuestion(initialExplorerQuestion(),{subject:it}).answer,"It works well every day.");
   const passive: Question = {...initialExplorerQuestion(),mode:"passive"};
   const p = changeExplorerQuestion(passive,{form:"whQuestion"});
-  assert.equal(p.answer,"Why is a letter written by Emma every day?");
+  assert.equal(p.answer,"Why is the letter written every day?");
+  assert.equal(p.agentOmitted,true);
   const active = changeExplorerQuestion(p,{mode:"verbal",verb:EXPLORER_VERBS[3]});
   assert.equal(changeExplorerQuestion(active,{mode:"passive"}).verb?.base,"write");
 });
@@ -3218,4 +3219,46 @@ test("Fase 4 meaningful sentences: required time frames, rare device subjects, p
     Math.random = originalRandom;
   }
   assert.ok(things / verbal < 0.06, `Device subjects stay rare (${things}/${verbal})`);
+});
+
+test("Fase 6 material panel and Explorer follow the practice rules", () => {
+  const cook = VERBS.find(v => v.base === "cook")!;
+  const parents = SUBJECTS.find(s => s.text === "my parents")!;
+  const emma = SUBJECTS.find(s => s.text === "Emma")!;
+  const he = SUBJECTS.find(s => s.text === "he")!;
+  const base = initialExplorerQuestion();
+
+  // Passive: definite subject, agent only when useful, agentless WH.
+  const passive = changeExplorerQuestion(base, { mode: "passive", tense: "pastSimple", form: "positive" });
+  assert.equal(passive.answer, "The letter was written by Emma yesterday.");
+  assert.equal(checkAnswer(passive, "The letter was written yesterday.").correct, true);
+  const pronoun = changeExplorerQuestion(passive, { subject: he });
+  assert.equal(pronoun.answer, "The letter was written yesterday.");
+  const passiveWh = changeExplorerQuestion(passive, { form: "whQuestion", tense: "presentPerfect" });
+  assert.doesNotMatch(passiveWh.answer, /\bby Emma\b|\ba letter\b/i, passiveWh.answer);
+  assert.doesNotMatch(sentenceGuide(passiveWh).formula, /pelaku/);
+  const activePair = changeExplorerQuestion(passive, { mode: "verbal", timeSignal: passive.timeSignal });
+  assert.match(activePair.answer, /the letter/);
+  assert.equal(activePair.agentOmitted, undefined);
+
+  // Nominal Perfect examples carry a real time frame.
+  const perfect = changeExplorerQuestion(base, { mode: "nominal", tense: "presentPerfect" });
+  assert.equal(perfect.answer, "Emma has been tired since Monday.");
+
+  // A Who question opened in the Explorer keeps statement order; any change returns to inverted WH.
+  const who: Question = { tense: "presentSimple", mode: "verbal", form: "whQuestion", subject: parents, verb: cook,
+    whWord: "Who", subjectQuestion: true, timeSignal: "every day", answer: "Who cooks dinner every day?" };
+  assert.equal(initialExplorerQuestion(who).answer, "Who cooks dinner every day?");
+  const changed = changeExplorerQuestion(initialExplorerQuestion(who), { tense: "pastSimple" });
+  assert.equal(changed.subjectQuestion, undefined);
+  assert.notEqual(changed.whWord, "Who");
+
+  // The material panel mirrors the question: Who note + Who formula; passive note says the agent is optional.
+  const whoHtml = renderToStaticMarkup(createElement(SentenceMaterial, { question: { ...who, subject: emma }, solved: false, attempted: false, onExplore() {} }));
+  assert.match(whoHtml, /Who \+ V1\+s\/es/);
+  assert.match(whoHtml, /tanpa do\/does\/did/);
+  assert.match(whoHtml, /Who writes a letter every day\?/);
+  const passiveHtml = renderToStaticMarkup(createElement(SentenceMaterial, { question: passiveWh, solved: false, attempted: false, onExplore() {} }));
+  assert.match(passiveHtml, /hanya ditulis jika pelakunya informasi penting/);
+  assert.doesNotMatch(passiveHtml.match(/sentence-formula">([^<]*)</)![1], /pelaku/);
 });

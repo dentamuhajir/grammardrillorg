@@ -291,7 +291,10 @@ export const VERB_FORM_LEGEND_EN =
   "V1 = base form · V2 = past simple · V3 = past participle · V-ing = -ing form · s/es = third-person singular (he/she/it)";
 
 export const PASSIVE_NOTE_EN =
-  "Passive voice focuses on the receiver of the action (“The letter is written by Emma.”). The tense stays the same — change be to match the tense, keep V3 (past participle), and add the doer after by.";
+  "Passive voice focuses on the receiver of the action (“The letter is written (by Emma).”). The tense stays the same — change be to match the tense and keep V3 (past participle). Add “by + doer” only when the doer is useful information; leave it out when it is a pronoun (by me, by them), obvious, or unimportant. Passive questions usually leave it out too: “When was the bridge built?”";
+
+export const SUBJECT_QUESTION_NOTE_EN =
+  "Who as the subject: “Who” replaces the doer, so the question keeps statement order — no do/does/did and no inversion. The verb is third-person singular: “Who cooks dinner?”, not “Who does cook dinner?” or “Who cook dinner?”.";
 
 export const KIND_NOTES_EN: Record<SignalKind, string> = {
   habit: "signals a habit or repeated routine",

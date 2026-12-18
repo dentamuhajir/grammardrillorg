@@ -261,6 +261,20 @@ export function conjugateVerbal(
   return render(s.text, form, opts.wh, { ...c, tail, mid: opts.mid, midBeforeCluster });
 }
 
+/** Passive subjects take "the": "The letter was written", not "A letter was written". */
+export function definiteObjectVerb(verb: Verb): Verb {
+  return /^an? /.test(verb.object) ? { ...verb, object: verb.object.replace(/^an? /, "the ") } : verb;
+}
+
+/**
+ * Passive agent rule shared by Practice and the Explorer: native passive drops
+ * the doer when it is a pronoun ("by me" adds nothing) and in WH questions,
+ * which ask about the action ("When was the bridge built?").
+ */
+export function passiveOmitsAgent(form: SentenceForm, agent: Subject): boolean {
+  return form === "whQuestion" || Boolean(agent.objectForm);
+}
+
 /**
  * Subject question: "Who" replaces the subject, so the clause keeps statement
  * order, needs no do/does/did, and the verb is third-person singular:

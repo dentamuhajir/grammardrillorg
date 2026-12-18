@@ -2,7 +2,7 @@ import { SUBJECTS } from "../grammar/data/subjects";
 import { effectiveTense, sentenceGuide } from "../grammar/explanations";
 import { changeExplorerQuestion, EXPLORER_VERBS, initialExplorerQuestion } from "../grammar/explorer";
 import { isContinuous, MODE_LABELS, TENSE_LABELS } from "../grammar/labels";
-import { getPassiveNote } from "../grammar/tenseGuides";
+import { getPassiveNote, getSubjectQuestionNote } from "../grammar/tenseGuides";
 import type { Question } from "../grammar/types";
 import { TenseGuideCard } from "./TenseGuideCard";
 import { useLocale } from "../i18n/LocaleContext";
@@ -17,6 +17,8 @@ export function SentenceMaterial({question, solved, attempted, onExplore}: {
   const tense = effectiveTense(question);
   const example = solved ? question : changeExplorerQuestion(initialExplorerQuestion(), {
     mode: question.mode, tense, form: question.form,
+    // Mirror the question's structure so the example follows the same rule (e.g. "Who cooks …?").
+    subjectQuestion: question.subjectQuestion,
     subject: SUBJECTS.find(subject => subject.text === (question.subject.text === "Emma" ? "Daniel" : "Emma"))!,
     verb: EXPLORER_VERBS.find(verb => verb.base === (question.verb?.base === "write" ? "eat" : "write"))!,
     complement: isContinuous(tense)
@@ -34,6 +36,7 @@ export function SentenceMaterial({question, solved, attempted, onExplore}: {
       <p className="sentence-formula">{guide.formula}</p>
     </section>
     {question.mode === "passive" && <p className="note">{getPassiveNote(locale)}</p>}
+    {question.subjectQuestion && <p className="note">{getSubjectQuestionNote(locale)}</p>}
     <section aria-label={t({ en: "Example sentence", id: "Contoh materi" })}>
       <h3>{solved ? t({ en: "Example sentence", id: "Contoh kalimat" }) : t({ en: "Another example", id: "Contoh lain" })}</h3>
       <p lang="en">{example.answer}</p>

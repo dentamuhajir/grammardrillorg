@@ -579,6 +579,8 @@ export function TensesExplorer({
                 ? t({ en: "asks about a place.", id: "menanyakan tempat." })
                 : question.whWord === "Why"
                   ? t({ en: "asks about a reason.", id: "menanyakan alasan." })
+                  : question.whWord === "Who"
+                    ? t({ en: "asks about the doer and replaces the subject: no do/does/did.", id: "menanyakan pelaku dan menggantikan subjek: tanpa do/does/did." })
                   : t({ en: "matches the information asked in the original exercise.", id: "mengikuti informasi yang ditanyakan pada soal asal." })}
           </p>}
           </div>

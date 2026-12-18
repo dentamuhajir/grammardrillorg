@@ -30,6 +30,8 @@ import {
   conjugateNominal,
   conjugatePassive,
   conjugateSubjectQuestion,
+  definiteObjectVerb,
+  passiveOmitsAgent,
   conjugateVerbal,
   type TimeOpts,
 } from "./engine";
@@ -625,11 +627,6 @@ const PASSIVE_WHERE_VERBS = new Set([
 const PASSIVE_NO_WH_VERBS = new Set(["catch", "throw", "kick", "push", "pull", "cut"]);
 export const PASSIVE_NO_WH_TENSES: readonly Tense[] = ["futureContinuous", "futurePerfect", "futurePerfectContinuous"];
 
-/** Passive subjects take "the": "The letter was written", not "A letter was written". */
-function definitePassiveVerb(verb: Verb): Verb {
-  return /^an? /.test(verb.object) ? { ...verb, object: verb.object.replace(/^an? /, "the ") } : verb;
-}
-
 function pickTime(
   list: TimeSignal[],
   form: SentenceForm,
@@ -989,7 +986,7 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     : isContinuous(tense)
       ? PASSIVE_VERBS.filter((item) => !item.noContinuous && !item.broadActivity)
       : PASSIVE_VERBS.filter((item) => tense !== "presentSimple" || !NO_PRESENT_SIMPLE_VERBS.has(item.base));
-  const verb = definitePassiveVerb(pick(form === "whQuestion"
+  const verb = definiteObjectVerb(pick(form === "whQuestion"
     ? passivePool.filter((item) => !PASSIVE_NO_WH_VERBS.has(item.base))
     : passivePool));
   // Active doer (agent) is a person; passive subject is the verb's object.
@@ -1014,7 +1011,7 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
   const wh = form === "whQuestion" ? whForPassive(tense, verb) : undefined;
   // Native passive usually drops the doer. Pronoun agents ("by me", "by them")
   // add nothing, and WH questions ask about the action, not who did it.
-  const agentOmitted = form === "whQuestion" || Boolean(agent.objectForm);
+  const agentOmitted = passiveOmitsAgent(form, agent);
   const time = pickTime(TIME_SIGNALS[tense].action, form, wh, {
     requireDuration: isPerfectContinuous(tense),
     requireLongTerm: isPerfectContinuous(tense) && Boolean(verb.broadActivity),

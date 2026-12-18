@@ -5,6 +5,7 @@ import {
   ASPECT_HINTS_EN,
   KIND_NOTES_EN,
   PASSIVE_NOTE_EN,
+  SUBJECT_QUESTION_NOTE_EN,
   TENSE_GUIDES_EN,
   VERB_FORM_LEGEND_EN,
 } from "./tenseGuidesEn";
@@ -282,7 +283,7 @@ export const VERB_FORM_LEGEND =
   "V1 = bentuk dasar · V2 = bentuk lampau · V3 = bentuk selesai (past participle) · V-ing = bentuk sedang · s/es = untuk he/she/it atau satu nama";
 
 export const PASSIVE_NOTE =
-  "Passive mirip kata kerja “di-” dalam bahasa Indonesia: “Surat itu ditulis oleh Emma.” Tense-nya tetap sama; yang berubah hanya be (mengikuti tense) + V3, dan pelaku ditulis setelah by.";
+  "Passive mirip kata kerja “di-” dalam bahasa Indonesia: “Surat itu ditulis (oleh Emma).” Tense-nya tetap sama; yang berubah hanya be (mengikuti tense) + V3. “by + pelaku” hanya ditulis jika pelakunya informasi penting. Jika pelakunya kata ganti (by me, by them), sudah jelas, atau tidak penting, bagian ini dihilangkan. Pertanyaan passive biasanya juga tanpa pelaku: “When was the bridge built?”";
 
 export type SignalKind = "habit" | "now" | "period" | "early" | "recent" | "yet" | "duration" | "start"
   | "pastPoint" | "pastMoment" | "interrupt" | "before" | "future" | "futureMoment" | "deadline" | "durationDeadline";
@@ -404,6 +405,13 @@ export function getAspectHint(aspect: string, locale: Locale = "id"): string {
 
 export function getVerbFormLegend(locale: Locale = "id"): string {
   return locale === "en" ? VERB_FORM_LEGEND_EN : VERB_FORM_LEGEND;
+}
+
+export const SUBJECT_QUESTION_NOTE =
+  "Who sebagai subjek: “Who” menggantikan pelaku, jadi susunannya tetap seperti kalimat positif, tanpa do/does/did dan tanpa pembalikan. Kata kerjanya mengikuti orang ketiga tunggal: “Who cooks dinner?”, bukan “Who does cook dinner?” atau “Who cook dinner?”.";
+
+export function getSubjectQuestionNote(locale: Locale = "id"): string {
+  return locale === "en" ? SUBJECT_QUESTION_NOTE_EN : SUBJECT_QUESTION_NOTE;
 }
 
 export function getPassiveNote(locale: Locale = "id"): string {

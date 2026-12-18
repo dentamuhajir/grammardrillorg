@@ -195,6 +195,20 @@ Porsi passive sekitar 29% dari semua soal default.
 
 ---
 
+## Fase 6: Materi & Tenses Explorer selaras dengan latihan
+
+Fase ini ditemukan setelah Fase 1–5. Panel **Materi** di samping soal (`SentenceMaterial`) mengambil rumus dan "Contoh lain" dari Tenses Explorer, padahal Explorer belum ikut aturan baru. Akibatnya, materi menampilkan pola yang sudah dihapus dari latihan, misalnya *Why has a letter been written by Emma today?*, dan rumus soal *Who cooks dinner?* tertulis *WH + does + Subjek*.
+
+> **Status: selesai (2026-12-19).**
+> - Aturan passive dipindah ke `engine.ts` (`definiteObjectVerb`, `passiveOmitsAgent`) dan dipakai bersama oleh Practice dan Explorer: subjek memakai "the", pelaku kata ganti dihilangkan, WH tanpa pelaku, dan jawaban dengan maupun tanpa pelaku sama-sama diterima.
+> - Soal yang dibuka dari Practice (tombol "Pelajari lebih lanjut") tetap ditampilkan persis seperti soalnya (`buildExplorerQuestion(…, fromSource)`), termasuk soal dari fokus lain seperti relative clause.
+> - Explorer bisa menampilkan soal "Who" dari Practice. Kalau pengguna mengubah pilihan, Explorer kembali ke WH biasa, karena kontrol Explorer hanya untuk WH dengan inversi.
+> - Panel Materi meniru struktur soal: soal Who mendapat contoh Who, rumus `Who + V1+s/es`, dan catatan "tanpa do/does/did".
+> - Catatan passive (ID & EN) diperbarui: "by + pelaku" hanya ditulis jika pelakunya informasi penting.
+> - Contoh nominal Present Perfect di Explorer memakai *since Monday / since 2015*, bukan *today*.
+
+---
+
 ## Keputusan: 12 tense, tidak ditambah menjadi 16 (untuk saat ini)
 
 "16 tense" biasanya berarti 12 tense ditambah 4 bentuk **Future in the Past**:
