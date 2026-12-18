@@ -29,6 +29,7 @@ import { DURATIVE_VERBS, DYNAMIC_VERBS, MANNER_ADVERBS, PASSIVE_VERBS, STATIVE_V
 import {
   conjugateNominal,
   conjugatePassive,
+  conjugateSubjectQuestion,
   conjugateVerbal,
   type TimeOpts,
 } from "./engine";
@@ -667,16 +668,30 @@ function pickTime(
 interface WhChoice {
   wh: WhWord;
   dropObject?: boolean;
+  /** "Who" replaces the subject: "Who cooks dinner?" */
+  subjectQuestion?: boolean;
+}
+
+/** Pick from [value, weight] pairs. */
+function weightedPick<T>(options: Array<[T, number]>): T {
+  const total = options.reduce((sum, [, weight]) => sum + weight, 0);
+  let roll = Math.random() * total;
+  for (const [value, weight] of options) {
+    roll -= weight;
+    if (roll < 0) return value;
+  }
+  return options[options.length - 1][0];
 }
 
 function whForVerbal(tense: Tense, verb: Verb, subject: Subject): WhChoice {
   const options: WhChoice[] = [{ wh: "Why" }];
   const stateVerb = Boolean(verb.stative || verb.stateLike);
   if (!NO_WHEN_TENSES.includes(tense) && !stateVerb) options.push({ wh: "When" });
-  if (!MANNER_ADVERBS.has(verb.object) && !stateVerb && subject.entity !== "thing") options.push({ wh: "Where" });
+  if (!MANNER_ADVERBS.has(verb.object) && !stateVerb && subject.entity !== "thing" && !FUTURE_PERFECTS.includes(tense)) options.push({ wh: "Where" });
   if (
     verb.transitive &&
     verb.object &&
+    !verb.noWhatObject &&
     !PERSON_OBJECTS.has(verb.object) &&
     !(verb.base === "make" && verb.object === "a noise")
   ) {
@@ -686,19 +701,39 @@ function whForVerbal(tense: Tense, verb: Verb, subject: Subject): WhChoice {
     options.push({ wh: "How", dropObject: true }); // replaces "fast/well/hard"
   }
   if (isPerfectContinuous(tense)) options.push({ wh: "How long" });
+  // Subject question: only people are asked about with "Who".
+  if (subject.entity === "person") options.push({ wh: "Who", subjectQuestion: true });
   return pick(options);
 }
+
+/** "Where will she have been by Friday?" sounds unnatural. */
+const FUTURE_PERFECTS: Tense[] = ["futurePerfect", "futurePerfectContinuous"];
+
+/** Lasting states whose duration is worth asking about ("How long has she been sick?"). */
+const HOW_LONG_STATES = new Set(["busy", "sick", "tired"]);
 
 function whForNominal(tense: Tense, comp: Complement, being: boolean, subject: Subject): WhWord {
   // PDF pattern for temporary behavior: "Why is he being so rude?"
   if (being) return "Why";
-  const options: WhWord[] = ["Why"];
-  if (!NO_WHEN_TENSES.includes(tense) && (comp.kind === "adverb" || comp.text === "ready")) options.push("When");
-  if (comp.kind === "noun" && SIMPLE_TENSES.includes(tense) && subject.role !== "child" && subject.text !== "I") options.push("What"); // What is she?
-  if (comp.kind === "adverb") options.push("Where"); // Where is he?
-  if (comp.kind === "adjective" && (SIMPLE_TENSES.includes(tense) || tense === "presentPerfect") && subject.entity === "person" && subject.text !== "I") options.push("How"); // How is she?
-  if (PERFECT_TENSES.includes(tense)) options.push("How long"); // How long has she been sick?
-  return pick(options);
+  const simple = SIMPLE_TENSES.includes(tense);
+  const behavioral = comp.kind === "adjective" && Boolean(comp.behavioral);
+  const options: Array<[WhWord, number]> = [];
+  // "Why is she a teacher?" is possible but odd: rare, and only in Simple tenses.
+  if (comp.kind !== "noun") options.push(["Why", 2]);
+  else if (simple) options.push(["Why", 1]);
+  if (!NO_WHEN_TENSES.includes(tense) && (comp.kind === "adverb" || comp.text === "ready")) options.push(["When", 2]);
+  if (comp.kind === "noun" && simple && subject.role !== "child" && subject.text !== "I") options.push(["What", 3]); // What is she?
+  if (comp.kind === "adverb" && !FUTURE_PERFECTS.includes(tense)) options.push(["Where", 3]); // Where is he?
+  // "How is she?" asks about a state (tired, happy), not behaviour, and not about "we".
+  if (comp.kind === "adjective" && !behavioral && (simple || tense === "presentPerfect") &&
+      subject.entity === "person" && (subject.person === 3 || subject.text === "you")) {
+    options.push(["How", 2]);
+  }
+  // How long: roles, places and lasting states — never behaviour ("How long has he been careful?").
+  if (PERFECT_TENSES.includes(tense) && (comp.kind === "noun" || comp.kind === "adverb" || HOW_LONG_STATES.has(comp.text))) {
+    options.push(["How long", 3]);
+  }
+  return options.length ? weightedPick(options) : "Why";
 }
 
 function whForPassive(tense: Tense, verb: Verb): WhWord {
@@ -815,11 +850,13 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
         exclude: excludeTimeForVerb(verb, subject),
       });
 
-  const answer = conjugateVerbal(tense, subject, verb, form, {
-    wh,
-    dropObject: choice?.dropObject,
-    ...time.opts,
-  });
+  const answer = choice?.subjectQuestion
+    ? conjugateSubjectQuestion(tense, verb, time.opts)
+    : conjugateVerbal(tense, subject, verb, form, {
+        wh,
+        dropObject: choice?.dropObject,
+        ...time.opts,
+      });
   return {
     tense,
     mode: "verbal",
@@ -829,6 +866,7 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
     whWord: wh,
     timeSignal: time.signal?.text,
     answer,
+    ...(choice?.subjectQuestion ? { subjectQuestion: true } : {}),
   };
 }
 

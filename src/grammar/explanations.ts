@@ -138,6 +138,7 @@ export function sentenceGuide(q: Question, locale: Locale = "id"): SentenceGuide
   const tense = effectiveTense(q);
   const agreement = q.mode === "passive" && q.verb
     ? { text: q.verb.object, person: 3 as const, number: q.verb.objectNumber }
+    : q.subjectQuestion ? { text: "Who", person: 3 as const, number: "singular" as const }
     : q.subject;
   const symbolic = { ...q.verb, base: "V1", past: "V2", participle: "V3", ing: "V-ing", thirdSingular: "V1+s/es" } as Verb;
   const being = q.mode === "nominal" && ["presentContinuous", "pastContinuous"].includes(tense);
@@ -151,7 +152,8 @@ export function sentenceGuide(q: Question, locale: Locale = "id"): SentenceGuide
   const head = q.relativeClause
     ? (en ? `${subjectLabel} + ${q.relativeClause.pronoun}-clause` : `${subjectLabel} + sisipan ${q.relativeClause.pronoun}`)
     : subjectLabel;
-  const formulaParts = q.form === "positive" ? [head, cluster.positiveCluster]
+  const formulaParts = q.subjectQuestion ? ["Who", cluster.positiveCluster]
+    : q.form === "positive" ? [head, cluster.positiveCluster]
     : q.form === "negative" ? [head, cluster.aux, "not", cluster.afterAux]
     : [q.form === "whQuestion" ? q.whWord : "", cluster.aux, head, cluster.afterAux];
   if (q.mode === "passive") formulaParts.push("V3", ...(q.agentOmitted ? [] : [en ? "by + agent" : "by + pelaku"]));
@@ -201,7 +203,11 @@ export function sentenceGuide(q: Question, locale: Locale = "id"): SentenceGuide
       reasons.push(en ? `A plural subject takes a plural noun complement: ${q.complement.plural}.` : `Subjek jamak memakai pelengkap jamak: ${q.complement.plural}.`);
     }
   } else if (q.verb) {
-    if (["presentSimple", "pastSimple"].includes(tense) && q.form !== "positive") {
+    if (q.subjectQuestion) {
+      reasons.push(en
+        ? `“Who” replaces the subject “${q.subject.text}”, so the question keeps statement order: no do/does/did and no inversion. “Who” takes a third-person singular verb${tense === "presentSimple" ? `: ${q.verb.thirdSingular}` : ""}, even if the answer is plural.`
+        : `“Who” menggantikan subjek “${q.subject.text}”, jadi susunannya tetap seperti kalimat positif: tanpa do/does/did dan tanpa pembalikan. “Who” memakai kata kerja orang ketiga tunggal${tense === "presentSimple" ? `: ${q.verb.thirdSingular}` : ""}, walaupun jawabannya jamak.`);
+    } else if (["presentSimple", "pastSimple"].includes(tense) && q.form !== "positive") {
       reasons.push(en
         ? `After ${cluster.aux}, use the base form (V1) “${q.verb.base}”. Tense and subject agreement are already carried by the auxiliary — do not add -s or V2 again.`
         : `Setelah ${cluster.aux}, gunakan V1 “${q.verb.base}”. Penanda waktu atau kesesuaian subjek sudah ada pada kata bantu; jangan menambahkan -s atau memakai V2 lagi.`);
@@ -234,7 +240,7 @@ export function sentenceGuide(q: Question, locale: Locale = "id"): SentenceGuide
   if (q.form === "negative") {
     reasons.push(en ? `Place not right after the first auxiliary: ${cluster.aux} not.` : `Not diletakkan setelah kata bantu pertama: ${cluster.aux} not.`);
   }
-  if (isQuestion) {
+  if (isQuestion && !q.subjectQuestion) {
     reasons.push(en
       ? `The first auxiliary (${cluster.aux}) moves before the subject${q.form === "whQuestion" ? `, right after ${q.whWord}` : ""}.`
       : `Kata bantu pertama (${cluster.aux}) berada sebelum subjek${q.form === "whQuestion" ? `, setelah kata tanya ${q.whWord}` : ""}.`);
@@ -278,7 +284,7 @@ function sentenceParts(q: Question, locale: Locale = "id"): SentenceGuide["parts
   if (q.mode === "passive") {
     mark(q.verb?.object, en ? "Receiver (subject)" : "Subjek penerima tindakan");
     if (!q.agentOmitted) mark(`by ${q.subject.objectForm ?? q.subject.text}`, en ? "Agent (doer)" : "Pelaku tindakan");
-  } else mark(q.subject.text, en ? "Subject" : "Subjek");
+  } else if (!q.subjectQuestion) mark(q.subject.text, en ? "Subject" : "Subjek");
   if (q.mode === "nominal" && q.complement) mark(q.subject.number === "plural" && q.complement.kind === "noun" ? q.complement.plural : q.complement.text, en ? "Complement" : "Pelengkap");
   if (q.mode === "verbal" && q.verb) mark(q.verb.object, verbTailLabel(q.verb, locale));
   const verbForms = q.verb ? [q.verb.base, q.verb.thirdSingular, q.verb.past, q.verb.participle, q.verb.ing] : [];

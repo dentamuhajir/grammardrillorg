@@ -93,7 +93,9 @@ export function explorerWh(q: Question): WhWord {
 export function buildExplorerQuestion(input: Question): Question {
   const q = { ...input };
   const signal = Object.values(TIME_SIGNALS[q.tense]).flat().find(item => item.text === q.timeSignal);
-  if (q.form !== "whQuestion") q.whWord = undefined;
+  // The explorer builds inverted questions only; subject questions ("Who …?") fall back.
+  if (q.form !== "whQuestion" || q.whWord === "Who") q.whWord = undefined;
+  if (q.subjectQuestion) delete q.subjectQuestion;
   if (q.form === "whQuestion") q.whWord ??= explorerWh(q);
   if (q.whWord === "When" || q.whWord === "How long" && !signal?.anchor
       || signal?.forms && !signal.forms.includes(q.form)) q.timeSignal = undefined;

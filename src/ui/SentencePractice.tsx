@@ -118,7 +118,7 @@ function PromptChips({ q, seed }: { q: Question; seed?: number }) {
     );
   }
 
-  const subject = displayCap(q.subject.text);
+  const subject = q.subjectQuestion ? `${displayCap(q.subject.text)} → ?` : displayCap(q.subject.text);
   const rawCue =
     q.mode === "nominal" ? q.complement?.text ?? "" : q.verb?.base ?? "";
   const replacesComp =

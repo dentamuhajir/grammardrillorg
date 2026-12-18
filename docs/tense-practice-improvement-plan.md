@@ -65,6 +65,12 @@ Porsi passive sekitar 29% dari semua soal default.
 
 ## Fase 2: WH question (verbal & nominal)
 
+> **Status: selesai (2026-12-19)**, kecuali 2.4 (opsional).
+> - 15 verb diberi flag `noWhatObject`: keep, take, speak, protect, raise, save, spend, leave, pay, ride, start, lead, follow, have, do.
+> - Subject question "Who" sudah aktif, sekitar 18% dari WH verbal. Explorer tetap memakai pertanyaan dengan inversi; "Who" diubah ke WH biasa di sana.
+> - Tambahan di luar rencana: Where tidak dipakai di Future Perfect dan Future Perfect Continuous (*Where will she have been by Friday?*).
+> - Catatan: Why masih ~61% dari WH nominal. Penyebabnya, bentuk *being* (Present/Past Continuous) memang selalu memakai Why, dan sifat perilaku hanya wajar ditanya dengan Why. Why untuk profesi sudah dibatasi ke Simple dengan bobot kecil.
+
 ### 2.1 Daftar putih objek untuk "What"
 - **Masalah:** "What" menggantikan objek yang berupa satu frasa tetap.
   - *What does James keep?* (keep a diary)

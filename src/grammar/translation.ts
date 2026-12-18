@@ -197,10 +197,11 @@ export function sentenceTranslation(q: Question): {text: string; context: string
     adjunct = "";
   }
   const wh = {What: "Apa", Where: "Di mana", When: "Kapan", Why: "Mengapa", How: "Bagaimana",
-    "How long": tense.startsWith("future") ? "Berapa lama" : "Sudah berapa lama"};
+    "How long": tense.startsWith("future") ? "Berapa lama" : "Sudah berapa lama", Who: "Siapa yang"};
   if (q.whWord === "How long" && !tense.startsWith("future")) marker = "";
   const questionWord = q.form === "yesNoQuestion" ? "Apakah" : q.form === "whQuestion" ? wh[q.whWord!] : "";
   let parts = [questionWord, subject, marker, predicate, object, adjunct].filter(Boolean);
+  if (q.subjectQuestion) parts = ["Siapa yang", marker, predicate, object, adjunct].filter(Boolean);
   if (q.form === "whQuestion" && q.whWord === "How" && q.mode === "nominal") {
     parts = ["Bagaimana keadaan", subject, adjunct].filter(Boolean);
   }

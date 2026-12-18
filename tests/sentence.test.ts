@@ -3052,3 +3052,72 @@ test("passive answers accept the agentless and the by-agent version, and the gui
   assert.ok(sentenceGuide(pronoun).reasons.some(r => /kata ganti/.test(r)));
   assert.equal(sentenceTranslation(pronoun)?.text, "Surat itu ditulis.");
 });
+
+test("Fase 2 WH naturalness: no What for fixed chunks, balanced nominal WH, subject questions with Who", () => {
+  const originalRandom = Math.random;
+  let seed = 7202612;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const behavioral = new Set(["careful", "rude", "noisy", "polite", "nice", "impatient", "patient", "honest", "helpful", "selfish"]);
+  let sawWho = 0;
+  let nominalWh = 0;
+  let nominalWhy = 0;
+  try {
+    for (const tense of TENSE_ORDER) for (const mode of ["verbal", "nominal"] as Mode[]) {
+      const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: [tense], modes: [mode], forms: ["whQuestion"], includeRare: true };
+      if (!quizCombinations(filter).length) continue;
+      const cycle = createQuestionCycle(filter);
+      for (let i = 0; i < 80; i++) {
+        const q = cycle();
+        assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+        assert.ok(sentenceTranslation(q), q.answer);
+        if (["futurePerfect", "futurePerfectContinuous"].includes(tense)) assert.notEqual(q.whWord, "Where", q.answer);
+        if (q.mode === "verbal" && q.whWord === "What") assert.notEqual(q.verb!.noWhatObject, true, q.answer);
+        if (q.subjectQuestion) {
+          sawWho++;
+          assert.equal(q.whWord, "Who");
+          assert.equal(q.subject.entity, "person", q.answer);
+          assert.match(q.answer, /^Who /);
+          assert.doesNotMatch(q.answer, /^Who (?:do|does|did) /, q.answer);
+          assert.equal(q.answer.includes(` ${q.subject.text} `), false, q.answer);
+          if (tense === "presentSimple") assert.ok(q.answer.split(" ").includes(q.verb!.thirdSingular) || q.answer.includes(" has "), q.answer);
+          assert.match(sentenceTranslation(q)!.text, /^Siapa yang /);
+        }
+        if (q.mode === "nominal") {
+          // "Why is he being rude?" is the intended pattern for the being tenses.
+          if (!["presentContinuous", "pastContinuous"].includes(tense)) {
+            nominalWh++;
+            if (q.whWord === "Why") nominalWhy++;
+          }
+          if (q.whWord === "How long") assert.equal(behavioral.has(q.complement!.text), false, q.answer);
+          if (q.whWord === "How") {
+            assert.equal(behavioral.has(q.complement!.text), false, q.answer);
+            assert.ok(q.subject.person === 3 || q.subject.text === "you", q.answer);
+          }
+          if (q.whWord === "Why" && q.complement!.kind === "noun") assert.ok(["presentSimple", "pastSimple", "futureSimple"].includes(tense), q.answer);
+        }
+      }
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
+  assert.ok(sawWho > 20, `Who subject questions appear (${sawWho})`);
+  assert.ok(nominalWhy / nominalWh < 0.55, `Why no longer dominates nominal WH (${nominalWhy}/${nominalWh})`);
+});
+
+test("subject questions keep statement order, explain Who and hint against do-support", () => {
+  const cook = VERBS.find(v => v.base === "cook")!;
+  const parents = SUBJECTS.find(s => s.text === "my parents")!;
+  const q: Question = { tense: "presentSimple", mode: "verbal", form: "whQuestion", subject: parents, verb: cook,
+    whWord: "Who", subjectQuestion: true, timeSignal: "every day", answer: "Who cooks dinner every day?" };
+  assert.equal(checkAnswer(q, "Who cooks dinner every day?").correct, true);
+  const doSupport = checkAnswer(q, "Who do my parents cook dinner every day?");
+  assert.equal(doSupport.correct, false);
+  assert.match(doSupport.hint, /Who.*subjek/);
+  const guide = sentenceGuide(q);
+  assert.match(guide.formula, /^Who \+ V1\+s\/es \+ /);
+  assert.ok(guide.reasons.some(r => /menggantikan subjek/.test(r)));
+  assert.equal(sentenceTranslation(q)?.text, "Siapa yang memasak makan malam setiap hari?");
+});
