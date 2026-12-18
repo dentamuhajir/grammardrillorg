@@ -177,6 +177,12 @@ Porsi passive sekitar 29% dari semua soal default.
 
 ## Fase 5: Pengujian
 
+> **Status: selesai (2026-12-19).**
+> - Tes naturalness per fase ada di `tests/sentence.test.ts`, yaitu tes yang berawalan "Fase 1" sampai "Fase 4", ditambah tes passive dan subject question.
+> - Audit bisa diulang: `npm run tense:audit` memeriksa 20.000 soal default dengan seed tetap. Ada 13 aturan, dan skrip keluar dengan kode 1 jika ada pelanggaran. Opsi: `--count`, `--seed`, `--samples <file>` (contoh per tense × mode × bentuk).
+> - Logika audit ada di `scripts/tense-practice-audit.ts`. Aturan baru cukup ditambahkan ke `RULES`.
+> - Saat dijalankan pada kode `master` lama (dd2fb56), audit menemukan 11 pelanggaran, misalnya 1.587 pelaku kata ganti di passive dan 1.009 Future Perfect tanpa deadline. Pada kode sekarang hasilnya 0.
+
 - Tambahkan uji naturalness di `tests/sentence.test.ts` yang mengambil ribuan sampel dan memastikan **tidak ada**:
   - passive WH dengan "by"
   - pelaku kata ganti di passive (`by me|you|him|her|us|them`)
