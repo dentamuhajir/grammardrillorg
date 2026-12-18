@@ -3167,3 +3167,55 @@ test("Fase 3 question subjects: anyone not someone, no odd self-questions, indef
     Math.random = originalRandom;
   }
 });
+
+test("Fase 4 meaningful sentences: required time frames, rare device subjects, possession limits, no she-clash", () => {
+  const originalRandom = Math.random;
+  let seed = 4202612;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const thingTenses = ["presentSimple", "pastSimple", "presentContinuous", "pastContinuous", "presentPerfectContinuous"];
+  let verbal = 0;
+  let things = 0;
+  try {
+    const cycle = createQuestionCycle(DEFAULT_MULTI_FILTER);
+    for (let i = 0; i < 6000; i++) {
+      const q = cycle();
+      assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+      const base = q.verb?.base ?? "";
+      if (q.mode === "verbal") {
+        verbal++;
+        if (q.subject.entity === "thing") {
+          things++;
+          assert.ok(thingTenses.includes(q.tense), q.answer);
+          if (q.whWord) assert.ok(["How", "Why", "What"].includes(q.whWord), q.answer);
+          if (q.whWord === "Why") assert.ok(["make", "produce"].includes(base), q.answer);
+          if (q.tense === "presentSimple") assert.ok(q.timeSignal || q.form === "whQuestion", q.answer);
+        }
+        if (q.verb?.stateLike) {
+          assert.ok(["presentSimple", "pastSimple"].includes(q.tense), q.answer);
+          if (q.form === "whQuestion") assert.equal(q.whWord, "Who", q.answer);
+        }
+      }
+      if (q.mode !== "nominal" && q.tense === "presentSimple") {
+        assert.equal(["buy", "build", "paint", "move", "find"].includes(base), false, q.answer);
+        if (q.verb?.punctual && q.form !== "whQuestion") assert.ok(q.timeSignal, `Punctual habit without signal: ${q.answer}`);
+      }
+      if (q.tense === "futurePerfect") {
+        assert.notEqual(q.whWord, "When", q.answer);
+        if (q.whWord !== "How long") assert.ok(q.timeSignal, `Future Perfect without deadline: ${q.answer}`);
+      }
+      if (q.mode === "nominal" && ["presentPerfect", "pastPerfect"].includes(q.tense) && q.whWord !== "How long") {
+        assert.ok(q.timeSignal, `Perfect be-sentence without time frame: ${q.answer}`);
+        if (q.complement!.kind === "noun") assert.match(q.timeSignal!, /^(for|since)/, q.answer);
+      }
+      if (q.mode !== "passive" && /before she (moved|arrived)/.test(q.answer)) {
+        assert.equal(q.subject.person === 3 && q.subject.number === "singular" && q.subject.entity === "person", false, q.answer);
+      }
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
+  assert.ok(things / verbal < 0.06, `Device subjects stay rare (${things}/${verbal})`);
+});

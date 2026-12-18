@@ -133,6 +133,15 @@ Porsi passive sekitar 29% dari semua soal default.
 
 ## Fase 4: Kalimat yang maknanya kosong
 
+> **Status: selesai (2026-12-19).**
+> - Subjek benda: dari 20% menjadi ~3% soal verbal, hanya di 5 tense (Present/Past Simple, Present/Past Continuous, Present Perfect Continuous). WH: How untuk work well/run smoothly, Why untuk make a noise/produce heat, What untuk show the results. Variasi frasa belum ditambah.
+> - buy, build, paint, move, find dikeluarkan dari Present Simple (aktif & passive). Verb punctual/one-off di Present Simple wajib memakai sinyal kebiasaan.
+> - Future Perfect wajib memakai "by …", dan "When" dihapus untuk Future Perfect.
+> - Nominal Present/Past Perfect wajib memakai keterangan waktu. Untuk profesi wajib for/since.
+> - "have two phones" hanya di Present/Past Simple. Bentuk WH-nya hanya "Who has two phones?"
+> - "before she arrived/moved" tidak dipakai dengan subjek orang ketiga tunggal.
+> - Pemindaian 20.000 soal default: semua pola target = 0.
+
 ### 4.1 Subjek benda terlalu sering
 - **Masalah:** 20% soal verbal memakai subjek benda, dengan hanya 5 frasa (works well, runs smoothly, makes a noise, produces heat, shows the results).
   - *When does the phone produce heat?*
