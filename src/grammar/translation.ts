@@ -83,6 +83,8 @@ const PHRASES_ID: Record<string, string> = {
   "the cart": "gerobak itu", "the rope": "tali itu", money: "uang", "the money": "uang itu",
   "the results": "hasil-hasil itu", "the contract": "kontrak itu", "the problem": "masalah itu",
   "the app": "aplikasi itu", "the software": "perangkat lunak itu", "a computer": "sebuah komputer",
+  "the bridge": "jembatan itu", "the letter": "surat itu", "the book": "buku itu", "the cake": "kue itu",
+  "the email": "surel itu", "the truck": "truk itu", "the picture": "gambar itu",
   "for the bus": "bus itu", fast: "dengan cepat", well: "dengan baik", him: "dia laki-laki",
   smoothly: "dengan lancar", "a noise": "suara berisik", heat: "panas",
   "a doctor": "seorang dokter", doctors: "para dokter", "a teacher": "seorang guru", teachers: "para guru",
@@ -180,7 +182,7 @@ export function sentenceTranslation(q: Question): {text: string; context: string
     if (q.subject.entity === "thing" && q.verb!.base === "run") predicate = "beroperasi";
     if (q.subject.entity === "thing" && q.verb!.base === "work") predicate = "berfungsi";
     object = q.mode === "passive"
-      ? `${q.verb!.base === "lose" ? "bagi" : "oleh"} ${SUBJECTS_ID[q.subject.text] ?? ""}`
+      ? q.agentOmitted ? "" : `${q.verb!.base === "lose" ? "bagi" : "oleh"} ${SUBJECTS_ID[q.subject.text] ?? ""}`
       : PHRASES_ID[q.verb!.object];
     if (q.whWord === "What" && q.mode === "verbal" || q.whWord === "How" && ["fast", "well", "hard", "smoothly"].includes(q.verb!.object)) object = "";
   }
@@ -216,7 +218,7 @@ export function sentenceTranslation(q: Question): {text: string; context: string
 
 const OBJECT_ALIASES: Record<string, string[]> = {
   "the meal": ["the food"], "a movie": ["a film"], "a bike": ["a bicycle"],
-  "a color": ["a colour"], "an email": ["an e-mail"],
+  "a color": ["a colour"], "an email": ["an e-mail"], "the email": ["the e-mail"],
 };
 
 function equivalentTranslation(q: Question, input: string): string {

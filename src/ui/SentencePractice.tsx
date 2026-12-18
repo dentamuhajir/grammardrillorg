@@ -101,8 +101,10 @@ function PromptChips({ q, seed }: { q: Question; seed?: number }) {
       <div className="prompt">
         <span className="prompt-label">
           {q.whWord
-            ? t({ en: "Form a passive voice question with this question word:", id: "Buat pertanyaan passive voice dengan kata tanya berikut:" })
-            : t({ en: "Rewrite this sentence in the passive voice:", id: "Ubah kalimat ini menjadi passive voice:" })}
+            ? t({ en: "Form a passive voice question with this question word, without the doer:", id: "Buat pertanyaan passive voice dengan kata tanya berikut, tanpa menyebut pelaku:" })
+            : q.agentOmitted
+              ? t({ en: "Rewrite this sentence in the passive voice, leaving out the doer:", id: "Ubah kalimat ini menjadi passive voice tanpa menyebut pelaku:" })
+              : t({ en: "Rewrite this sentence in the passive voice:", id: "Ubah kalimat ini menjadi passive voice:" })}
         </span>
         <CueList seed={seed} chips={[
           { role: "wh", text: q.whWord },

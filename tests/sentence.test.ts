@@ -2988,3 +2988,67 @@ test("new sentence focuses (agreement, participles, ellipsis, collocations) gene
     }
   }
 });
+
+test("Fase 1 passive naturalness: agentless WH, no pronoun agents, definite subjects, both agent forms accepted", () => {
+  const originalRandom = Math.random;
+  let seed = 20261219;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const pronounAgent = /\bby (?:me|you|him|her|us|them)\b/;
+  const simple: Tense[] = ["presentSimple", "pastSimple", "futureSimple"];
+  try {
+    const forms: SentenceForm[] = ["positive", "negative", "yesNoQuestion", "whQuestion"];
+    for (const tense of TENSE_ORDER) for (const form of forms) {
+      const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: [tense], modes: ["passive"], forms: [form], includeRare: true };
+      const blockedWh = form === "whQuestion" && ["futureContinuous", "futurePerfect", "futurePerfectContinuous"].includes(tense);
+      if (blockedWh) { assert.equal(quizCombinations(filter).length, 0, tense); continue; }
+      const cycle = createQuestionCycle(filter);
+      for (let i = 0; i < 60; i++) {
+        const q = cycle();
+        assert.equal(q.mode, "passive");
+        assert.doesNotMatch(q.answer, pronounAgent, `Pronoun agent: ${q.answer}`);
+        assert.doesNotMatch(q.answer, /^(?:(?:Why|When|Where) )?(?:\w+ )?(?:A|An|a|an) /, `Indefinite passive subject: ${q.answer}`);
+        assert.doesNotMatch(q.verb!.object, /^an? /, q.answer);
+        assert.ok(q.activePrompt!.includes(q.verb!.object), `Active prompt keeps the same object: ${q.activePrompt}`);
+        assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+        for (const variant of q.answerVariants ?? []) assert.equal(checkAnswer(q, variant).correct, true, variant);
+        assert.ok(sentenceTranslation(q), q.answer);
+        if (q.agentOmitted) assert.equal(q.answer.includes(`by ${q.subject.objectForm ?? q.subject.text}`), false, q.answer);
+        if (form === "whQuestion") {
+          assert.equal(q.agentOmitted, true, q.answer);
+          assert.equal(["catch", "throw", "kick", "push", "pull", "cut"].includes(q.verb!.base), false, q.answer);
+          if (q.whWord === "When") assert.ok(simple.includes(tense), q.answer);
+          if (q.whWord === "Where") assert.ok([...simple, "presentContinuous", "pastContinuous"].includes(tense), q.answer);
+        }
+        if (q.subject.objectForm) assert.equal(q.agentOmitted, true, q.answer);
+      }
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
+});
+
+test("passive answers accept the agentless and the by-agent version, and the guide explains the choice", () => {
+  const write = VERBS.find(v => v.base === "write")!;
+  const letterVerb = { ...write, object: "the letter" };
+  const emma = SUBJECTS.find(s => s.text === "Emma")!;
+  const she = SUBJECTS.find(s => s.text === "she")!;
+  const passiveSubject = { text: "the letter", person: 3 as const, number: "singular" as const };
+  const withAgent = conjugatePassive("pastSimple", passiveSubject, letterVerb, "positive", { byAgent: "Emma" });
+  const withoutAgent = conjugatePassive("pastSimple", passiveSubject, letterVerb, "positive");
+  const noun: Question = { tense: "pastSimple", mode: "passive", form: "positive", subject: emma, verb: letterVerb,
+    answer: withAgent, answerVariants: [withoutAgent], agentOmitted: false, activePrompt: "Emma wrote the letter" };
+  assert.equal(checkAnswer(noun, "The letter was written by Emma.").correct, true);
+  assert.equal(checkAnswer(noun, "The letter was written.").correct, true);
+  assert.equal(checkAnswer(noun, "The letter was wrote.").correct, false);
+  assert.match(sentenceGuide(noun).formula, /by \+ pelaku/);
+
+  const pronoun: Question = { ...noun, subject: she, answer: withoutAgent, answerVariants: [conjugatePassive("pastSimple", passiveSubject, letterVerb, "positive", { byAgent: "her" })], agentOmitted: true, activePrompt: "She wrote the letter" };
+  assert.equal(checkAnswer(pronoun, "The letter was written.").correct, true);
+  assert.equal(checkAnswer(pronoun, "The letter was written by her.").correct, true);
+  assert.doesNotMatch(sentenceGuide(pronoun).formula, /pelaku/);
+  assert.ok(sentenceGuide(pronoun).reasons.some(r => /kata ganti/.test(r)));
+  assert.equal(sentenceTranslation(pronoun)?.text, "Surat itu ditulis.");
+});

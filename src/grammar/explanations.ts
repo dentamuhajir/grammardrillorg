@@ -154,7 +154,7 @@ export function sentenceGuide(q: Question, locale: Locale = "id"): SentenceGuide
   const formulaParts = q.form === "positive" ? [head, cluster.positiveCluster]
     : q.form === "negative" ? [head, cluster.aux, "not", cluster.afterAux]
     : [q.form === "whQuestion" ? q.whWord : "", cluster.aux, head, cluster.afterAux];
-  if (q.mode === "passive") formulaParts.push("V3", en ? "by + agent" : "by + pelaku");
+  if (q.mode === "passive") formulaParts.push("V3", ...(q.agentOmitted ? [] : [en ? "by + agent" : "by + pelaku"]));
   if (q.mode === "nominal" && !["What", "Where", "How"].includes(q.whWord ?? "")) formulaParts.push(en ? "Complement" : "Pelengkap");
   if (q.mode === "verbal" && q.verb?.object && q.whWord !== "What" && !(q.whWord === "How" && MANNER_ADVERBS.has(q.verb.object))) formulaParts.push(verbTailLabel(q.verb, locale));
   const reasons = [(en ? USES_EN : USES)[tense]];
@@ -180,6 +180,19 @@ export function sentenceGuide(q: Question, locale: Locale = "id"): SentenceGuide
     reasons.push(en
       ? `In the passive voice, “${agreement.text}” becomes the subject receiving the action. The auxiliary agrees with it, not with the agent “${q.subject.text}”. The main verb uses V3${q.verb ? `: ${q.verb.participle}` : ""}.`
       : `Dalam passive, “${agreement.text}” menjadi subjek penerima tindakan. Kata bantu mengikuti subjek ini, bukan pelaku “${q.subject.text}”. Kata kerja utama memakai V3${q.verb ? `: ${q.verb.participle}` : ""}.`);
+    if (q.agentOmitted) {
+      reasons.push(q.form === "whQuestion"
+        ? (en
+          ? "Passive questions usually leave out the doer: the question is about the action itself. Adding “by …” is still grammatical but sounds heavy."
+          : "Pertanyaan passive biasanya tidak menyebut pelaku karena yang ditanyakan adalah tindakannya. Menambahkan “by …” tetap benar secara grammar, tetapi terdengar berat.")
+        : (en
+          ? `The doer “${q.subject.text}” is a pronoun, so “by ${q.subject.objectForm}” adds no new information and is normally left out.`
+          : `Pelaku “${q.subject.text}” berupa kata ganti, jadi “by ${q.subject.objectForm}” tidak menambah informasi dan biasanya dihilangkan.`));
+    } else {
+      reasons.push(en
+        ? `“by ${q.subject.text}” is kept because the doer is new, useful information. When the doer is obvious or unimportant, the passive leaves it out.`
+        : `“by ${q.subject.text}” dipertahankan karena pelakunya informasi penting. Jika pelaku sudah jelas atau tidak penting, passive biasanya tidak menyebutnya.`);
+    }
   } else if (q.mode === "nominal") {
     reasons.push(being
       ? (en ? "Being + behavioral adjective describes temporary behavior, not a permanent trait." : "Being + kata sifat perilaku menyatakan cara bersikap sementara, bukan sifat tetap.")
@@ -264,7 +277,7 @@ function sentenceParts(q: Question, locale: Locale = "id"): SentenceGuide["parts
   mark(q.whWord, en ? "Question word" : "Kata tanya");
   if (q.mode === "passive") {
     mark(q.verb?.object, en ? "Receiver (subject)" : "Subjek penerima tindakan");
-    mark(`by ${q.subject.objectForm ?? q.subject.text}`, en ? "Agent (doer)" : "Pelaku tindakan");
+    if (!q.agentOmitted) mark(`by ${q.subject.objectForm ?? q.subject.text}`, en ? "Agent (doer)" : "Pelaku tindakan");
   } else mark(q.subject.text, en ? "Subject" : "Subjek");
   if (q.mode === "nominal" && q.complement) mark(q.subject.number === "plural" && q.complement.kind === "noun" ? q.complement.plural : q.complement.text, en ? "Complement" : "Pelengkap");
   if (q.mode === "verbal" && q.verb) mark(q.verb.object, verbTailLabel(q.verb, locale));

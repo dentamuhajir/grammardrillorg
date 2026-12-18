@@ -248,7 +248,9 @@ export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
     if (mode === "nominal" && (isPerfectContinuous(tense) || tense === "futureContinuous")) return [];
     if (filter.focus === "relativeClause" && filter.focusPattern === "which" && mode === "nominal" && isContinuous(tense)) return [];
     if (mode === "passive" && isRarePassive(tense) && !filter.includeRare) return [];
-    return filter.forms.map(form => ({tense, mode, form}));
+    return filter.forms
+      .filter(form => filter.focus || !(mode === "passive" && form === "whQuestion" && PASSIVE_NO_WH_TENSES.includes(tense)))
+      .map(form => ({tense, mode, form}));
   }));
 }
 
@@ -597,21 +599,26 @@ interface PickedTime {
 /** Non-stative verbs for Simple & Perfect tenses (includes punctual verbs like "find"). */
 const ACTION_VERBS = VERBS.filter((verb) => !verb.stative);
 
-/** Passive objects where "Where was ...?" sounds unnatural compared to Why/When. */
-const PASSIVE_NO_WHERE_OBJECTS = new Set([
-  "the question",
-  "a question",
-  "the problem",
-  "the bill",
-  "the game",
-  "the rules",
-  "the results",
-  "money",
-  "the money",
-  "the environment",
-  "a color",
-  "the store",
+/**
+ * Passive WH words follow how native speakers ask about an action whose doer
+ * is left out: "When was the bridge built?", "Where are the packages delivered?".
+ * - Where: only for verbs whose result has a natural place (built, grown, sold),
+ *   in Simple and Continuous tenses.
+ * - When: only Simple tenses (Perfect excludes When; continuous When is odd).
+ * - Future Continuous / Future Perfect (Continuous) passive questions are not drilled.
+ */
+const PASSIVE_WHERE_VERBS = new Set([
+  "build", "cook", "prepare", "make", "sell", "grow", "produce", "write", "draw",
+  "deliver", "sign", "test", "develop", "design", "teach", "repair", "carry",
 ]);
+/** Quick physical actions: "Why was the ball caught?" / "When was the cart pushed?" ask about nothing. */
+const PASSIVE_NO_WH_VERBS = new Set(["catch", "throw", "kick", "push", "pull", "cut"]);
+export const PASSIVE_NO_WH_TENSES: readonly Tense[] = ["futureContinuous", "futurePerfect", "futurePerfectContinuous"];
+
+/** Passive subjects take "the": "The letter was written", not "A letter was written". */
+function definitePassiveVerb(verb: Verb): Verb {
+  return /^an? /.test(verb.object) ? { ...verb, object: verb.object.replace(/^an? /, "the ") } : verb;
+}
 
 function pickTime(
   list: TimeSignal[],
@@ -696,8 +703,11 @@ function whForNominal(tense: Tense, comp: Complement, being: boolean, subject: S
 
 function whForPassive(tense: Tense, verb: Verb): WhWord {
   const options: WhWord[] = ["Why"];
-  if (!PASSIVE_NO_WHERE_OBJECTS.has(verb.object)) options.push("Where");
-  if (!NO_WHEN_TENSES.includes(tense)) options.push("When");
+  const simple = SIMPLE_TENSES.includes(tense);
+  if (simple) options.push("When");
+  if ((simple || tense === "presentContinuous" || tense === "pastContinuous") && PASSIVE_WHERE_VERBS.has(verb.base)) {
+    options.push("Where");
+  }
   return pick(options);
 }
 
@@ -861,7 +871,9 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     : isContinuous(tense)
       ? PASSIVE_VERBS.filter((item) => !item.noContinuous && !item.broadActivity)
       : PASSIVE_VERBS;
-  const verb = pick(passivePool);
+  const verb = definitePassiveVerb(pick(form === "whQuestion"
+    ? passivePool.filter((item) => !PASSIVE_NO_WH_VERBS.has(item.base))
+    : passivePool));
   // Active doer (agent) is a person; passive subject is the verb's object.
   // Avoid the agent coinciding with the object (children helped by children),
   // child/student agents doing adult-only verbs, or mismatched professions/locations.
@@ -882,10 +894,15 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     number: verb.objectNumber,
   };
   const wh = form === "whQuestion" ? whForPassive(tense, verb) : undefined;
+  // Native passive usually drops the doer. Pronoun agents ("by me", "by them")
+  // add nothing, and WH questions ask about the action, not who did it.
+  const agentOmitted = form === "whQuestion" || Boolean(agent.objectForm);
   const time = pickTime(TIME_SIGNALS[tense].action, form, wh, {
     requireDuration: isPerfectContinuous(tense),
     requireLongTerm: isPerfectContinuous(tense) && Boolean(verb.broadActivity),
     allowLongTerm: Boolean(verb.longTerm) && !(tense === "futurePerfectContinuous" && agent.role === "child"),
+    // A bare agentless present-simple statement ("The room is cleaned.") needs a routine signal.
+    chance: agentOmitted && tense === "presentSimple" && form !== "whQuestion" ? 1 : undefined,
     exclude: excludeTimeForVerb(verb, agent),
   });
 
@@ -895,11 +912,8 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
 
   // Name the doer with its object pronoun (by him) or noun text (by the teacher).
   const byAgent = agent.objectForm ?? agent.text;
-  const answer = conjugatePassive(tense, passiveSubject, verb, form, {
-    wh,
-    byAgent,
-    ...time.opts,
-  });
+  const withAgent = conjugatePassive(tense, passiveSubject, verb, form, { wh, byAgent, ...time.opts });
+  const withoutAgent = conjugatePassive(tense, passiveSubject, verb, form, { wh, ...time.opts });
 
   return {
     tense,
@@ -909,7 +923,10 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     verb,
     whWord: wh,
     timeSignal: time.signal?.text,
-    answer,
+    answer: agentOmitted ? withoutAgent : withAgent,
+    // Both are grammatical: the textbook "by + agent" and the natural agentless form.
+    answerVariants: [agentOmitted ? withAgent : withoutAgent],
+    agentOmitted,
     activePrompt,
     rare: isRarePassive(tense),
   };

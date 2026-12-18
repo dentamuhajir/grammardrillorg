@@ -182,6 +182,14 @@ export interface Question {
    * so the learner practices the active -> passive transformation.
    */
   activePrompt?: string;
+  /**
+   * Passive only: the answer leaves out the "by ..." agent. Used for pronoun
+   * agents (by me/him/them adds nothing) and for WH questions, where native
+   * speakers ask about the action, not the doer.
+   */
+  agentOmitted?: boolean;
+  /** Other complete sentences also accepted as correct (e.g. passive with/without the agent). */
+  answerVariants?: string[];
   /** True for grammatically valid but rarely-used forms (hidden from "All"). */
   rare?: boolean;
   /** Source topic focus when generated inside Mixed Build Sentences. */
