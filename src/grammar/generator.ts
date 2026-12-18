@@ -567,6 +567,8 @@ function excludeTimeForNominal(comp: Complement, subject: Subject): (signal: Tim
     if (comp.text === "hungry" && (t === "last week" || t === "two days ago" || t === "next week")) return true;
     if (comp.text === "nervous" && t === "next week") return true;
     if (subject.text === "it" && signal.pos === "mid") return true;
+    // "Is anybody usually confident?" / "Everyone is often happy" — no frequency adverbs.
+    if (subject.role === "indefinite" && signal.pos === "mid") return true;
     return false;
   };
 }
@@ -751,14 +753,35 @@ function whForPassive(tense: Tense, verb: Verb): WhWord {
 /** Match the subject to the verb: no "the dog develops the app", no "the children help the children". */
 export function subjectFitsForm(subject: Subject, form: SentenceForm): boolean {
   if (subject.text === "anyone" || subject.text === "anybody") return form === "yesNoQuestion";
+  // Questions use anyone/anybody: "Does anybody test the software?", not "Does somebody …?"
+  if ((subject.text === "someone" || subject.text === "somebody") && form !== "positive") return false;
   if (subject.text === "nobody" || subject.text === "no one") return form === "positive";
   if (subject.role === "indefinite" && form === "negative") return false;
+  return true;
+}
+
+/** Shared activities a speaker naturally asks about with "we" ("Are we cooking dinner?"). */
+const GROUP_ACTIVITY_VERBS = new Set([
+  "plan", "play", "cook", "make", "visit", "wait", "clean", "organize", "invite", "prepare",
+  "move", "paint", "build", "watch", "finish", "eat", "leave", "wash", "train", "practice",
+  "deliver", "sell", "develop", "design", "test", "solve", "take",
+]);
+
+/**
+ * Asking about yourself is odd ("Have I opened the door yet?", "Why will I move
+ * the furniture?"), and "we" only fits shared activities.
+ */
+function selfQuestionFits(subject: Subject, verb: Verb, form: SentenceForm): boolean {
+  if (form !== "yesNoQuestion" && form !== "whQuestion") return true;
+  if (subject.text === "I") return false;
+  if (subject.text === "we") return GROUP_ACTIVITY_VERBS.has(verb.base);
   return true;
 }
 
 function pickSubjectFor(verb: Verb, form: SentenceForm, noChild = false): Subject {
   const pool = SUBJECTS.filter((s) => {
     if (!subjectFitsForm(s, form)) return false;
+    if (!selfQuestionFits(s, verb, form)) return false;
     if (s.text === verb.object) return false;
     if (s.role === "indefinite" && form === "whQuestion") return false;
     if ((s.text === "everyone" || s.text === "everybody") && SINGULAR_EVENT_VERBS.has(verb.base)) return false;
@@ -789,9 +812,16 @@ function pickSubjectForComplement(comp: Complement, being: boolean, form: Senten
       if (hasPlaceModifier(s)) return false;
       if (comp.text === "in the office" && (s.role === "child" || s.role === "student")) return false;
     }
-    if (s.text === "I") {
+    // Self-questions only where they are natural: "Am I ready?", "Are we being too noisy?"
+    if (s.text === "I" || s.text === "we") {
       if (form === "yesNoQuestion" && !being && comp.text !== "ready") return false;
-      if (form === "whQuestion" && !being && comp.kind !== "adjective") return false;
+      if (form === "yesNoQuestion" && being && !NEGATIVE_BEHAVIORAL.has(comp.text)) return false; // Am I being rude?
+      if (form === "whQuestion") return false;
+    }
+    if (s.role === "indefinite" && comp.kind === "adjective") {
+      // "Somebody is nervous" / "Has anyone been selfish for three days?" read oddly.
+      if (s.text === "someone" || s.text === "somebody") return false;
+      if (!SIMPLE_TENSES.includes(tense)) return false;
     }
     if (s.entity === "person") return true;
     if (being) return s.entity === "animal" && comp.text === "noisy"; // the dog is being noisy

@@ -3121,3 +3121,49 @@ test("subject questions keep statement order, explain Who and hint against do-su
   assert.ok(guide.reasons.some(r => /menggantikan subjek/.test(r)));
   assert.equal(sentenceTranslation(q)?.text, "Siapa yang memasak makan malam setiap hari?");
 });
+
+test("Fase 3 question subjects: anyone not someone, no odd self-questions, indefinite + state limits", () => {
+  const originalRandom = Math.random;
+  let seed = 3202612;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const group = new Set(["plan", "play", "cook", "make", "visit", "wait", "clean", "organize", "invite", "prepare",
+    "move", "paint", "build", "watch", "finish", "eat", "leave", "wash", "train", "practice",
+    "deliver", "sell", "develop", "design", "test", "solve", "take"]);
+  const simple = ["presentSimple", "pastSimple", "futureSimple"];
+  try {
+    for (const tense of TENSE_ORDER) for (const mode of ["verbal", "nominal"] as Mode[])
+      for (const form of ["positive", "negative", "yesNoQuestion", "whQuestion"] as SentenceForm[]) {
+        const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: [tense], modes: [mode], forms: [form] };
+        if (!quizCombinations(filter).length) continue;
+        const cycle = createQuestionCycle(filter);
+        for (let i = 0; i < 60; i++) {
+          const q = cycle();
+          const question = form === "yesNoQuestion" || form === "whQuestion";
+          if (question && !q.subjectQuestion) {
+            assert.equal(["someone", "somebody"].includes(q.subject.text), false, q.answer);
+            if (q.subject.text === "I" || q.subject.text === "we") {
+              if (mode === "verbal") {
+                assert.equal(q.subject.text, "we", q.answer);
+                assert.ok(group.has(q.verb!.base), q.answer);
+              } else {
+                assert.equal(form, "yesNoQuestion", q.answer);
+                assert.ok(q.complement!.text === "ready" || /\bbeing\b/.test(q.answer), q.answer);
+              }
+            }
+          }
+          if (mode === "nominal" && q.subject.role === "indefinite" && q.complement!.kind === "adjective") {
+            assert.equal(["someone", "somebody"].includes(q.subject.text), false, q.answer);
+            assert.ok(simple.includes(tense), q.answer);
+          }
+          if (mode === "nominal" && q.subject.role === "indefinite") {
+            assert.equal(["usually", "often", "always"].includes(q.timeSignal ?? ""), false, q.answer);
+          }
+        }
+      }
+  } finally {
+    Math.random = originalRandom;
+  }
+});

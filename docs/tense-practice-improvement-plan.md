@@ -104,6 +104,13 @@ Porsi passive sekitar 29% dari semua soal default.
 
 ## Fase 3: Yes/No question & pemilihan subjek
 
+> **Status: selesai (2026-12-19).**
+> - someone/somebody tidak lagi muncul di kalimat tanya maupun kalimat negatif. Kalimat tanya memakai anyone/anybody.
+> - "I" tidak lagi muncul di pertanyaan verbal maupun WH. Yang tersisa hanya *Am I ready?* dan *Am I/Was I being rude/selfish/noisy/impatient?*
+> - "we" di pertanyaan verbal hanya untuk aktivitas bersama (27 verb). Di pertanyaan nominal hanya *ready* atau *being* dengan sifat negatif.
+> - Subjek indefinite + adjective: someone/somebody dilarang, sisanya hanya di Simple tense dan tanpa usually/often/always.
+> - Hasil dari 20.000 soal default: pertanyaan dengan subjek I turun dari ±428 (I/we) menjadi 6 (I) + 54 (we), dan semuanya berpola wajar.
+
 ### 3.1 someone/somebody di kalimat tanya
 - **Masalah:** *Does somebody always test the software?*
 - **Perbaikan:** di `subjectFitsForm`, someone/somebody tidak dipakai untuk yesNoQuestion dan whQuestion. Pakai anyone/anybody.
