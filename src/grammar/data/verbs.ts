@@ -26,7 +26,7 @@ export const VERBS: Verb[] = [
   v("call", "called", "called", "calling", "calls", { t: 1, object: "a friend", odd: true }),
   v("help", "helped", "helped", "helping", "helps", { t: 1, object: "the children", on: "plural" }),
   v("finish", "finished", "finished", "finishing", "finishes", { t: 1, object: "the project", punctual: true, adultOnly: true }),
-  v("start", "started", "started", "starting", "starts", { t: 1, object: "the car", punctual: true, adultOnly: true }),
+  v("start", "started", "started", "starting", "starts", { noWhat: true, t: 1, object: "the car", punctual: true, adultOnly: true }),
   v("paint", "painted", "painted", "painting", "paints", { t: 1, object: "the house", adultOnly: true }),
   v("repair", "repaired", "repaired", "repairing", "repairs", { t: 1, object: "the road", adultOnly: true }),
   v("build", "built", "built", "building", "builds", { t: 1, object: "a bridge", adultOnly: true }),
@@ -35,7 +35,7 @@ export const VERBS: Verb[] = [
   v("eat", "ate", "eaten", "eating", "eats", { t: 1, object: "breakfast", odd: true, punctual: true }),
   v("drink", "drank", "drunk", "drinking", "drinks", { t: 1, object: "coffee", odd: true, adultOnly: true }),
   v("make", "made", "made", "making", "makes", { t: 1, object: "a cake" }),
-  v("take", "took", "taken", "taking", "takes", { t: 1, object: "the bus", odd: true, punctual: true }),
+  v("take", "took", "taken", "taking", "takes", { noWhat: true, t: 1, object: "the bus", odd: true, punctual: true }),
   v("give", "gave", "given", "giving", "gives", { t: 1, object: "a gift", odd: true, punctual: true }),
   v("buy", "bought", "bought", "buying", "buys", { t: 1, object: "a car", odd: true, punctual: true, adultOnly: true }),
   v("sell", "sold", "sold", "selling", "sells", { t: 1, object: "the books", on: "plural", longTerm: true, adultOnly: true }),
@@ -46,7 +46,7 @@ export const VERBS: Verb[] = [
   v("throw", "threw", "thrown", "throwing", "throws", { t: 1, object: "the ball", punctual: true }),
   v("kick", "kicked", "kicked", "kicking", "kicks", { t: 1, object: "the ball", punctual: true }),
   v("drive", "drove", "driven", "driving", "drives", { t: 1, object: "a truck", longTerm: true, adultOnly: true }),
-  v("ride", "rode", "ridden", "riding", "rides", { t: 1, object: "a bike", odd: true }),
+  v("ride", "rode", "ridden", "riding", "rides", { noWhat: true, t: 1, object: "a bike", odd: true }),
   v("wash", "washed", "washed", "washing", "washes", { t: 1, object: "the dishes", on: "plural" }),
   v("fix", "fixed", "fixed", "fixing", "fixes", { t: 1, object: "the computer", adultOnly: true }),
   v("wear", "wore", "worn", "wearing", "wears", { t: 1, object: "a jacket", odd: true }),
@@ -63,29 +63,29 @@ export const VERBS: Verb[] = [
   v("choose", "chose", "chosen", "choosing", "chooses", { t: 1, object: "a color", odd: true, punctual: true }),
   v("cut", "cut", "cut", "cutting", "cuts", { t: 1, object: "the paper", punctual: true }),
   v("explain", "explained", "explained", "explaining", "explains", { t: 1, object: "the lesson", adultOnly: true }),
-  v("follow", "followed", "followed", "following", "follows", { t: 1, object: "the rules", on: "plural", odd: true, noContinuous: true }),
+  v("follow", "followed", "followed", "following", "follows", { noWhat: true, t: 1, object: "the rules", on: "plural", odd: true, noContinuous: true }),
   v("grow", "grew", "grown", "growing", "grows", { t: 1, object: "vegetables", on: "plural", longTerm: true, broadActivity: true }),
   v("hold", "held", "held", "holding", "holds", { t: 1, object: "the bag", odd: true, punctual: true }),
-  v("keep", "kept", "kept", "keeping", "keeps", { t: 1, object: "a diary", odd: true, longTerm: true, broadActivity: true }),
+  v("keep", "kept", "kept", "keeping", "keeps", { noWhat: true, t: 1, object: "a diary", odd: true, longTerm: true, broadActivity: true }),
   v("learn", "learned", "learned", "learning", "learns", { t: 1, object: "a language", odd: true, longTerm: true, broadActivity: true }),
-  v("leave", "left", "left", "leaving", "leaves", { t: 1, object: "the house", odd: true, punctual: true }),
-  v("lead", "led", "led", "leading", "leads", { t: 1, object: "the team", longTerm: true, adultOnly: true }),
+  v("leave", "left", "left", "leaving", "leaves", { noWhat: true, t: 1, object: "the house", odd: true, punctual: true }),
+  v("lead", "led", "led", "leading", "leads", { noWhat: true, t: 1, object: "the team", longTerm: true, adultOnly: true }),
   v("move", "moved", "moved", "moving", "moves", { t: 1, object: "the furniture", adultOnly: true }),
-  v("pay", "paid", "paid", "paying", "pays", { t: 1, object: "the bill", punctual: true, adultOnly: true }),
+  v("pay", "paid", "paid", "paying", "pays", { noWhat: true, t: 1, object: "the bill", punctual: true, adultOnly: true }),
   v("plan", "planned", "planned", "planning", "plans", { t: 1, object: "the trip" }),
   v("prepare", "prepared", "prepared", "preparing", "prepares", { t: 1, object: "the meal" }),
   v("produce", "produced", "produced", "producing", "produces", { t: 1, object: "goods", on: "plural", longTerm: true, adultOnly: true }),
-  v("protect", "protected", "protected", "protecting", "protects", { t: 1, object: "the environment", odd: true, longTerm: true, broadActivity: true }),
+  v("protect", "protected", "protected", "protecting", "protects", { noWhat: true, t: 1, object: "the environment", odd: true, longTerm: true, broadActivity: true }),
   v("push", "pushed", "pushed", "pushing", "pushes", { t: 1, object: "the cart" }),
   v("pull", "pulled", "pulled", "pulling", "pulls", { t: 1, object: "the rope" }),
-  v("raise", "raised", "raised", "raising", "raises", { t: 1, object: "money", odd: true, longTerm: true, adultOnly: true, broadActivity: true }),
+  v("raise", "raised", "raised", "raising", "raises", { noWhat: true, t: 1, object: "money", odd: true, longTerm: true, adultOnly: true, broadActivity: true }),
   v("return", "returned", "returned", "returning", "returns", { t: 1, object: "the books", on: "plural", punctual: true }),
-  v("save", "saved", "saved", "saving", "saves", { t: 1, object: "money", odd: true, longTerm: true, broadActivity: true }),
+  v("save", "saved", "saved", "saving", "saves", { noWhat: true, t: 1, object: "money", odd: true, longTerm: true, broadActivity: true }),
   v("show", "showed", "shown", "showing", "shows", { t: 1, object: "the results", on: "plural" }),
   v("sign", "signed", "signed", "signing", "signs", { t: 1, object: "the contract", punctual: true, adultOnly: true }),
   v("solve", "solved", "solved", "solving", "solves", { t: 1, object: "the problem" }),
-  v("speak", "spoke", "spoken", "speaking", "speaks", { t: 1, object: "English", odd: true, longTerm: true, broadActivity: true }),
-  v("spend", "spent", "spent", "spending", "spends", { t: 1, object: "the money", odd: true, punctual: true }),
+  v("speak", "spoke", "spoken", "speaking", "speaks", { noWhat: true, t: 1, object: "English", odd: true, longTerm: true, broadActivity: true }),
+  v("spend", "spent", "spent", "spending", "spends", { noWhat: true, t: 1, object: "the money", odd: true, punctual: true }),
   v("develop", "developed", "developed", "developing", "develops", { t: 1, object: "the app", longTerm: true, adultOnly: true }),
   v("test", "tested", "tested", "testing", "tests", { t: 1, object: "the software", longTerm: true, adultOnly: true }),
   v("use", "used", "used", "using", "uses", { t: 1, object: "a computer" }),
@@ -93,8 +93,8 @@ export const VERBS: Verb[] = [
   v("sleep", "slept", "slept", "sleeping", "sleeps", {}),
   v("run", "ran", "run", "running", "runs", { object: "fast" }),
   // have (possession) and do (task) so arrange practice covers has/had/does/did as main verbs
-  v("have", "had", "had", "having", "has", { t: 1, object: "two phones", on: "plural", odd: true, noContinuous: true, stateLike: true }),
-  v("do", "did", "done", "doing", "does", { t: 1, object: "the homework", odd: true }),
+  v("have", "had", "had", "having", "has", { noWhat: true, t: 1, object: "two phones", on: "plural", odd: true, noContinuous: true, stateLike: true }),
+  v("do", "did", "done", "doing", "does", { noWhat: true, t: 1, object: "the homework", odd: true }),
   v("swim", "swam", "swum", "swimming", "swims", { object: "well" }),
   // curated durative & long-term action verbs
   v("practice", "practiced", "practiced", "practicing", "practices", { t: 1, object: "the piano", odd: true, longTerm: true }),
@@ -132,6 +132,8 @@ interface Opt {
   longTerm?: boolean;
   /** adult/workplace activity: excluded for child subjects */
   adultOnly?: boolean;
+  /** fixed verb+object chunk: "What" cannot replace the object */
+  noWhat?: boolean;
   /** possession/state verb kept in general Simple/Perfect drills without action time signals */
   stateLike?: boolean;
   /** broad ongoing habit/initiative that clashes with narrow clock moments or single-day durations */
@@ -162,6 +164,7 @@ function v(
     ...(o.longTerm ? { longTerm: true } : {}),
     ...(o.adultOnly ? { adultOnly: true } : {}),
     ...(o.stateLike ? { stateLike: true } : {}),
+    ...(o.noWhat ? { noWhatObject: true } : {}),
     ...(o.broadActivity ? { broadActivity: true } : {}),
   };
 }

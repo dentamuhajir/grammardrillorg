@@ -11,6 +11,7 @@
     "test": "node tests/run.mjs",
     "test:playbooks": "node tests/run.mjs qa i18n",
     "topics:audit": "node scripts/audit-topic-catalog.mjs",
+    "tense:audit": "node scripts/audit-tense-practice.mjs",
     "article:prompt": "node scripts/add-article.mjs --prompt",
     "article:import": "node scripts/add-article.mjs --import",
     "article:validate": "node scripts/add-article.mjs --validate"

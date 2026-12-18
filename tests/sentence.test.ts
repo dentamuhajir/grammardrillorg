@@ -1848,7 +1848,8 @@ test("Explorer handles imported mid-adverbs, it and passive questions", () => {
   assert.equal(changeExplorerQuestion(initialExplorerQuestion(),{subject:it}).answer,"It works well every day.");
   const passive: Question = {...initialExplorerQuestion(),mode:"passive"};
   const p = changeExplorerQuestion(passive,{form:"whQuestion"});
-  assert.equal(p.answer,"Why is a letter written by Emma every day?");
+  assert.equal(p.answer,"Why is the letter written every day?");
+  assert.equal(p.agentOmitted,true);
   const active = changeExplorerQuestion(p,{mode:"verbal",verb:EXPLORER_VERBS[3]});
   assert.equal(changeExplorerQuestion(active,{mode:"passive"}).verb?.base,"write");
 });
@@ -2987,4 +2988,277 @@ test("new sentence focuses (agreement, participles, ellipsis, collocations) gene
       }
     }
   }
+});
+
+test("Fase 1 passive naturalness: agentless WH, no pronoun agents, definite subjects, both agent forms accepted", () => {
+  const originalRandom = Math.random;
+  let seed = 20261219;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const pronounAgent = /\bby (?:me|you|him|her|us|them)\b/;
+  const simple: Tense[] = ["presentSimple", "pastSimple", "futureSimple"];
+  try {
+    const forms: SentenceForm[] = ["positive", "negative", "yesNoQuestion", "whQuestion"];
+    for (const tense of TENSE_ORDER) for (const form of forms) {
+      const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: [tense], modes: ["passive"], forms: [form], includeRare: true };
+      const blockedWh = form === "whQuestion" && ["futureContinuous", "futurePerfect", "futurePerfectContinuous"].includes(tense);
+      if (blockedWh) { assert.equal(quizCombinations(filter).length, 0, tense); continue; }
+      const cycle = createQuestionCycle(filter);
+      for (let i = 0; i < 60; i++) {
+        const q = cycle();
+        assert.equal(q.mode, "passive");
+        assert.doesNotMatch(q.answer, pronounAgent, `Pronoun agent: ${q.answer}`);
+        assert.doesNotMatch(q.answer, /^(?:(?:Why|When|Where) )?(?:\w+ )?(?:A|An|a|an) /, `Indefinite passive subject: ${q.answer}`);
+        assert.doesNotMatch(q.verb!.object, /^an? /, q.answer);
+        assert.ok(q.activePrompt!.includes(q.verb!.object), `Active prompt keeps the same object: ${q.activePrompt}`);
+        assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+        for (const variant of q.answerVariants ?? []) assert.equal(checkAnswer(q, variant).correct, true, variant);
+        assert.ok(sentenceTranslation(q), q.answer);
+        if (q.agentOmitted) assert.equal(q.answer.includes(`by ${q.subject.objectForm ?? q.subject.text}`), false, q.answer);
+        if (form === "whQuestion") {
+          assert.equal(q.agentOmitted, true, q.answer);
+          assert.equal(["catch", "throw", "kick", "push", "pull", "cut"].includes(q.verb!.base), false, q.answer);
+          if (q.whWord === "When") assert.ok(simple.includes(tense), q.answer);
+          if (q.whWord === "Where") assert.ok([...simple, "presentContinuous", "pastContinuous"].includes(tense), q.answer);
+        }
+        if (q.subject.objectForm) assert.equal(q.agentOmitted, true, q.answer);
+      }
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
+});
+
+test("passive answers accept the agentless and the by-agent version, and the guide explains the choice", () => {
+  const write = VERBS.find(v => v.base === "write")!;
+  const letterVerb = { ...write, object: "the letter" };
+  const emma = SUBJECTS.find(s => s.text === "Emma")!;
+  const she = SUBJECTS.find(s => s.text === "she")!;
+  const passiveSubject = { text: "the letter", person: 3 as const, number: "singular" as const };
+  const withAgent = conjugatePassive("pastSimple", passiveSubject, letterVerb, "positive", { byAgent: "Emma" });
+  const withoutAgent = conjugatePassive("pastSimple", passiveSubject, letterVerb, "positive");
+  const noun: Question = { tense: "pastSimple", mode: "passive", form: "positive", subject: emma, verb: letterVerb,
+    answer: withAgent, answerVariants: [withoutAgent], agentOmitted: false, activePrompt: "Emma wrote the letter" };
+  assert.equal(checkAnswer(noun, "The letter was written by Emma.").correct, true);
+  assert.equal(checkAnswer(noun, "The letter was written.").correct, true);
+  assert.equal(checkAnswer(noun, "The letter was wrote.").correct, false);
+  assert.match(sentenceGuide(noun).formula, /by \+ pelaku/);
+
+  const pronoun: Question = { ...noun, subject: she, answer: withoutAgent, answerVariants: [conjugatePassive("pastSimple", passiveSubject, letterVerb, "positive", { byAgent: "her" })], agentOmitted: true, activePrompt: "She wrote the letter" };
+  assert.equal(checkAnswer(pronoun, "The letter was written.").correct, true);
+  assert.equal(checkAnswer(pronoun, "The letter was written by her.").correct, true);
+  assert.doesNotMatch(sentenceGuide(pronoun).formula, /pelaku/);
+  assert.ok(sentenceGuide(pronoun).reasons.some(r => /kata ganti/.test(r)));
+  assert.equal(sentenceTranslation(pronoun)?.text, "Surat itu ditulis.");
+});
+
+test("Fase 2 WH naturalness: no What for fixed chunks, balanced nominal WH, subject questions with Who", () => {
+  const originalRandom = Math.random;
+  let seed = 7202612;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const behavioral = new Set(["careful", "rude", "noisy", "polite", "nice", "impatient", "patient", "honest", "helpful", "selfish"]);
+  let sawWho = 0;
+  let nominalWh = 0;
+  let nominalWhy = 0;
+  try {
+    for (const tense of TENSE_ORDER) for (const mode of ["verbal", "nominal"] as Mode[]) {
+      const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: [tense], modes: [mode], forms: ["whQuestion"], includeRare: true };
+      if (!quizCombinations(filter).length) continue;
+      const cycle = createQuestionCycle(filter);
+      for (let i = 0; i < 80; i++) {
+        const q = cycle();
+        assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+        assert.ok(sentenceTranslation(q), q.answer);
+        if (["futurePerfect", "futurePerfectContinuous"].includes(tense)) assert.notEqual(q.whWord, "Where", q.answer);
+        if (q.mode === "verbal" && q.whWord === "What") assert.notEqual(q.verb!.noWhatObject, true, q.answer);
+        if (q.subjectQuestion) {
+          sawWho++;
+          assert.equal(q.whWord, "Who");
+          assert.equal(q.subject.entity, "person", q.answer);
+          assert.match(q.answer, /^Who /);
+          assert.doesNotMatch(q.answer, /^Who (?:do|does|did) /, q.answer);
+          assert.equal(q.answer.includes(` ${q.subject.text} `), false, q.answer);
+          if (tense === "presentSimple") assert.ok(q.answer.split(" ").includes(q.verb!.thirdSingular) || q.answer.includes(" has "), q.answer);
+          assert.match(sentenceTranslation(q)!.text, /^Siapa yang /);
+        }
+        if (q.mode === "nominal") {
+          // "Why is he being rude?" is the intended pattern for the being tenses.
+          if (!["presentContinuous", "pastContinuous"].includes(tense)) {
+            nominalWh++;
+            if (q.whWord === "Why") nominalWhy++;
+          }
+          if (q.whWord === "How long") assert.equal(behavioral.has(q.complement!.text), false, q.answer);
+          if (q.whWord === "How") {
+            assert.equal(behavioral.has(q.complement!.text), false, q.answer);
+            assert.ok(q.subject.person === 3 || q.subject.text === "you", q.answer);
+          }
+          if (q.whWord === "Why" && q.complement!.kind === "noun") assert.ok(["presentSimple", "pastSimple", "futureSimple"].includes(tense), q.answer);
+        }
+      }
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
+  assert.ok(sawWho > 20, `Who subject questions appear (${sawWho})`);
+  assert.ok(nominalWhy / nominalWh < 0.55, `Why no longer dominates nominal WH (${nominalWhy}/${nominalWh})`);
+});
+
+test("subject questions keep statement order, explain Who and hint against do-support", () => {
+  const cook = VERBS.find(v => v.base === "cook")!;
+  const parents = SUBJECTS.find(s => s.text === "my parents")!;
+  const q: Question = { tense: "presentSimple", mode: "verbal", form: "whQuestion", subject: parents, verb: cook,
+    whWord: "Who", subjectQuestion: true, timeSignal: "every day", answer: "Who cooks dinner every day?" };
+  assert.equal(checkAnswer(q, "Who cooks dinner every day?").correct, true);
+  const doSupport = checkAnswer(q, "Who do my parents cook dinner every day?");
+  assert.equal(doSupport.correct, false);
+  assert.match(doSupport.hint, /Who.*subjek/);
+  const guide = sentenceGuide(q);
+  assert.match(guide.formula, /^Who \+ V1\+s\/es \+ /);
+  assert.ok(guide.reasons.some(r => /menggantikan subjek/.test(r)));
+  assert.equal(sentenceTranslation(q)?.text, "Siapa yang memasak makan malam setiap hari?");
+});
+
+test("Fase 3 question subjects: anyone not someone, no odd self-questions, indefinite + state limits", () => {
+  const originalRandom = Math.random;
+  let seed = 3202612;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const group = new Set(["plan", "play", "cook", "make", "visit", "wait", "clean", "organize", "invite", "prepare",
+    "move", "paint", "build", "watch", "finish", "eat", "leave", "wash", "train", "practice",
+    "deliver", "sell", "develop", "design", "test", "solve", "take"]);
+  const simple = ["presentSimple", "pastSimple", "futureSimple"];
+  try {
+    for (const tense of TENSE_ORDER) for (const mode of ["verbal", "nominal"] as Mode[])
+      for (const form of ["positive", "negative", "yesNoQuestion", "whQuestion"] as SentenceForm[]) {
+        const filter: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: [tense], modes: [mode], forms: [form] };
+        if (!quizCombinations(filter).length) continue;
+        const cycle = createQuestionCycle(filter);
+        for (let i = 0; i < 60; i++) {
+          const q = cycle();
+          const question = form === "yesNoQuestion" || form === "whQuestion";
+          if (question && !q.subjectQuestion) {
+            assert.equal(["someone", "somebody"].includes(q.subject.text), false, q.answer);
+            if (q.subject.text === "I" || q.subject.text === "we") {
+              if (mode === "verbal") {
+                assert.equal(q.subject.text, "we", q.answer);
+                assert.ok(group.has(q.verb!.base), q.answer);
+              } else {
+                assert.equal(form, "yesNoQuestion", q.answer);
+                assert.ok(q.complement!.text === "ready" || /\bbeing\b/.test(q.answer), q.answer);
+              }
+            }
+          }
+          if (mode === "nominal" && q.subject.role === "indefinite" && q.complement!.kind === "adjective") {
+            assert.equal(["someone", "somebody"].includes(q.subject.text), false, q.answer);
+            assert.ok(simple.includes(tense), q.answer);
+          }
+          if (mode === "nominal" && q.subject.role === "indefinite") {
+            assert.equal(["usually", "often", "always"].includes(q.timeSignal ?? ""), false, q.answer);
+          }
+        }
+      }
+  } finally {
+    Math.random = originalRandom;
+  }
+});
+
+test("Fase 4 meaningful sentences: required time frames, rare device subjects, possession limits, no she-clash", () => {
+  const originalRandom = Math.random;
+  let seed = 4202612;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const thingTenses = ["presentSimple", "pastSimple", "presentContinuous", "pastContinuous", "presentPerfectContinuous"];
+  let verbal = 0;
+  let things = 0;
+  try {
+    const cycle = createQuestionCycle(DEFAULT_MULTI_FILTER);
+    for (let i = 0; i < 6000; i++) {
+      const q = cycle();
+      assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+      const base = q.verb?.base ?? "";
+      if (q.mode === "verbal") {
+        verbal++;
+        if (q.subject.entity === "thing") {
+          things++;
+          assert.ok(thingTenses.includes(q.tense), q.answer);
+          if (q.whWord) assert.ok(["How", "Why", "What"].includes(q.whWord), q.answer);
+          if (q.whWord === "Why") assert.ok(["make", "produce"].includes(base), q.answer);
+          if (q.tense === "presentSimple") assert.ok(q.timeSignal || q.form === "whQuestion", q.answer);
+        }
+        if (q.verb?.stateLike) {
+          assert.ok(["presentSimple", "pastSimple"].includes(q.tense), q.answer);
+          if (q.form === "whQuestion") assert.equal(q.whWord, "Who", q.answer);
+        }
+      }
+      if (q.mode !== "nominal" && q.tense === "presentSimple") {
+        assert.equal(["buy", "build", "paint", "move", "find"].includes(base), false, q.answer);
+        if (q.verb?.punctual && q.form !== "whQuestion") assert.ok(q.timeSignal, `Punctual habit without signal: ${q.answer}`);
+      }
+      if (q.tense === "futurePerfect") {
+        assert.notEqual(q.whWord, "When", q.answer);
+        if (q.whWord !== "How long") assert.ok(q.timeSignal, `Future Perfect without deadline: ${q.answer}`);
+      }
+      if (q.mode === "nominal" && ["presentPerfect", "pastPerfect"].includes(q.tense) && q.whWord !== "How long") {
+        assert.ok(q.timeSignal, `Perfect be-sentence without time frame: ${q.answer}`);
+        if (q.complement!.kind === "noun") assert.match(q.timeSignal!, /^(for|since)/, q.answer);
+      }
+      if (q.mode !== "passive" && /before she (moved|arrived)/.test(q.answer)) {
+        assert.equal(q.subject.person === 3 && q.subject.number === "singular" && q.subject.entity === "person", false, q.answer);
+      }
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
+  assert.ok(things / verbal < 0.06, `Device subjects stay rare (${things}/${verbal})`);
+});
+
+test("Fase 6 material panel and Explorer follow the practice rules", () => {
+  const cook = VERBS.find(v => v.base === "cook")!;
+  const parents = SUBJECTS.find(s => s.text === "my parents")!;
+  const emma = SUBJECTS.find(s => s.text === "Emma")!;
+  const he = SUBJECTS.find(s => s.text === "he")!;
+  const base = initialExplorerQuestion();
+
+  // Passive: definite subject, agent only when useful, agentless WH.
+  const passive = changeExplorerQuestion(base, { mode: "passive", tense: "pastSimple", form: "positive" });
+  assert.equal(passive.answer, "The letter was written by Emma yesterday.");
+  assert.equal(checkAnswer(passive, "The letter was written yesterday.").correct, true);
+  const pronoun = changeExplorerQuestion(passive, { subject: he });
+  assert.equal(pronoun.answer, "The letter was written yesterday.");
+  const passiveWh = changeExplorerQuestion(passive, { form: "whQuestion", tense: "presentPerfect" });
+  assert.doesNotMatch(passiveWh.answer, /\bby Emma\b|\ba letter\b/i, passiveWh.answer);
+  assert.doesNotMatch(sentenceGuide(passiveWh).formula, /pelaku/);
+  const activePair = changeExplorerQuestion(passive, { mode: "verbal", timeSignal: passive.timeSignal });
+  assert.match(activePair.answer, /the letter/);
+  assert.equal(activePair.agentOmitted, undefined);
+
+  // Nominal Perfect examples carry a real time frame.
+  const perfect = changeExplorerQuestion(base, { mode: "nominal", tense: "presentPerfect" });
+  assert.equal(perfect.answer, "Emma has been tired since Monday.");
+
+  // A Who question opened in the Explorer keeps statement order; any change returns to inverted WH.
+  const who: Question = { tense: "presentSimple", mode: "verbal", form: "whQuestion", subject: parents, verb: cook,
+    whWord: "Who", subjectQuestion: true, timeSignal: "every day", answer: "Who cooks dinner every day?" };
+  assert.equal(initialExplorerQuestion(who).answer, "Who cooks dinner every day?");
+  const changed = changeExplorerQuestion(initialExplorerQuestion(who), { tense: "pastSimple" });
+  assert.equal(changed.subjectQuestion, undefined);
+  assert.notEqual(changed.whWord, "Who");
+
+  // The material panel mirrors the question: Who note + Who formula; passive note says the agent is optional.
+  const whoHtml = renderToStaticMarkup(createElement(SentenceMaterial, { question: { ...who, subject: emma }, solved: false, attempted: false, onExplore() {} }));
+  assert.match(whoHtml, /Who \+ V1\+s\/es/);
+  assert.match(whoHtml, /tanpa do\/does\/did/);
+  assert.match(whoHtml, /Who writes a letter every day\?/);
+  const passiveHtml = renderToStaticMarkup(createElement(SentenceMaterial, { question: passiveWh, solved: false, attempted: false, onExplore() {} }));
+  assert.match(passiveHtml, /hanya ditulis jika pelakunya informasi penting/);
+  assert.doesNotMatch(passiveHtml.match(/sentence-formula">([^<]*)</)![1], /pelaku/);
 });

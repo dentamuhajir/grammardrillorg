@@ -28,6 +28,15 @@ export function buildHint(q: Question, diff: DiffToken[], locale: Locale = "id")
       ? "Use “yet” at the end of negatives and questions; “already” is mainly used in positive sentences."
       : "Gunakan “yet” di akhir kalimat negatif atau tanya; “already” umumnya dipakai pada kalimat positif.";
   }
+  if (q.subjectQuestion) {
+    const subjectWords = new Set(normalize(q.subject.text).split(" "));
+    const typedWords = issues.map(d => d.user).filter((word): word is string => Boolean(word));
+    if (typedWords.some(word => ["do", "does", "did"].includes(word) || subjectWords.has(word))) {
+      return en
+        ? `“Who” is the subject here. Do not add do/does/did or “${q.subject.text}”: keep statement order, e.g. “Who ${q.answer.split(" ").slice(1).join(" ")}”`
+        : `“Who” sudah menjadi subjek. Jangan tambahkan do/does/did atau “${q.subject.text}”; pakai susunan kalimat positif, misalnya “Who ${q.answer.split(" ").slice(1).join(" ")}”`;
+    }
+  }
   const roles = sentenceGuide(q, "id").parts.flatMap(part => tokenize(normalize(part.text)).map(() => part.role));
   const role = issue.correctIndex === undefined ? "" : roles[issue.correctIndex];
   if (q.reasonClause && role === "Klausa alasan") {

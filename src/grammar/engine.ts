@@ -93,15 +93,18 @@ function render(
   form: SentenceForm,
   wh: WhWord | undefined,
   p: RenderParts,
+  /** Statement word order with "?" — subject questions ("Who cooks dinner?"). */
+  statementQuestion = false,
 ): string {
+  const end = statementQuestion ? "?" : ".";
   switch (form) {
     case "positive": {
-      if (!p.mid) return build([subject, p.positiveCluster, p.tail], ".");
+      if (!p.mid) return build([subject, p.positiveCluster, p.tail], end);
       if (p.midBeforeCluster) {
-        return build([subject, p.mid, p.positiveCluster, p.tail], ".");
+        return build([subject, p.mid, p.positiveCluster, p.tail], end);
       }
       const [first, rest] = splitFirst(p.positiveCluster);
-      return build([subject, first, p.mid, rest, p.tail], ".");
+      return build([subject, first, p.mid, rest, p.tail], end);
     }
     case "negative":
       return build([subject, p.aux, "not", p.mid, p.afterAux, p.tail], ".");
@@ -256,6 +259,36 @@ export function conjugateVerbal(
   const midBeforeCluster =
     form === "positive" && (tense === "presentSimple" || tense === "pastSimple");
   return render(s.text, form, opts.wh, { ...c, tail, mid: opts.mid, midBeforeCluster });
+}
+
+/** Passive subjects take "the": "The letter was written", not "A letter was written". */
+export function definiteObjectVerb(verb: Verb): Verb {
+  return /^an? /.test(verb.object) ? { ...verb, object: verb.object.replace(/^an? /, "the ") } : verb;
+}
+
+/**
+ * Passive agent rule shared by Practice and the Explorer: native passive drops
+ * the doer when it is a pronoun ("by me" adds nothing) and in WH questions,
+ * which ask about the action ("When was the bridge built?").
+ */
+export function passiveOmitsAgent(form: SentenceForm, agent: Subject): boolean {
+  return form === "whQuestion" || Boolean(agent.objectForm);
+}
+
+/**
+ * Subject question: "Who" replaces the subject, so the clause keeps statement
+ * order, needs no do/does/did, and the verb is third-person singular:
+ * "Who usually cooks dinner?" / "Who has finished the project?"
+ */
+export function conjugateSubjectQuestion(
+  tense: Tense,
+  verb: Verb,
+  opts: TimeOpts = {},
+): string {
+  const c = verbalClusters(tense, { person: 3, number: "singular" }, verb);
+  const tail = [verb.object, opts.tail].filter(Boolean).join(" ");
+  const midBeforeCluster = tense === "presentSimple" || tense === "pastSimple";
+  return render("Who", "positive", undefined, { ...c, tail, mid: opts.mid, midBeforeCluster }, true);
 }
 
 export function conjugateNominal(

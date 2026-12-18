@@ -87,6 +87,11 @@ export interface Verb {
   adultOnly?: boolean;
   /** Possession/state verbs kept in general Simple/Perfect practice without action time signals or Where/When WH. */
   stateLike?: boolean;
+  /**
+   * The object is a fixed chunk with the verb (keep a diary, take the bus, speak English),
+   * so "What" cannot replace it ("What does James keep?" asks about nothing).
+   */
+  noWhatObject?: boolean;
   /** Broad ongoing habits/initiatives (save money, keep a diary) that clash with narrow clock moments or single-day durations. */
   broadActivity?: boolean;
 }
@@ -109,7 +114,7 @@ export interface Complement {
   behavioral?: boolean;
 }
 
-export type WhWord = "What" | "Where" | "When" | "Why" | "How" | "How long";
+export type WhWord = "What" | "Where" | "When" | "Why" | "How" | "How long" | "Who";
 
 export interface ClauseCues {
   /** Ordered meaningful phrases for constructions with embedded activities. */
@@ -182,8 +187,21 @@ export interface Question {
    * so the learner practices the active -> passive transformation.
    */
   activePrompt?: string;
+  /**
+   * Passive only: the answer leaves out the "by ..." agent. Used for pronoun
+   * agents (by me/him/them adds nothing) and for WH questions, where native
+   * speakers ask about the action, not the doer.
+   */
+  agentOmitted?: boolean;
+  /** Other complete sentences also accepted as correct (e.g. passive with/without the agent). */
+  answerVariants?: string[];
   /** True for grammatically valid but rarely-used forms (hidden from "All"). */
   rare?: boolean;
+  /**
+   * Verbal WH only: a subject question ("Who cooks dinner?"). "Who" replaces the
+   * subject, so there is no do/does/did and no inversion; the verb is 3rd singular.
+   */
+  subjectQuestion?: boolean;
   /** Source topic focus when generated inside Mixed Build Sentences. */
   mixedFocus?: string;
   combinedPatterns?: [string, string];

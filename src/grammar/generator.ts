@@ -29,6 +29,9 @@ import { DURATIVE_VERBS, DYNAMIC_VERBS, MANNER_ADVERBS, PASSIVE_VERBS, STATIVE_V
 import {
   conjugateNominal,
   conjugatePassive,
+  conjugateSubjectQuestion,
+  definiteObjectVerb,
+  passiveOmitsAgent,
   conjugateVerbal,
   type TimeOpts,
 } from "./engine";
@@ -248,7 +251,9 @@ export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
     if (mode === "nominal" && (isPerfectContinuous(tense) || tense === "futureContinuous")) return [];
     if (filter.focus === "relativeClause" && filter.focusPattern === "which" && mode === "nominal" && isContinuous(tense)) return [];
     if (mode === "passive" && isRarePassive(tense) && !filter.includeRare) return [];
-    return filter.forms.map(form => ({tense, mode, form}));
+    return filter.forms
+      .filter(form => filter.focus || !(mode === "passive" && form === "whQuestion" && PASSIVE_NO_WH_TENSES.includes(tense)))
+      .map(form => ({tense, mode, form}));
   }));
 }
 
@@ -437,6 +442,7 @@ const NO_WHEN_TENSES: Tense[] = [
   "presentPerfectContinuous",
   "pastPerfect",
   "pastPerfectContinuous",
+  "futurePerfect", // "When will she have finished?" -> the deadline is the point ("by Friday")
   "futurePerfectContinuous",
 ];
 
@@ -545,7 +551,8 @@ function excludeTimeForVerb(verb: Verb, subject: Subject): (signal: TimeSignal) 
     const t = signal.text;
     if ((subject.entity === "animal" || subject.entity === "thing") && HUMAN_SCHEDULE_SIGNALS.has(t)) return true;
     if (t === "when I called" && (subject.text === "I" || verb.base === "call")) return true;
-    if (t === "before she arrived" && subject.text === "she") return true;
+    // "Emma had left before she arrived" — is "she" Emma? Avoid with singular third-person people.
+    if (t === "before she arrived" && isSingularThirdPerson(subject)) return true;
     if (t === "before the bus arrived" && verb.object.includes("the bus")) return true;
     if (verb.base === "eat" && /p\.m\./.test(t)) return true;
     if (verb.base === "cook" && (t === "all morning" || t === "since 7 a.m.")) return true;
@@ -557,13 +564,20 @@ function excludeTimeForVerb(verb: Verb, subject: Subject): (signal: TimeSignal) 
   };
 }
 
+function isSingularThirdPerson(subject: Subject): boolean {
+  return subject.entity === "person" && subject.person === 3 && subject.number === "singular";
+}
+
 function excludeTimeForNominal(comp: Complement, subject: Subject): (signal: TimeSignal) => boolean {
   return (signal) => {
     const t = signal.text;
+    if (t === "before she moved" && isSingularThirdPerson(subject)) return true;
     if (comp.text === "ready" && (signal.duration || t === "lately" || t === "recently")) return true;
     if (comp.text === "hungry" && (t === "last week" || t === "two days ago" || t === "next week")) return true;
     if (comp.text === "nervous" && t === "next week") return true;
     if (subject.text === "it" && signal.pos === "mid") return true;
+    // "Is anybody usually confident?" / "Everyone is often happy" — no frequency adverbs.
+    if (subject.role === "indefinite" && signal.pos === "mid") return true;
     return false;
   };
 }
@@ -597,21 +611,21 @@ interface PickedTime {
 /** Non-stative verbs for Simple & Perfect tenses (includes punctual verbs like "find"). */
 const ACTION_VERBS = VERBS.filter((verb) => !verb.stative);
 
-/** Passive objects where "Where was ...?" sounds unnatural compared to Why/When. */
-const PASSIVE_NO_WHERE_OBJECTS = new Set([
-  "the question",
-  "a question",
-  "the problem",
-  "the bill",
-  "the game",
-  "the rules",
-  "the results",
-  "money",
-  "the money",
-  "the environment",
-  "a color",
-  "the store",
+/**
+ * Passive WH words follow how native speakers ask about an action whose doer
+ * is left out: "When was the bridge built?", "Where are the packages delivered?".
+ * - Where: only for verbs whose result has a natural place (built, grown, sold),
+ *   in Simple and Continuous tenses.
+ * - When: only Simple tenses (Perfect excludes When; continuous When is odd).
+ * - Future Continuous / Future Perfect (Continuous) passive questions are not drilled.
+ */
+const PASSIVE_WHERE_VERBS = new Set([
+  "build", "cook", "prepare", "make", "sell", "grow", "produce", "write", "draw",
+  "deliver", "sign", "test", "develop", "design", "teach", "repair", "carry",
 ]);
+/** Quick physical actions: "Why was the ball caught?" / "When was the cart pushed?" ask about nothing. */
+const PASSIVE_NO_WH_VERBS = new Set(["catch", "throw", "kick", "push", "pull", "cut"]);
+export const PASSIVE_NO_WH_TENSES: readonly Tense[] = ["futureContinuous", "futurePerfect", "futurePerfectContinuous"];
 
 function pickTime(
   list: TimeSignal[],
@@ -620,6 +634,8 @@ function pickTime(
   opts: {
     requireDuration?: boolean;
     requireLongTerm?: boolean;
+    /** Always add a signal when one fits (the sentence is empty without it). */
+    always?: boolean;
     chance?: number;
     noMid?: boolean;
     allowLongTerm?: boolean;
@@ -645,7 +661,7 @@ function pickTime(
     if (!pool.length) return none;
   } else {
     if (!pool.length) return none;
-    if (Math.random() >= (opts.chance ?? 0.55)) return none;
+    if (!opts.always && Math.random() >= (opts.chance ?? 0.55)) return none;
   }
 
   const signal = pick(pool);
@@ -660,16 +676,38 @@ function pickTime(
 interface WhChoice {
   wh: WhWord;
   dropObject?: boolean;
+  /** "Who" replaces the subject: "Who cooks dinner?" */
+  subjectQuestion?: boolean;
+}
+
+/** Pick from [value, weight] pairs. */
+function weightedPick<T>(options: Array<[T, number]>): T {
+  const total = options.reduce((sum, [, weight]) => sum + weight, 0);
+  let roll = Math.random() * total;
+  for (const [value, weight] of options) {
+    roll -= weight;
+    if (roll < 0) return value;
+  }
+  return options[options.length - 1][0];
 }
 
 function whForVerbal(tense: Tense, verb: Verb, subject: Subject): WhChoice {
+  // Devices: ask how it works ("How is the computer running?"), why something is wrong
+  // ("Why is the phone making a noise?"), or what it shows ("What is it showing?").
+  if (subject.entity === "thing") {
+    if (MANNER_ADVERBS.has(verb.object)) return { wh: "How", dropObject: true };
+    return verb.base === "show" ? { wh: "What" } : { wh: "Why" };
+  }
+  // Possession: "Who has two phones?" — not "Why does she have two phones?"
+  if (verb.stateLike && subject.entity === "person") return { wh: "Who", subjectQuestion: true };
   const options: WhChoice[] = [{ wh: "Why" }];
   const stateVerb = Boolean(verb.stative || verb.stateLike);
   if (!NO_WHEN_TENSES.includes(tense) && !stateVerb) options.push({ wh: "When" });
-  if (!MANNER_ADVERBS.has(verb.object) && !stateVerb && subject.entity !== "thing") options.push({ wh: "Where" });
+  if (!MANNER_ADVERBS.has(verb.object) && !stateVerb && !FUTURE_PERFECTS.includes(tense)) options.push({ wh: "Where" });
   if (
     verb.transitive &&
     verb.object &&
+    !verb.noWhatObject &&
     !PERSON_OBJECTS.has(verb.object) &&
     !(verb.base === "make" && verb.object === "a noise")
   ) {
@@ -679,25 +717,48 @@ function whForVerbal(tense: Tense, verb: Verb, subject: Subject): WhChoice {
     options.push({ wh: "How", dropObject: true }); // replaces "fast/well/hard"
   }
   if (isPerfectContinuous(tense)) options.push({ wh: "How long" });
+  // Subject question: only people are asked about with "Who".
+  if (subject.entity === "person") options.push({ wh: "Who", subjectQuestion: true });
   return pick(options);
 }
+
+/** "Where will she have been by Friday?" sounds unnatural. */
+const FUTURE_PERFECTS: Tense[] = ["futurePerfect", "futurePerfectContinuous"];
+
+/** Lasting states whose duration is worth asking about ("How long has she been sick?"). */
+const HOW_LONG_STATES = new Set(["busy", "sick", "tired"]);
 
 function whForNominal(tense: Tense, comp: Complement, being: boolean, subject: Subject): WhWord {
   // PDF pattern for temporary behavior: "Why is he being so rude?"
   if (being) return "Why";
-  const options: WhWord[] = ["Why"];
-  if (!NO_WHEN_TENSES.includes(tense) && (comp.kind === "adverb" || comp.text === "ready")) options.push("When");
-  if (comp.kind === "noun" && SIMPLE_TENSES.includes(tense) && subject.role !== "child" && subject.text !== "I") options.push("What"); // What is she?
-  if (comp.kind === "adverb") options.push("Where"); // Where is he?
-  if (comp.kind === "adjective" && (SIMPLE_TENSES.includes(tense) || tense === "presentPerfect") && subject.entity === "person" && subject.text !== "I") options.push("How"); // How is she?
-  if (PERFECT_TENSES.includes(tense)) options.push("How long"); // How long has she been sick?
-  return pick(options);
+  const simple = SIMPLE_TENSES.includes(tense);
+  const behavioral = comp.kind === "adjective" && Boolean(comp.behavioral);
+  const options: Array<[WhWord, number]> = [];
+  // "Why is she a teacher?" is possible but odd: rare, and only in Simple tenses.
+  if (comp.kind !== "noun") options.push(["Why", 2]);
+  else if (simple) options.push(["Why", 1]);
+  if (!NO_WHEN_TENSES.includes(tense) && (comp.kind === "adverb" || comp.text === "ready")) options.push(["When", 2]);
+  if (comp.kind === "noun" && simple && subject.role !== "child" && subject.text !== "I") options.push(["What", 3]); // What is she?
+  if (comp.kind === "adverb" && !FUTURE_PERFECTS.includes(tense)) options.push(["Where", 3]); // Where is he?
+  // "How is she?" asks about a state (tired, happy), not behaviour, and not about "we".
+  if (comp.kind === "adjective" && !behavioral && (simple || tense === "presentPerfect") &&
+      subject.entity === "person" && (subject.person === 3 || subject.text === "you")) {
+    options.push(["How", 2]);
+  }
+  // How long: roles, places and lasting states — never behaviour ("How long has he been careful?").
+  if (PERFECT_TENSES.includes(tense) && (comp.kind === "noun" || comp.kind === "adverb" || HOW_LONG_STATES.has(comp.text))) {
+    options.push(["How long", 3]);
+  }
+  return options.length ? weightedPick(options) : "Why";
 }
 
 function whForPassive(tense: Tense, verb: Verb): WhWord {
   const options: WhWord[] = ["Why"];
-  if (!PASSIVE_NO_WHERE_OBJECTS.has(verb.object)) options.push("Where");
-  if (!NO_WHEN_TENSES.includes(tense)) options.push("When");
+  const simple = SIMPLE_TENSES.includes(tense);
+  if (simple) options.push("When");
+  if ((simple || tense === "presentContinuous" || tense === "pastContinuous") && PASSIVE_WHERE_VERBS.has(verb.base)) {
+    options.push("Where");
+  }
   return pick(options);
 }
 
@@ -706,14 +767,35 @@ function whForPassive(tense: Tense, verb: Verb): WhWord {
 /** Match the subject to the verb: no "the dog develops the app", no "the children help the children". */
 export function subjectFitsForm(subject: Subject, form: SentenceForm): boolean {
   if (subject.text === "anyone" || subject.text === "anybody") return form === "yesNoQuestion";
+  // Questions use anyone/anybody: "Does anybody test the software?", not "Does somebody …?"
+  if ((subject.text === "someone" || subject.text === "somebody") && form !== "positive") return false;
   if (subject.text === "nobody" || subject.text === "no one") return form === "positive";
   if (subject.role === "indefinite" && form === "negative") return false;
+  return true;
+}
+
+/** Shared activities a speaker naturally asks about with "we" ("Are we cooking dinner?"). */
+const GROUP_ACTIVITY_VERBS = new Set([
+  "plan", "play", "cook", "make", "visit", "wait", "clean", "organize", "invite", "prepare",
+  "move", "paint", "build", "watch", "finish", "eat", "leave", "wash", "train", "practice",
+  "deliver", "sell", "develop", "design", "test", "solve", "take",
+]);
+
+/**
+ * Asking about yourself is odd ("Have I opened the door yet?", "Why will I move
+ * the furniture?"), and "we" only fits shared activities.
+ */
+function selfQuestionFits(subject: Subject, verb: Verb, form: SentenceForm): boolean {
+  if (form !== "yesNoQuestion" && form !== "whQuestion") return true;
+  if (subject.text === "I") return false;
+  if (subject.text === "we") return GROUP_ACTIVITY_VERBS.has(verb.base);
   return true;
 }
 
 function pickSubjectFor(verb: Verb, form: SentenceForm, noChild = false): Subject {
   const pool = SUBJECTS.filter((s) => {
     if (!subjectFitsForm(s, form)) return false;
+    if (!selfQuestionFits(s, verb, form)) return false;
     if (s.text === verb.object) return false;
     if (s.role === "indefinite" && form === "whQuestion") return false;
     if ((s.text === "everyone" || s.text === "everybody") && SINGULAR_EVENT_VERBS.has(verb.base)) return false;
@@ -744,9 +826,16 @@ function pickSubjectForComplement(comp: Complement, being: boolean, form: Senten
       if (hasPlaceModifier(s)) return false;
       if (comp.text === "in the office" && (s.role === "child" || s.role === "student")) return false;
     }
-    if (s.text === "I") {
+    // Self-questions only where they are natural: "Am I ready?", "Are we being too noisy?"
+    if (s.text === "I" || s.text === "we") {
       if (form === "yesNoQuestion" && !being && comp.text !== "ready") return false;
-      if (form === "whQuestion" && !being && comp.kind !== "adjective") return false;
+      if (form === "yesNoQuestion" && being && !NEGATIVE_BEHAVIORAL.has(comp.text)) return false; // Am I being rude?
+      if (form === "whQuestion") return false;
+    }
+    if (s.role === "indefinite" && comp.kind === "adjective") {
+      // "Somebody is nervous" / "Has anyone been selfish for three days?" read oddly.
+      if (s.text === "someone" || s.text === "somebody") return false;
+      if (!SIMPLE_TENSES.includes(tense)) return false;
     }
     if (s.entity === "person") return true;
     if (being) return s.entity === "animal" && comp.text === "noisy"; // the dog is being noisy
@@ -773,6 +862,31 @@ function complementsForNominal(tense: Tense, being: boolean): Complement[] {
 
 // ---------- builders per mode ----------
 
+/** Tenses where device subjects read naturally ("It worked well yesterday", "The phone is producing heat"). */
+const THING_TENSES: Tense[] = ["presentSimple", "pastSimple", "presentContinuous", "pastContinuous", "presentPerfectContinuous"];
+
+/** One-off tasks with no natural routine signal: "Emma finds the keys." has no habit meaning. */
+const NO_PRESENT_SIMPLE_VERBS = new Set(["buy", "build", "paint", "move", "find"]);
+
+function verbFitsTense(verb: Verb, tense: Tense): boolean {
+  if (tense === "presentSimple" && NO_PRESENT_SIMPLE_VERBS.has(verb.base)) return false;
+  // Possession ("have two phones") stays in Present/Past Simple.
+  if (verb.stateLike && tense !== "presentSimple" && tense !== "pastSimple") return false;
+  return true;
+}
+
+/**
+ * Sentences that mean nothing without a time signal:
+ * - Present Simple with a one-off/punctual action needs a habit ("Emma often opens the door").
+ * - Present Simple with a device needs one too ("The computer usually makes a noise").
+ * - Future Perfect needs its deadline ("by 9 p.m.").
+ */
+function needsTimeSignal(tense: Tense, verb: Verb, thing: boolean): boolean {
+  if (tense === "futurePerfect") return true;
+  if (tense === "presentSimple") return thing || Boolean(verb.punctual) || NO_DAILY_ROUTINE_VERBS.has(verb.base);
+  return false;
+}
+
 function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Question {
   const pool = isPerfectContinuous(tense)
     ? DURATIVE_VERBS.filter((v) => !MANNER_NO_PERF.has(v.base) && !(tense === "pastPerfectContinuous" && v.broadActivity))
@@ -783,8 +897,10 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
         : allowStative
           ? VERBS
           : ACTION_VERBS;
-  const useThing = Math.random() < 0.2;
-  const verb = pick(useThing ? THING_ACTIONS : pool);
+  // Device subjects ("The computer is making a noise") are kept rare and limited to
+  // tenses where they read naturally.
+  const useThing = THING_TENSES.includes(tense) && Math.random() < 0.07;
+  const verb = pick(useThing ? THING_ACTIONS : pool.filter((v) => verbFitsTense(v, tense)));
   let subject: Subject;
   if (useThing) {
     subject = Math.random() < 0.5 ? IT_SUBJECT : pick(DEVICE_SUBJECTS);
@@ -802,14 +918,17 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
         requireDuration: isPerfectContinuous(tense),
         requireLongTerm: isPerfectContinuous(tense) && Boolean(verb.broadActivity),
         allowLongTerm: !useThing && Boolean(verb.longTerm) && !(tense === "futurePerfectContinuous" && subject.role === "child"),
+        always: needsTimeSignal(tense, verb, useThing),
         exclude: excludeTimeForVerb(verb, subject),
       });
 
-  const answer = conjugateVerbal(tense, subject, verb, form, {
-    wh,
-    dropObject: choice?.dropObject,
-    ...time.opts,
-  });
+  const answer = choice?.subjectQuestion
+    ? conjugateSubjectQuestion(tense, verb, time.opts)
+    : conjugateVerbal(tense, subject, verb, form, {
+        wh,
+        dropObject: choice?.dropObject,
+        ...time.opts,
+      });
   return {
     tense,
     mode: "verbal",
@@ -819,6 +938,7 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
     whWord: wh,
     timeSignal: time.signal?.text,
     answer,
+    ...(choice?.subjectQuestion ? { subjectQuestion: true } : {}),
   };
 }
 
@@ -832,8 +952,13 @@ function buildNominal(tense: Tense, form: SentenceForm): Question {
   // When What/Where/How replaces the complement, a mid adverb would end the
   // sentence ("How are you often?"), so only end-position signals are used.
   const replacesComp = wh === "What" || wh === "Where" || wh === "How";
+  // Perfect be-sentences need a time frame: "Emma has been a teacher" says little,
+  // "Emma has been a teacher since 2015" says something. Future Perfect needs "by …".
+  const perfect = PERFECT_TENSES.includes(tense);
   const time = pickTime(comp.kind === "noun" ? signals.role : signals.state, form, wh, {
     noMid: replacesComp,
+    requireDuration: perfect && tense !== "futurePerfect" && comp.kind === "noun",
+    always: perfect,
     exclude: excludeTimeForNominal(comp, subject),
   });
 
@@ -860,8 +985,10 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     ? PASSIVE_VERBS.filter((item) => !item.punctual && !item.noContinuous && !(tense === "pastPerfectContinuous" && item.broadActivity))
     : isContinuous(tense)
       ? PASSIVE_VERBS.filter((item) => !item.noContinuous && !item.broadActivity)
-      : PASSIVE_VERBS;
-  const verb = pick(passivePool);
+      : PASSIVE_VERBS.filter((item) => tense !== "presentSimple" || !NO_PRESENT_SIMPLE_VERBS.has(item.base));
+  const verb = definiteObjectVerb(pick(form === "whQuestion"
+    ? passivePool.filter((item) => !PASSIVE_NO_WH_VERBS.has(item.base))
+    : passivePool));
   // Active doer (agent) is a person; passive subject is the verb's object.
   // Avoid the agent coinciding with the object (children helped by children),
   // child/student agents doing adult-only verbs, or mismatched professions/locations.
@@ -882,10 +1009,15 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     number: verb.objectNumber,
   };
   const wh = form === "whQuestion" ? whForPassive(tense, verb) : undefined;
+  // Native passive usually drops the doer. Pronoun agents ("by me", "by them")
+  // add nothing, and WH questions ask about the action, not who did it.
+  const agentOmitted = passiveOmitsAgent(form, agent);
   const time = pickTime(TIME_SIGNALS[tense].action, form, wh, {
     requireDuration: isPerfectContinuous(tense),
     requireLongTerm: isPerfectContinuous(tense) && Boolean(verb.broadActivity),
     allowLongTerm: Boolean(verb.longTerm) && !(tense === "futurePerfectContinuous" && agent.role === "child"),
+    // A bare agentless present-simple statement ("The room is cleaned.") needs a routine signal.
+    always: needsTimeSignal(tense, verb, false) || (agentOmitted && tense === "presentSimple" && form !== "whQuestion"),
     exclude: excludeTimeForVerb(verb, agent),
   });
 
@@ -895,11 +1027,8 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
 
   // Name the doer with its object pronoun (by him) or noun text (by the teacher).
   const byAgent = agent.objectForm ?? agent.text;
-  const answer = conjugatePassive(tense, passiveSubject, verb, form, {
-    wh,
-    byAgent,
-    ...time.opts,
-  });
+  const withAgent = conjugatePassive(tense, passiveSubject, verb, form, { wh, byAgent, ...time.opts });
+  const withoutAgent = conjugatePassive(tense, passiveSubject, verb, form, { wh, ...time.opts });
 
   return {
     tense,
@@ -909,7 +1038,10 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     verb,
     whWord: wh,
     timeSignal: time.signal?.text,
-    answer,
+    answer: agentOmitted ? withoutAgent : withAgent,
+    // Both are grammatical: the textbook "by + agent" and the natural agentless form.
+    answerVariants: [agentOmitted ? withAgent : withoutAgent],
+    agentOmitted,
     activePrompt,
     rare: isRarePassive(tense),
   };

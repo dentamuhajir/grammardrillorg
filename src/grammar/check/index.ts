@@ -57,6 +57,10 @@ function focusedDiagnosticHint(q: Question, diff: DiffToken[], locale: Locale = 
 export function checkAnswer(q: Question, raw: string, locale: Locale = "id"): CheckResult {
   const canonical = checkReference(q, raw, locale);
   if (canonical.empty || canonical.correct) return canonical;
+  for (const answer of q.answerVariants ?? []) {
+    const result = checkReference({ ...q, answer }, raw, locale);
+    if (result.correct) return result;
+  }
   if (q.focused) {
     let closest = canonical;
     for (const answer of q.focused.alternatives) {

@@ -1,7 +1,7 @@
 import { SUBJECTS } from "./data/subjects";
 import { VERBS, MANNER_ADVERBS } from "./data/verbs";
 import { TIME_SIGNALS } from "./data/timeSignals";
-import { conjugateNominal, conjugatePassive, conjugateVerbal } from "./engine";
+import { conjugateNominal, conjugatePassive, conjugateSubjectQuestion, conjugateVerbal, definiteObjectVerb, passiveOmitsAgent } from "./engine";
 import { effectiveTense } from "./explanations";
 import { isContinuous, isPerfectContinuous, isRarePassive } from "./labels";
 import type { Complement, Question, Tense, Verb, WhWord } from "./types";
@@ -37,6 +37,12 @@ const DEFAULT_TIMES: Record<Tense, string> = {
   futurePerfectContinuous: "for two hours by 8 p.m. tomorrow",
 };
 
+/** [state, role] defaults for nominal Perfect tenses. */
+const NOMINAL_PERFECT_TIMES: Partial<Record<Tense, [string, string]>> = {
+  // "Emma has been tired today" is odd; past/future perfect defaults are already anchors.
+  presentPerfect: ["since Monday", "since 2015"],
+};
+
 export function explorerTimeOptions(q: Question): string[] {
   const group = TIME_SIGNALS[q.tense];
   const base = q.mode !== "nominal" ? group.action
@@ -46,7 +52,9 @@ export function explorerTimeOptions(q: Question): string[] {
   const texts = valid.map(item => item.text);
   const defaultTime = q.mode === "nominal" && q.complement?.behavioral && isContinuous(q.tense)
     ? (q.tense === "presentContinuous" ? "right now" : "at 8 p.m. yesterday")
-    : DEFAULT_TIMES[q.tense];
+    : q.mode === "nominal" && NOMINAL_PERFECT_TIMES[q.tense]
+      ? NOMINAL_PERFECT_TIMES[q.tense]![q.complement?.kind === "noun" ? 1 : 0]
+      : DEFAULT_TIMES[q.tense];
   const result: string[] = [];
   if (defaultTime && !(q.whWord === "When") && !(q.whWord === "How long" && !defaultTime.includes("by ") && !defaultTime.includes("before ") && !defaultTime.includes("when "))) {
     const knownDefault = Object.values(group).flat().find(item => item.text === defaultTime);
@@ -90,13 +98,26 @@ export function explorerWh(q: Question): WhWord {
   return "Why";
 }
 
-export function buildExplorerQuestion(input: Question): Question {
+/**
+ * `fromSource`: a question opened from Practice keeps its own passive choices
+ * (subject article, agent), so the Explorer reproduces it exactly.
+ */
+export function buildExplorerQuestion(input: Question, fromSource = false): Question {
   const q = { ...input };
   const signal = Object.values(TIME_SIGNALS[q.tense]).flat().find(item => item.text === q.timeSignal);
-  if (q.form !== "whQuestion") q.whWord = undefined;
+  // Subject questions ("Who cooks dinner?") are kept for verbal WH about a person; otherwise dropped.
+  const subjectQuestion = Boolean(q.subjectQuestion) && q.mode === "verbal" && q.form === "whQuestion"
+    && q.subject.entity === "person";
+  if (q.subjectQuestion && !subjectQuestion) delete q.subjectQuestion;
+  if (q.form !== "whQuestion" || (q.whWord === "Who" && !subjectQuestion)) q.whWord = undefined;
+  if (subjectQuestion) q.whWord = "Who";
   if (q.form === "whQuestion") q.whWord ??= explorerWh(q);
   if (q.whWord === "When" || q.whWord === "How long" && !signal?.anchor
       || signal?.forms && !signal.forms.includes(q.form)) q.timeSignal = undefined;
+  if (q.mode !== "passive") {
+    delete q.agentOmitted;
+    delete q.answerVariants;
+  }
   const opts = {
     wh: q.whWord,
     mid: signal?.pos === "mid" ? q.timeSignal : undefined,
@@ -107,9 +128,17 @@ export function buildExplorerQuestion(input: Question): Question {
       ...opts, being: isContinuous(q.tense),
     });
   } else if (q.mode === "passive") {
-    q.answer = conjugatePassive(q.tense, {
-      text: q.verb!.object, person: 3, number: q.verb!.objectNumber,
-    }, q.verb!, q.form, { ...opts, byAgent: q.subject.objectForm ?? q.subject.text });
+    // Same rules as Practice: "the" subject, no pronoun agent, agentless WH.
+    if (!fromSource) q.verb = definiteObjectVerb(q.verb!);
+    const verb = q.verb!;
+    const passiveSubject = { text: verb.object, person: 3 as const, number: verb.objectNumber };
+    const withAgent = conjugatePassive(q.tense, passiveSubject, verb, q.form, { ...opts, byAgent: q.subject.objectForm ?? q.subject.text });
+    const withoutAgent = conjugatePassive(q.tense, passiveSubject, verb, q.form, opts);
+    q.agentOmitted = fromSource ? Boolean(input.agentOmitted) : passiveOmitsAgent(q.form, q.subject);
+    q.answer = q.agentOmitted ? withoutAgent : withAgent;
+    q.answerVariants = [q.agentOmitted ? withAgent : withoutAgent];
+  } else if (subjectQuestion) {
+    q.answer = conjugateSubjectQuestion(q.tense, q.verb!, { mid: opts.mid, tail: opts.tail });
   } else {
     q.answer = conjugateVerbal(q.tense, q.subject, q.verb!, q.form, {
       ...opts, dropObject: q.whWord === "How" && MANNER_ADVERBS.has(q.verb!.object),
@@ -125,7 +154,7 @@ export function initialExplorerQuestion(source?: Question): Question {
     const main = { ...source, tense };
     delete main.relativeClause;
     delete main.reasonClause;
-    return buildExplorerQuestion(main);
+    return buildExplorerQuestion(main, true);
   }
   return buildExplorerQuestion({
     mode: "verbal", tense: "presentSimple", form: "positive",
@@ -157,9 +186,15 @@ export function changeExplorerQuestion(current: Question, patch: Partial<Questio
     if (q.mode === "nominal" && q.complement?.behavioral && isContinuous(q.tense)) {
       q.timeSignal = q.tense === "presentContinuous" ? "right now" : "at 8 p.m. yesterday";
     }
+    // Perfect be-sentences need a real time frame ("has been tired since Monday", not "today").
+    if (q.mode === "nominal" && NOMINAL_PERFECT_TIMES[q.tense] && !("timeSignal" in patch)) {
+      q.timeSignal = NOMINAL_PERFECT_TIMES[q.tense]![q.complement?.kind === "noun" ? 1 : 0];
+    }
   } else if (!("timeSignal" in patch) && !q.timeSignal) {
     q.timeSignal = DEFAULT_TIMES[q.tense];
   }
+  // Explorer controls offer inverted WH only; an imported "Who" question stays until something changes.
+  if (!("subjectQuestion" in patch)) delete q.subjectQuestion;
   q.whWord = q.form === "whQuestion" ? explorerWh(q) : undefined;
   return buildExplorerQuestion(q);
 }
