@@ -25,12 +25,19 @@
 .about-full-link:hover { text-decoration-color: currentColor; }
 .about-support-card { display: grid; gap: .85rem; padding: 1.05rem 1.15rem; border-radius: 16px; background: var(--brand-soft); border: 1px solid color-mix(in srgb, var(--brand-accent) 18%, var(--line)); }
 .about-support-card p { margin: 0; font-size: .88rem; line-height: 1.55; color: var(--ink); font-weight: 500; }
+.about-support-actions { display: grid; gap: .5rem; }
 .about-support-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; min-height: 44px; padding: .68rem 1.15rem; border-radius: 11px; border: 0; background: var(--accent-brand); color: #fff; font-size: .92rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-decoration: none; transition: background-color 140ms ease, transform 110ms ease; }
 .about-support-button:hover { background: var(--accent-hover); }
 .about-support-button:active { transform: scale(.985); }
+.about-kofi-icon { flex: none; }
+.about-support-card .about-support-alt, .about-page-support .about-support-alt { margin: 0; font-size: .78rem; line-height: 1.45; font-weight: 400; color: var(--muted); text-align: center; }
+.about-support-alt a { color: var(--ink-soft); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--brand-accent) 45%, var(--line)); text-underline-offset: .2rem; }
+.about-support-alt a:hover { color: var(--brand-accent); text-decoration-color: currentColor; }
 .about-page-support { display: grid; gap: .85rem; margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid color-mix(in srgb, var(--brand-accent) 18%, var(--line)); }
 @media (min-width: 520px) {
-  .about-page-support .about-support-button { width: auto; justify-self: start; padding-inline: 1.35rem; }
+  .about-page-support .about-support-actions { justify-items: start; }
+  .about-page-support .about-support-button { width: auto; padding-inline: 1.35rem; }
+  .about-page-support .about-support-alt { text-align: left; }
 }
 .about-credit-card { display: grid; justify-items: start; gap: .25rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--muted); }
 .about-credit-card p { margin: 0; font-weight: 400; }

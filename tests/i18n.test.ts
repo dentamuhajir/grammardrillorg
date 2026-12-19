@@ -131,7 +131,7 @@ test("invalid, stale and duplicate practice query values normalize without admit
   assert.equal(parseAppRoute("/articles?view=guide").needsNormalize, true);
 });
 
-test("About tells the creator's story in English with direct routes and SociaBuzz support link", () => {
+test("About tells the creator's story in English with direct routes and locale-prioritized Ko-fi/SociaBuzz support links", () => {
   for (const locale of ["en", "id"] as const) {
     for (const base of ["/", "/grammar-app-quiz/"]) {
       const href = buildAppHref(locale, "about", base);
@@ -141,8 +141,10 @@ test("About tells the creator's story in English with direct routes and SociaBuz
       assert.match(html, /private lessons/);
       assert.match(html, /bigger picture/);
       assert.match(html, /independent project/);
+      assert.match(html, /href="https:\/\/ko-fi\.com\/X2A02C00D2"/);
       assert.match(html, /href="https:\/\/sociabuzz\.com\/dentamuhajir\/support"/);
-      assert.match(html, locale === "id" ? />Dukung Grammar Drill<\/a>/ : />Support Grammar Drill<\/a>/);
+      assert.match(html, locale === "id" ? /<span>Dukung via SociaBuzz<\/span><\/a>/ : /<span>Support on Ko-fi<\/span><\/a>/);
+      assert.match(html, locale === "id" ? />Dukung lewat Ko-fi ↗<\/a>/ : />Support via SociaBuzz \(QRIS\) ↗<\/a>/);
       assert.doesNotMatch(html, /Bahasa Indonesia/);
       assert.match(getRouteMeta(locale, "about").title, /Denta Muhajir/);
     }
@@ -153,8 +155,10 @@ test("About tells the creator's story in English with direct routes and SociaBuz
     assert.ok(modal.includes(`<p>Built by ${CREATOR_NAME}</p>`));
     assert.ok(modal.includes('>Privacy Policy</a>'));
     assert.ok(modal.includes('>Contact</a>'));
+    assert.match(modal, /href="https:\/\/ko-fi\.com\/X2A02C00D2"/);
     assert.match(modal, /href="https:\/\/sociabuzz\.com\/dentamuhajir\/support"/);
-    assert.match(modal, locale === "id" ? />Dukung Grammar Drill<\/a>/ : />Support Grammar Drill<\/a>/);
+    assert.match(modal, locale === "id" ? /<span>Dukung via SociaBuzz<\/span><\/a>/ : /<span>Support on Ko-fi<\/span><\/a>/);
+    assert.match(modal, locale === "id" ? />Dukung lewat Ko-fi ↗<\/a>/ : />Support via SociaBuzz \(QRIS\) ↗<\/a>/);
     assert.match(modal, /Grammar Drill is free to use/);
     assert.ok(modal.includes(ABOUT_CONTENT.en.shortStory.slice(0, 30)));
     assert.equal(renderToStaticMarkup(createElement(AboutDialog, { open: false, onClose() {} })), "");

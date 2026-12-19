@@ -4,7 +4,10 @@ export const CANONICAL_ORIGIN = "https://www.grammardrill.org";
 export const CREATOR_NAME = "Denta Muhajir";
 export const CONTACT_EMAIL = "dentamuhajir@gmail.com";
 export const ABOUT_YEAR = 2026;
-export const SUPPORT_URL = "https://sociabuzz.com/dentamuhajir/support";
+export const KOFI_ID = "X2A02C00D2";
+export const KOFI_URL = `https://ko-fi.com/${KOFI_ID}`;
+export const SOCIABUZZ_URL = "https://sociabuzz.com/dentamuhajir/support";
+export const SUPPORT_URL = KOFI_URL;
 export const PROJECT_REPOSITORY = "https://github.com/dentamuhajir/grammar-app-quiz";
 export const CREATOR_PROFILES = [
   "https://github.com/dentamuhajir",
@@ -43,7 +46,9 @@ export const ABOUT_CONTENT = {
     fullStory: "Read the full story",
     start: "Start practicing",
     supportNote: "Grammar Drill is free to use. Support hosting and future updates if it helps your practice.",
-    supportLabel: "Support Grammar Drill",
+    supportLabel: "Support on Ko-fi",
+    supportAltPrefix: "In Indonesia?",
+    supportAltLabel: "Support via SociaBuzz (QRIS)",
   },
   id: {
     title: "Tentang Grammar Drill",
@@ -74,7 +79,9 @@ export const ABOUT_CONTENT = {
     fullStory: "Cerita & detail proyek",
     start: "Mulai berlatih",
     supportNote: "Grammar Drill gratis digunakan. Dukung biaya hosting dan pembaruan berikutnya jika aplikasi ini membantu latihanmu.",
-    supportLabel: "Dukung Grammar Drill",
+    supportLabel: "Dukung via SociaBuzz",
+    supportAltPrefix: "PayPal / kartu internasional?",
+    supportAltLabel: "Dukung lewat Ko-fi",
   },
 };
 

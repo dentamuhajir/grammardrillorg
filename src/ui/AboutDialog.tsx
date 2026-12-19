@@ -1,17 +1,43 @@
 import { useEffect, useRef } from "react";
-import { ABOUT_CONTENT, CONTACT_EMAIL, CREATOR_NAME, SUPPORT_URL } from "../aboutContent";
+import { ABOUT_CONTENT, CONTACT_EMAIL, CREATOR_NAME, KOFI_URL, SOCIABUZZ_URL } from "../aboutContent";
 import { useLocale } from "../i18n/LocaleContext";
 import { buildAppHref, getAppBase } from "../routing";
 
+function KofiIcon() {
+  return (
+    <svg className="about-kofi-icon" width="22" height="16" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+      <path d="M17.5 4.5H19a3.25 3.25 0 0 1 0 6.5h-1.5" stroke="#1f1f23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2.5 3.5h15v6.75A5.25 5.25 0 0 1 12.25 15.5h-4.5A5.25 5.25 0 0 1 2.5 10.25V3.5Z" fill="#ffffff" stroke="#1f1f23" strokeWidth="1.9" strokeLinejoin="round" />
+      <path d="M10 12.35s-3.1-1.9-3.1-3.95c0-1.08.84-1.9 1.86-1.9.62 0 1.02.31 1.24.72.22-.41.62-.72 1.24-.72 1.02 0 1.86.82 1.86 1.9 0 2.05-3.1 3.95-3.1 3.95Z" fill="#ff5e5b" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <path d="M12 21 3.7 12.7a5.5 5.5 0 0 1 7.8-7.8l.5.5.5-.5a5.5 5.5 0 0 1 7.8 7.8Z" />
+    </svg>
+  );
+}
+
 export function SupportButton() {
   const { locale } = useLocale();
+  const isIndonesian = locale === "id";
+  const copy = ABOUT_CONTENT[locale];
+  const primaryUrl = isIndonesian ? SOCIABUZZ_URL : KOFI_URL;
+  const secondaryUrl = isIndonesian ? KOFI_URL : SOCIABUZZ_URL;
   return (
-    <a lang={locale} className="about-support-button" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-        <path d="M12 21 3.7 12.7a5.5 5.5 0 0 1 7.8-7.8l.5.5.5-.5a5.5 5.5 0 0 1 7.8 7.8Z" />
-      </svg>
-      {ABOUT_CONTENT[locale].supportLabel}
-    </a>
+    <div className="about-support-actions" lang={locale}>
+      <a className="about-support-button" href={primaryUrl} target="_blank" rel="noopener noreferrer">
+        {isIndonesian ? <HeartIcon /> : <KofiIcon />}
+        <span>{copy.supportLabel}</span>
+      </a>
+      <p className="about-support-alt">
+        {copy.supportAltPrefix}{" "}
+        <a href={secondaryUrl} target="_blank" rel="noopener noreferrer">{copy.supportAltLabel} ↗</a>
+      </p>
+    </div>
   );
 }
 
