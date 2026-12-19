@@ -31,7 +31,7 @@ try {
   await writeFile(bundleFile, bundled.outputFiles[0].text);
   const { render, getAboutMeta, aboutStructuredData } = await import(pathToFileURL(bundleFile).href);
   const urls = { en: new URL("about", siteUrl).href, id: new URL("id/about", siteUrl).href };
-  const ogImage = new URL("og-image.png", siteUrl).href;
+  const ogImage = new URL("og-image.jpg", siteUrl).href;
   for (const locale of ["en", "id"]) {
     const meta = getAboutMeta(locale);
     const jsonld = JSON.stringify(aboutStructuredData(locale, siteUrl, urls[locale])).replace(/</g, "\\u003c");

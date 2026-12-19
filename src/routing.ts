@@ -158,22 +158,22 @@ export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description
   },
   explorer: {
     title: {
-      en: "12 English Tenses — Rules & Examples | Grammar Drill",
-      id: "12 Tenses Bahasa Inggris — Rumus & Contoh | Grammar Drill",
+      en: "12 English Tenses: Formula, Examples & Practice | Grammar Drill",
+      id: "12 Tenses Bahasa Inggris: Rumus, Contoh & Latihan | Grammar Drill",
     },
     description: {
-      en: "Compare all 12 English tenses across verbal, nominal, passive, and question forms with verb changes, time signals, and a visual timeline.",
-      id: "Bandingkan 12 tenses bahasa Inggris dalam bentuk verbal, nominal, pasif, dan kalimat tanya lengkap dengan perubahan verb, penanda waktu, dan garis waktu.",
+      en: "Master all 12 English grammatical tenses with formulas, time signals, verbal, nominal, and passive examples, visual timelines, and free interactive practice.",
+      id: "Pelajari 12 tenses bahasa Inggris lengkap dengan rumus positif, negatif, tanya, contoh kalimat, penanda waktu, garis waktu, dan latihan interaktif gratis.",
     },
   },
   playbooks: {
     title: {
-      en: "Grammar Playbooks — Real-Life Language Maps | Grammar Drill",
-      id: "Grammar Playbooks — Pola Kalimat Sehari-hari | Grammar Drill",
+      en: "25 Real-Life English Conversation Playbooks | Grammar Drill",
+      id: "25 Playbook Percakapan Bahasa Inggris Sehari-hari | Grammar Drill",
     },
     description: {
-      en: "Explore 25 real-life English playbooks with language patterns, common mistakes, and guided roleplay for work, travel, study, and daily conversations.",
-      id: "Jelajahi 25 playbook bahasa Inggris situasi nyata dengan pola kalimat, kesalahan umum, dan latihan percakapan untuk kerja, perjalanan, studi, dan obrolan harian.",
+      en: "Explore 25 real-life English playbooks with natural phrases, grammar patterns, common mistakes, and free guided roleplay for work, travel, study, and daily talk.",
+      id: "Jelajahi 25 playbook bahasa Inggris situasi nyata dengan frasa alami, pola grammar, kesalahan umum, dan latihan percakapan gratis untuk kerja, travel, studi, dan obrolan harian.",
     },
   },
   articles: {
@@ -428,22 +428,29 @@ export function getRouteMeta(
 ): { title: string; description: string } {
   if (mode === "playbooks" && isPlaybookId(detail)) {
     const playbook = getPlaybookMetaById(detail)!;
-    return {
-      title: `${playbook.title[locale]} | Grammar Drill`,
-      description: playbook.subtitle[locale],
-    };
+    const subtitle = playbook.subtitle[locale].replace(/\.?$/, ".");
+    return locale === "en"
+      ? {
+          title: `${playbook.title.en} — English Phrases & Practice | Grammar Drill`,
+          description: `${subtitle} Learn natural English phrases, grammar patterns, common mistakes, and free guided roleplay.`,
+        }
+      : {
+          title: `${playbook.title.id} — Frasa & Latihan Inggris | Grammar Drill`,
+          description: `${subtitle} Pelajari frasa bahasa Inggris alami, pola grammar, kesalahan umum, dan latihan percakapan gratis.`,
+        };
   }
   if (mode === "explorer" && isTenseId(detail)) {
     const label = TENSE_LABELS[detail];
     const guide = getTenseGuide(detail, locale);
+    const summary = guide.summary.replace(/\.?$/, ".");
     return locale === "en"
       ? {
-          title: `${label} — Rules & Examples | Grammar Drill`,
-          description: `${label}: ${guide.summary}`,
+          title: `${label} Tense: Formula, Rules & Examples | Grammar Drill`,
+          description: `${label} tense rules & formula: ${summary} Includes time signals, examples, and free practice.`,
         }
       : {
-          title: `${label} — Rumus & Contoh | Grammar Drill`,
-          description: `${label}: ${guide.summary}`,
+          title: `${label} Tense: Rumus, Contoh & Latihan | Grammar Drill`,
+          description: `Rumus & contoh ${label} tense: ${summary} Lengkap dengan penanda waktu dan latihan gratis.`,
         };
   }
 
@@ -602,7 +609,7 @@ export function applyRouteMeta(locale: Locale, mode: PracticeMode, detail?: Rout
   for (const lang of ["en", "id", "x-default"] as const) {
     upsertLink(`link[rel="alternate"][hreflang="${lang}"]`, { rel: "alternate", hreflang: lang, href: absolute(lang === "id" ? "id" : "en") });
   }
-  const ogImage = new URL("og-image.png", siteUrl).href;
+  const ogImage = new URL("og-image.jpg", siteUrl).href;
   upsertMeta("property", "og:type", "website");
   upsertMeta("property", "og:locale", locale === "id" ? "id_ID" : "en_US");
   upsertMeta("property", "og:title", meta.title);

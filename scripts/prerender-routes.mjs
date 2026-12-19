@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const base = process.env.DEPLOY_TARGET === "ghpages" ? "/grammar-app-quiz/" : "/";
 const origin = new URL(process.env.SITE_URL || "https://www.grammardrill.org").origin;
 const siteUrl = new URL(base, origin).href;
-const ogImage = new URL("og-image.png", siteUrl).href;
+const ogImage = new URL("og-image.jpg", siteUrl).href;
 
 const stripSeoHead = (html) =>
   html

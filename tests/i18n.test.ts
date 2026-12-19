@@ -94,6 +94,8 @@ test("legacy topic and sentence URLs retain their exercise intent and normalize 
   assert.equal(parseAppRoute("/sentences/ellipsis/build").detail, "ellipsis");
   assert.equal(parseAppRoute("/sentences/prepositions/build/time-prepositions").detail, "timePrepositions");
   assert.equal(parseAppRoute("/sentences/adjectives/build/frequency-adverbs").detail, "frequencyAdverbs");
+  assert.deepEqual(parseAppRoute("/sentences/determiners/build/determiners"), { locale: "en", mode: "sentences", detail: "determiners", needsNormalize: true });
+  assert.deepEqual(parseAppRoute("/sentences/determiners/build"), { locale: "en", mode: "sentences", detail: "determiners", needsNormalize: false });
   assert.deepEqual(parseAppRoute("/__proto__"), { locale: "en", mode: "sentences", needsNormalize: true });
 });
 
@@ -597,7 +599,8 @@ test("deep-link routing covers all 12 tenses, 30 topics, and 30 sentence focuses
     for (const locale of ["en", "id"] as const) {
       const path = buildAppPath(locale, "sentences", focus);
       const binding = SENTENCE_TOPIC_BINDINGS[focus];
-      assert.equal(path, `${locale === "id" ? "/id" : ""}/sentences/${TOPIC_SLUGS[binding.topicId]}/build${binding.scope === "subtopic" ? `/${slug}` : ""}`);
+      const needsSubtopic = binding.scope === "subtopic" && focus !== binding.topicId;
+      assert.equal(path, `${locale === "id" ? "/id" : ""}/sentences/${TOPIC_SLUGS[binding.topicId]}/build${needsSubtopic ? `/${slug}` : ""}`);
       assert.deepEqual(parseAppRoute(path), { locale, mode: "sentences", detail: focus, needsNormalize: false });
       const meta = getRouteMeta(locale, "sentences", focus);
       assert.ok(meta.title.includes("Grammar Drill"));
@@ -754,7 +757,7 @@ test("all playbooks have canonical EN-ID detail routes and unique localized meta
       const metadata = getRouteMeta(locale, "playbooks", playbook.id);
       assert.ok(metadata.title.includes(playbook.title[locale]));
       assert.ok(metadata.title.includes("Grammar Drill"));
-      assert.equal(metadata.description, playbook.subtitle[locale]);
+      assert.ok(metadata.description.startsWith(playbook.subtitle[locale].replace(/\.?$/, ".")));
       titles.add(metadata.title);
       assert.notEqual(metadata.title, getRouteMeta(locale === "en" ? "id" : "en", "playbooks", playbook.id).title);
     }

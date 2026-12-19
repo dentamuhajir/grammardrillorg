@@ -27,7 +27,8 @@ export function practicePath(mode: "basics" | "sentences", detail?: string): str
   const focus = focuses.find(id => id === detail);
   if (!focus) return "/";
   const binding = SENTENCE_TOPIC_BINDINGS[focus];
-  return `/sentences/${grammarSlug(binding.topicId)}/build${binding.scope === "subtopic" ? `/${grammarSlug(focus)}` : ""}`;
+  const needsSubtopic = binding.scope === "subtopic" && focus !== binding.topicId;
+  return `/sentences/${grammarSlug(binding.topicId)}/build${needsSubtopic ? `/${grammarSlug(focus)}` : ""}`;
 }
 
 /** A legacy focus without an exercise suffix retains its original full-sentence intent. */
