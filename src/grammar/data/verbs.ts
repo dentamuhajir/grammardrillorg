@@ -3,7 +3,7 @@ import type { Verb } from "../types";
 export const MANNER_ADVERBS: ReadonlySet<string> = new Set(["fast", "well", "hard", "smoothly"]);
 
 /**
- * 80 common verbs with explicit V1/V2/V3/-ing/3rd-singular forms.
+ * 107 common verbs with explicit V1/V2/V3/-ing/3rd-singular forms.
  * Forms are stored explicitly (not auto-derived) so irregular verbs and
  * spelling changes (study -> studies, stop -> stopping) are always correct.
  *
@@ -105,6 +105,15 @@ export const VERBS: Verb[] = [
   v("search", "searched", "searched", "searching", "searches", { object: "for the keys" }),
   v("train", "trained", "trained", "training", "trains", { object: "for the race" }),
   v("organize", "organized", "organized", "organizing", "organizes", { t: 1, object: "the files", on: "plural", adultOnly: true }),
+  // vocabulary expansion phase 1 (docs/roadmap-variasi-kosakata.md): high-frequency irregular verbs
+  v("break", "broke", "broken", "breaking", "breaks", { t: 1, object: "the rules", on: "plural" }),
+  v("hide", "hid", "hidden", "hiding", "hides", { t: 1, object: "the keys", on: "plural", punctual: true }),
+  v("feed", "fed", "fed", "feeding", "feeds", { t: 1, object: "the cat", punctual: true }),
+  v("forget", "forgot", "forgotten", "forgetting", "forgets", { t: 1, object: "the umbrella", odd: true, punctual: true, noContinuous: true }),
+  v("sing", "sang", "sung", "singing", "sings", { t: 1, object: "the song" }),
+  v("tell", "told", "told", "telling", "tells", { t: 1, object: "the story", punctual: true }),
+  v("fly", "flew", "flown", "flying", "flies", { t: 1, object: "a kite", odd: true }),
+  v("review", "reviewed", "reviewed", "reviewing", "reviews", { t: 1, object: "the report", adultOnly: true }),
   // stative verbs (reject -ing) - used for the stative-verb trap drill
   v("know", "knew", "known", "knowing", "knows", { t: 1, stative: true, object: "him", odd: true }),
   v("like", "liked", "liked", "liking", "likes", { t: 1, stative: true, object: "coffee", odd: true }),
@@ -113,6 +122,10 @@ export const VERBS: Verb[] = [
   v("believe", "believed", "believed", "believing", "believes", { t: 1, stative: true, object: "the story", odd: true }),
   v("own", "owned", "owned", "owning", "owns", { t: 1, stative: true, object: "a shop", odd: true, adultOnly: true }),
   v("prefer", "preferred", "preferred", "preferring", "prefers", { t: 1, stative: true, object: "tea", odd: true }),
+  v("want", "wanted", "wanted", "wanting", "wants", { t: 1, stative: true, object: "a new phone", odd: true }),
+  v("need", "needed", "needed", "needing", "needs", { t: 1, stative: true, object: "help", odd: true }),
+  v("hate", "hated", "hated", "hating", "hates", { t: 1, stative: true, object: "the rain", odd: true }),
+  v("love", "loved", "loved", "loving", "loves", { t: 1, stative: true, object: "music", odd: true }),
 ];
 
 interface Opt {

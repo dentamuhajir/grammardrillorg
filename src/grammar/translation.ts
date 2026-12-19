@@ -60,6 +60,11 @@ const VERBS_ID: Record<string, [string, string]> = {
   know: ["mengenal", "dikenal"], like: ["menyukai", "disukai"],
   understand: ["memahami", "dipahami"], remember: ["mengingat", "diingat"], believe: ["mempercayai", "dipercayai"],
   own: ["memiliki", "dimiliki"], prefer: ["lebih menyukai", "lebih disukai"],
+  break: ["melanggar", "dilanggar"], hide: ["menyembunyikan", "disembunyikan"], feed: ["memberi makan", "diberi makan"],
+  forget: ["lupa membawa", "terlupakan"], sing: ["menyanyikan", "dinyanyikan"], tell: ["menceritakan", "diceritakan"],
+  fly: ["menerbangkan", "diterbangkan"], review: ["meninjau", "ditinjau"],
+  want: ["menginginkan", "diinginkan"], need: ["membutuhkan", "dibutuhkan"], hate: ["membenci", "dibenci"],
+  love: ["sangat menyukai", "sangat disukai"],
 };
 
 const PHRASES_ID: Record<string, string> = {
@@ -100,6 +105,8 @@ const PHRASES_ID: Record<string, string> = {
   "the packages": "paket-paket itu", "for the keys": "kunci-kunci itu", "for the race": "untuk perlombaan itu",
   "the files": "berkas-berkas itu", "the rule": "aturan itu", "the name": "nama itu",
   "the story": "cerita itu", "a shop": "sebuah toko", tea: "teh",
+  "the cat": "kucing itu", "the umbrella": "payung itu", "the song": "lagu itu", "a kite": "layang-layang",
+  "the report": "laporan itu", "a new phone": "ponsel baru", help: "bantuan", "the rain": "hujan", music: "musik",
   "at home": "di rumah", "in the office": "di kantor", here: "di sini", "to school": "ke sekolah",
 };
 

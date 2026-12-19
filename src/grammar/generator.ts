@@ -504,13 +504,13 @@ const FUTURE_PERFECT_STATE_COMPLEMENTS = new Set(["busy", "at home", "in the off
 const MANNER_NO_PERF = new Set(["run", "swim"]);
 
 /** Punctual/single-instance events that sound awkward with "everyone/everybody". */
-const SINGULAR_EVENT_VERBS = new Set(["open", "close", "start", "catch", "throw", "kick", "win", "lose", "find", "sign", "build", "buy"]);
+const SINGULAR_EVENT_VERBS = new Set(["open", "close", "start", "catch", "throw", "kick", "win", "lose", "find", "sign", "build", "buy", "hide", "forget"]);
 
 /** Activities that clash with fixed indoor/room location modifiers ("in the office", "in this class", "near the ..."). */
 const OUTDOOR_OR_HOME_VERBS = new Set([
   "swim", "drive", "ride", "cook", "wash", "paint", "repair", "build", "grow",
   "wait", "play", "visit", "take", "sleep", "run", "train", "push", "pull",
-  "throw", "kick", "catch", "eat", "make", "deliver", "move", "plan",
+  "throw", "kick", "catch", "eat", "make", "deliver", "move", "plan", "fly", "feed", "sing",
 ]);
 
 /** Big/one-off tasks that clash with daily/weekly routine signals ("every day", "every Sunday", "on Mondays"). */
@@ -530,6 +530,7 @@ const SHORT_CHORE_VERBS = new Set([
   "eat", "cook", "wash", "open", "close", "call", "make", "take",
   "catch", "throw", "kick", "answer", "ask", "wait", "sleep",
   "push", "pull", "cut", "hold", "carry", "wear", "drink",
+  "feed", "hide", "forget", "sing", "tell", "fly", "break", "review",
 ]);
 
 /** Human weekly/office/event schedules that sound unnatural for animals or devices. */
@@ -804,7 +805,7 @@ export function subjectFitsForm(subject: Subject, form: SentenceForm): boolean {
 const GROUP_ACTIVITY_VERBS = new Set([
   "plan", "play", "cook", "make", "visit", "wait", "clean", "organize", "invite", "prepare",
   "move", "paint", "build", "watch", "finish", "eat", "leave", "wash", "train", "practice",
-  "deliver", "sell", "develop", "design", "test", "solve", "take",
+  "deliver", "sell", "develop", "design", "test", "solve", "take", "sing", "review",
 ]);
 
 /**

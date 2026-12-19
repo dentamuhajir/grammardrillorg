@@ -3108,7 +3108,7 @@ test("Fase 2 WH naturalness: no What for fixed chunks, balanced nominal WH, subj
           assert.match(q.answer, /^Who /);
           assert.doesNotMatch(q.answer, /^Who (?:do|does|did) /, q.answer);
           assert.equal(q.answer.includes(` ${q.subject.text} `), false, q.answer);
-          if (tense === "presentSimple") assert.ok(q.answer.split(" ").includes(q.verb!.thirdSingular) || q.answer.includes(" has "), q.answer);
+          if (tense === "presentSimple") assert.ok(q.answer.replace(/[?.]$/, "").split(" ").includes(q.verb!.thirdSingular) || q.answer.includes(" has "), q.answer);
           assert.match(sentenceTranslation(q)!.text, /^Siapa yang /);
         }
         if (q.mode === "nominal") {
@@ -3157,7 +3157,7 @@ test("Fase 3 question subjects: anyone not someone, no odd self-questions, indef
   };
   const group = new Set(["plan", "play", "cook", "make", "visit", "wait", "clean", "organize", "invite", "prepare",
     "move", "paint", "build", "watch", "finish", "eat", "leave", "wash", "train", "practice",
-    "deliver", "sell", "develop", "design", "test", "solve", "take"]);
+    "deliver", "sell", "develop", "design", "test", "solve", "take", "sing", "review"]);
   const simple = ["presentSimple", "pastSimple", "futureSimple"];
   try {
     for (const tense of TENSE_ORDER) for (const mode of ["verbal", "nominal"] as Mode[])
