@@ -30,6 +30,7 @@ const patterns: Record<NonNullable<MultiQuizFilter["focus"]>, readonly string[]>
   participles: patternValues(FOCUS_PATTERNS.participles),
   ellipsis: patternValues(FOCUS_PATTERNS.ellipsis),
   transitions: patternValues(FOCUS_PATTERNS.transitions),
+  dependentPrepositions: patternValues(FOCUS_PATTERNS.dependentPrepositions),
   collocations: patternValues(FOCUS_PATTERNS.collocations),
   passiveVoice: patternValues(FOCUS_PATTERNS.passiveVoice),
   inversion: patternValues(FOCUS_PATTERNS.inversion),

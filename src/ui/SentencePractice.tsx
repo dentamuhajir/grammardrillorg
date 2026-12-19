@@ -25,6 +25,7 @@ import { agreementPatternLabel } from "../grammar/agreementSentences";
 import { participlePatternLabel } from "../grammar/participleSentences";
 import { ellipsisPatternLabel } from "../grammar/ellipsisSentences";
 import { transitionPatternLabel } from "../grammar/transitionSentences";
+import { dependentPrepositionPatternLabel } from "../grammar/dependentPrepositionSentences";
 import { collocationPatternLabel } from "../grammar/collocationSentences";
 import { SentenceExplanation } from "./SentenceExplanation";
 import { BottomSheet } from "./BottomSheet";
@@ -211,6 +212,7 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   if (f.focus === "agreement") return `Subject–Verb Agreement · ${agreementPatternLabel(f.focusPattern, locale)} · Present Simple · ${formsText}`;
   if (f.focus === "participles") return `Participles & Reduced Clauses · ${participlePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "ellipsis") return `Ellipsis & Substitution · ${ellipsisPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
+  if (f.focus === "dependentPrepositions") return `Dependent Prepositions · ${dependentPrepositionPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "transitions") return `Linking Words & Transitions · ${transitionPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "collocations") return `Collocations & Natural Chunks · ${collocationPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "passiveVoice") return `Passive Voice · ${passiveVoicePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
@@ -383,6 +385,7 @@ export function SentencePractice({
     : activeFocus === "participles" ? getBasicsTopicGuide("participles", locale)
     : activeFocus === "ellipsis" ? getBasicsTopicGuide("ellipsis", locale)
     : activeFocus === "transitions" ? getBasicsTopicGuide("transitions", locale)
+    : activeFocus === "dependentPrepositions" ? getBasicsTopicGuide("dependentPrepositions", locale)
     : activeFocus === "collocations" ? getBasicsTopicGuide("collocations", locale)
     : activeFocus === "passiveVoice" ? getBasicsTopicGuide("passiveVoice", locale)
     : activeFocus === "inversion" ? getBasicsTopicGuide("inversion", locale)

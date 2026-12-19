@@ -43,7 +43,7 @@ function sentencePatterns(focus: LegacySentenceFocus): PatternSelection[] {
         ];
       case "gerundInfinitive":
         return GERUND_PATTERNS.map(p => ({ id: p.value, label: p.label, focusPattern: p.value, gerundFamily: p.family }));
-      case "agreement": case "participles": case "ellipsis": case "transitions": case "collocations": case "passiveVoice": case "inversion": case "nounClauses": case "phrasalVerbs": case "determiners": case "questions": case "pronouns": case "plurals": case "articles": case "timePrepositions": case "comparisons": case "quantifiers": case "conditionals":
+      case "agreement": case "participles": case "ellipsis": case "transitions": case "dependentPrepositions": case "collocations": case "passiveVoice": case "inversion": case "nounClauses": case "phrasalVerbs": case "determiners": case "questions": case "pronouns": case "plurals": case "articles": case "timePrepositions": case "comparisons": case "quantifiers": case "conditionals":
         return FOCUS_PATTERNS[focus].map(p => ({ id: p.value, label: p.label, focusPattern: p.value }));
       case "frequencyAdverbs":
         return ADJECTIVE_ADVERB_PATTERNS.map(p => ({ id: p.value, label: p.label, focusPattern: p.value }));

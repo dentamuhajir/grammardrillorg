@@ -44,6 +44,7 @@ export const BASICS_LABELS = {
   participles: "Participles & Reduced Clauses",
   inversion: "Inversion & Emphasis",
   transitions: "Linking Words & Transitions",
+  dependentPrepositions: "Dependent Prepositions",
 };
 
 export const BASICS_SUBLABELS: Record<keyof typeof BASICS_LABELS, string> = {
@@ -76,6 +77,7 @@ export const BASICS_SUBLABELS: Record<keyof typeof BASICS_LABELS, string> = {
   participles: "Klausa ringkas V-ing / V3",
   inversion: "Pembalikan untuk penekanan (hardly, not only)",
   transitions: "Penghubung antarkalimat (however, therefore)",
+  dependentPrepositions: "Pasangan kata + preposisi (interested in, depend on)",
 };
 
 export const BASICS_SUBLABELS_EN: Record<keyof typeof BASICS_LABELS, string> = {
@@ -108,6 +110,7 @@ export const BASICS_SUBLABELS_EN: Record<keyof typeof BASICS_LABELS, string> = {
   participles: "Reduced & participle clauses (V-ing / V3)",
   inversion: "Negative inversion & cleft emphasis",
   transitions: "Sentence connectors (however, therefore, otherwise)",
+  dependentPrepositions: "Word + preposition pairs (interested in, depend on)",
 };
 
 export function getBasicsSublabel(topic: keyof typeof BASICS_LABELS, locale: Locale = "id"): string {

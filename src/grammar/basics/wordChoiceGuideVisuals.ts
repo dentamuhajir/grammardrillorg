@@ -55,11 +55,11 @@ export const PREPOSITION_GUIDE_VISUALS = {
       ex("incorrect", "Gunakan since sebelum titik awal 2022.", t("She has lived here "), t("for 2022", "error"), t("."))],
   },
   pairs: {
-    formulaLabel: "Pelajari sebagai pasangan",
-    formula: [t("interested in · good at · responsible for · listen to", "preposition")],
-    examples: [ex("correct", "Ungkapan interested memakai in. Kegiatan setelah preposisi memakai V-ing.", t("She is interested "), t("in", "preposition"), t(" "), t("learning", "gerund"), t(" English.")),
-      ex("correct", "Listen dipasangkan dengan to sebelum objeknya.", t("I listen "), t("to", "preposition"), t(" music.")),
-      ex("incorrect", "Gunakan good at untuk kemampuan melakukan kegiatan.", t("She is good "), t("in", "error"), t(" solving problems."))],
+    formulaLabel: "Fungsi preposisi",
+    formula: [t("with", "preposition"), t(" (alat) · "), t("for", "preposition"), t(" (penerima) · "), t("of", "preposition"), t(" (bagian/judul) · "), t("from", "preposition"), t(" (asal)")],
+    examples: [ex("correct", "With menyebut alat yang dipakai.", t("She wrote the note "), t("with", "preposition"), t(" a pencil.")),
+      ex("correct", "From menyebut pengirim.", t("I received a letter "), t("from", "preposition"), t(" Emma.")),
+      ex("incorrect", "Penerima hadiah memakai for, bukan to.", t("She prepared a gift "), t("to", "error"), t(" the teacher."))],
   },
   questions: {
     formula: [t("WH + kata bantu + subjek + verb + "), t("preposisi", "preposition"), t("?")],

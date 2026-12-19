@@ -16,10 +16,10 @@ import { GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, SENTENCE_TOPIC_BIND
   topicForSentenceFocus, type GrammarTopicId, type LegacySentenceFocus } from "../src/grammar/topicCatalog";
 import { getGrammarInventory, getSentenceFocusInventory, getTopicInventory, getUnmappedLegacyTopics } from "../src/grammar/topicInventory";
 
-test("migration categories cover exactly the 29 topic IDs and saved article references", () => {
+test("migration categories cover exactly the 30 topic IDs and saved article references", () => {
   const ids = GRAMMAR_TOPIC_CATEGORIES.flatMap(category => [...category.topics]);
   assert.equal(GRAMMAR_TOPIC_CATEGORIES.length, 8);
-  assert.equal(ids.length, 29);
+  assert.equal(ids.length, 30);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual([...ids].sort(), Object.keys(BASICS_LABELS).sort());
   assert.deepEqual([...ids].sort(), [...ARTICLE_TOPIC_IDS].sort());
@@ -42,7 +42,7 @@ test("migration categories cover exactly the 29 topic IDs and saved article refe
 test("every legacy sentence focus and Playbook topic resolves without renaming stored IDs", () => {
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items)
     .map(item => item.value).filter((id): id is LegacySentenceFocus => id !== undefined);
-  assert.equal(focuses.length, 29);
+  assert.equal(focuses.length, 30);
   assert.deepEqual([...focuses].sort(), Object.keys(SENTENCE_TOPIC_BINDINGS).sort());
   assert.equal(topicForSentenceFocus("gerundInfinitive"), "gerunds");
   assert.equal(topicForSentenceFocus("relativeClause"), "relatives");

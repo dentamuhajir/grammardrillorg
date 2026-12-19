@@ -152,8 +152,8 @@ export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description
       id: "Latihan Isian Grammar Bahasa Inggris | Grammar Drill",
     },
     description: {
-      en: "Study 29 essential English grammar topics with visual guides and interactive quizzes, from articles and prepositions to conditionals and inversion.",
-      id: "Pelajari 29 topik grammar bahasa Inggris dengan panduan visual dan kuis interaktif, mulai dari articles, prepositions, hingga conditionals dan inversion.",
+      en: "Study 30 essential English grammar topics with visual guides and interactive quizzes, from articles and prepositions to conditionals and inversion.",
+      id: "Pelajari 30 topik grammar bahasa Inggris dengan panduan visual dan kuis interaktif, mulai dari articles, prepositions, hingga conditionals dan inversion.",
     },
   },
   explorer: {

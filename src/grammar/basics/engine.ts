@@ -1,5 +1,6 @@
 import { BASICS_LABELS } from "../labels";
 import { TRANSITION_GUIDE_ID } from "./transitionGuides";
+import { DEPENDENT_PREPOSITION_GUIDE_ID } from "./dependentPrepositionGuides";
 import type { Locale } from "../../i18n";
 import { ARTICLE_OVERRIDES, CURATED_QUESTIONS } from "./curated";
 import { EXPANSION_GUIDES, EXPANSION_QUESTIONS } from "./topicExpansion";
@@ -2441,6 +2442,7 @@ export const BASICS_TOPIC_GUIDES: Record<BasicsTopic, BasicsTopicGuide> = {
   ...EXPANSION_GUIDES,
   ...STRUCTURE_GUIDES,
   transitions: TRANSITION_GUIDE_ID,
+  dependentPrepositions: DEPENDENT_PREPOSITION_GUIDE_ID,
   articles: {
     summary: "Articles (a, an, the, atau tanpa artikel) menentukan apakah suatu kata benda bersifat umum (belum spesifik) atau sudah spesifik/diketahui bersama.",
     rules: [
@@ -2462,7 +2464,7 @@ export const BASICS_TOPIC_GUIDES: Record<BasicsTopic, BasicsTopicGuide> = {
       { visual: PREPOSITION_GUIDE_VISUALS.time, label: "in / on / at · on time vs in time", detail: "in = bulan/tahun (in July, in 2024) · on = hari/tanggal (on Monday) · at = jam/titik waktu (at 7 a.m., at noon). Bedakan: on time = tepat jadwal (punctual), sedangkan in time = cukup awal / masih sempat (in time to catch the flight)." },
       { visual: PREPOSITION_GUIDE_VISUALS.place, label: "in / on / at (Tempat)", detail: "in = di dalam ruang/wadah (in the box) · on = menempel di permukaan (on the table) · at = titik spesifik (at the bus stop)." },
       { visual: PREPOSITION_GUIDE_VISUALS.duration, label: "for vs since vs during · by vs until", detail: "for + durasi angka (for three hours) · since + titik awal (since 2022) · during + kata benda kegiatan (during the flight). Gunakan by untuk batas tenggat (submitted by Friday) dan until untuk kegiatan yang terus berlangsung hingga titik tersebut (waited until Friday)." },
-      { visual: PREPOSITION_GUIDE_VISUALS.pairs, label: "Pasangan tetap (adj / verb / noun + preposition)", detail: "interested in, good at, afraid of, responsible for, wait for, listen to, solution to, reason for, increase in." },
+      { visual: PREPOSITION_GUIDE_VISUALS.pairs, label: "Fungsi: with, for, of, from", detail: "with = alat (write with a pen) · for = penerima (a gift for Emma) · of = bagian atau judul (the title of the book) · from = asal atau pengirim (a letter from Emma). Pasangan tetap seperti interested in dan depend on dibahas di topik Dependent Prepositions." },
       { visual: PREPOSITION_GUIDE_VISUALS.questions, label: "Verb + preposition dalam pertanyaan", detail: "wait for, listen to, talk about, look at, shop for. Saat objek preposisi ditanyakan, preposisi sering berada di akhir: Who are you waiting for? Bentuk formal For whom are you waiting? juga benar." },
       { visual: PREPOSITION_GUIDE_VISUALS.noPreposition, label: "Waktu tanpa in/on/at", detail: "Ungkapan waktu dengan next, last, this, atau every biasanya langsung dipakai tanpa in/on/at: next Monday, last week, this morning, every day. Tomorrow dan yesterday juga langsung dipakai." },
     ],

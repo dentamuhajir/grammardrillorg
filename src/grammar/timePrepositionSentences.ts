@@ -26,18 +26,6 @@ export const TIME_PREPOSITION_PATTERNS = [
   { value: "placeOutOf", label: "Gerak - keluar (out of)", labelEn: "Movement - out of" },
   { value: "placeAcross", label: "Gerak - melintasi (across)", labelEn: "Movement - across" },
   { value: "placeThrough", label: "Gerak - melewati (through)", labelEn: "Movement - through" },
-  { value: "depDepend", label: "Verb - depend on", labelEn: "Verb - depend on" },
-  { value: "depListen", label: "Verb - listen to", labelEn: "Verb - listen to" },
-  { value: "depWait", label: "Verb - wait for", labelEn: "Verb - wait for" },
-  { value: "depBelieve", label: "Verb - believe in", labelEn: "Verb - believe in" },
-  { value: "depInterested", label: "Adjective - interested in", labelEn: "Adjective - interested in" },
-  { value: "depAfraid", label: "Adjective - afraid of", labelEn: "Adjective - afraid of" },
-  { value: "depGood", label: "Adjective - good at", labelEn: "Adjective - good at" },
-  { value: "depProud", label: "Adjective - proud of", labelEn: "Adjective - proud of" },
-  { value: "depReason", label: "Noun - reason for", labelEn: "Noun - reason for" },
-  { value: "depSolution", label: "Noun - solution to", labelEn: "Noun - solution to" },
-  { value: "depInterest", label: "Noun - interest in", labelEn: "Noun - interest in" },
-  { value: "depNeed", label: "Noun - need for", labelEn: "Noun - need for" },
   { value: "meansBy", label: "Alat transportasi (by)", labelEn: "Transport (by)" },
   { value: "meansWith", label: "Alat (with)", labelEn: "Instrument (with)" },
   { value: "purposeFor", label: "Penerima (for)", labelEn: "Recipient (for)" },
@@ -59,7 +47,7 @@ export function timePrepositionPatternLabel(value: string | undefined, locale: L
 export const TIME_PREPOSITION_TENSES: Tense[] = ["presentSimple", "pastSimple", "futureSimple", "presentPerfect"];
 export const TIME_PREPOSITION_FORMS: SentenceForm[] = ["positive", "negative", "yesNoQuestion"];
 type Pattern = typeof TIME_PREPOSITION_PATTERNS[number]["value"];
-type PrepKind = "time" | "place" | "dependent" | "usage" | "phrase";
+type PrepKind = "time" | "place" | "usage" | "phrase";
 type PrepItem = {
   pattern: Pattern;
   kind: PrepKind;
@@ -90,17 +78,6 @@ const walkVerb = makeVerb("walk", "walks", "walked", "walked", "walking");
 const hideVerb = makeVerb("hide", "hides", "hid", "hidden", "hiding");
 const finishVerb = makeVerb("finish", "finishes", "finished", "finished", "finishing", "the report");
 
-const dependVerb = makeVerb("depend", "depends", "depended", "depended", "depending");
-const listenVerb = makeVerb("listen", "listens", "listened", "listened", "listening");
-const believeVerb = makeVerb("believe", "believes", "believed", "believed", "believing");
-const seemInterested = makeVerb("seem", "seems", "seemed", "seemed", "seeming", "interested");
-const seemAfraid = makeVerb("seem", "seems", "seemed", "seemed", "seeming", "afraid");
-const seemGood = makeVerb("seem", "seems", "seemed", "seemed", "seeming", "good");
-const seemProud = makeVerb("seem", "seems", "seemed", "seemed", "seeming", "proud");
-const discussReason = makeVerb("discuss", "discusses", "discussed", "discussed", "discussing", "the reason");
-const findSolution = makeVerb("find", "finds", "found", "found", "finding", "a solution");
-const showInterest = makeVerb("show", "shows", "showed", "shown", "showing", "an interest");
-const discussNeed = makeVerb("discuss", "discusses", "discussed", "discussed", "discussing", "the need");
 
 const travelVerb = makeVerb("travel", "travels", "traveled", "traveled", "traveling");
 const writeVerb = makeVerb("write", "writes", "wrote", "written", "writing", "the note");
@@ -160,30 +137,6 @@ const items: PrepItem[] = [
   { pattern: "placeThrough", kind: "place", cue: "the tunnel", preposition: "through", tenses: all, verbs: [walkVerb] },
   { pattern: "placeThrough", kind: "place", cue: "the forest", preposition: "through", tenses: all, verbs: [walkVerb] },
 
-  { pattern: "depDepend", kind: "dependent", cue: "the team", preposition: "on", tenses: all, verbs: [dependVerb] },
-  { pattern: "depDepend", kind: "dependent", cue: "the weather", preposition: "on", tenses: all, verbs: [dependVerb] },
-  { pattern: "depListen", kind: "dependent", cue: "the teacher", preposition: "to", tenses: all, verbs: [listenVerb] },
-  { pattern: "depListen", kind: "dependent", cue: "the radio", preposition: "to", tenses: all, verbs: [listenVerb] },
-  { pattern: "depWait", kind: "dependent", cue: "the bus", preposition: "for", tenses: all, verbs: [waitVerb] },
-  { pattern: "depWait", kind: "dependent", cue: "the teacher", preposition: "for", tenses: all, verbs: [waitVerb] },
-  { pattern: "depBelieve", kind: "dependent", cue: "the plan", preposition: "in", tenses: all, verbs: [believeVerb] },
-  { pattern: "depBelieve", kind: "dependent", cue: "the team", preposition: "in", tenses: all, verbs: [believeVerb] },
-  { pattern: "depInterested", kind: "dependent", cue: "music", preposition: "in", tenses: all, verbs: [seemInterested] },
-  { pattern: "depInterested", kind: "dependent", cue: "science", preposition: "in", tenses: all, verbs: [seemInterested] },
-  { pattern: "depAfraid", kind: "dependent", cue: "spiders", preposition: "of", tenses: all, verbs: [seemAfraid] },
-  { pattern: "depAfraid", kind: "dependent", cue: "the dark", preposition: "of", tenses: all, verbs: [seemAfraid] },
-  { pattern: "depGood", kind: "dependent", cue: "math", preposition: "at", tenses: all, verbs: [seemGood] },
-  { pattern: "depGood", kind: "dependent", cue: "chess", preposition: "at", tenses: all, verbs: [seemGood] },
-  { pattern: "depProud", kind: "dependent", cue: "the team", preposition: "of", tenses: all, verbs: [seemProud] },
-  { pattern: "depProud", kind: "dependent", cue: "the result", preposition: "of", tenses: all, verbs: [seemProud] },
-  { pattern: "depReason", kind: "dependent", cue: "the delay", preposition: "for", tenses: all, verbs: [discussReason] },
-  { pattern: "depReason", kind: "dependent", cue: "the decision", preposition: "for", tenses: all, verbs: [discussReason] },
-  { pattern: "depSolution", kind: "dependent", cue: "the problem", preposition: "to", tenses: all, verbs: [findSolution] },
-  { pattern: "depSolution", kind: "dependent", cue: "the puzzle", preposition: "to", tenses: all, verbs: [findSolution] },
-  { pattern: "depInterest", kind: "dependent", cue: "music", preposition: "in", tenses: all, verbs: [showInterest] },
-  { pattern: "depInterest", kind: "dependent", cue: "science", preposition: "in", tenses: all, verbs: [showInterest] },
-  { pattern: "depNeed", kind: "dependent", cue: "more time", preposition: "for", tenses: all, verbs: [discussNeed] },
-  { pattern: "depNeed", kind: "dependent", cue: "help", preposition: "for", tenses: all, verbs: [discussNeed] },
 
   { pattern: "meansBy", kind: "usage", cue: "bus", preposition: "by", tenses: all, verbs: [travelVerb] },
   { pattern: "meansBy", kind: "usage", cue: "train", preposition: "by", tenses: all, verbs: [travelVerb] },
@@ -224,10 +177,9 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
   const clusters = verbalClusters(tense, subject, verb);
 
   const isPlace = item.kind === "place";
-  const isDependent = item.kind === "dependent";
   const isUsage = item.kind === "usage";
   const isPhrase = item.kind === "phrase";
-  const isOther = isDependent || isUsage || isPhrase;
+  const isOther = isUsage || isPhrase;
   const alternatives: string[] = [];
   if (!isPlace && !isOther) {
     const plain = conjugateVerbal(tense, subject, verb, form);
@@ -262,7 +214,7 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
     placeAcross: ["Gunakan across untuk gerakan melintasi.", "Use across for movement across."] ,
     placeThrough: ["Gunakan through untuk gerakan melewati suatu ruang.", "Use through for movement through a space."] ,
   };
-  const explanation = isDependent ? `Gunakan pasangan ${timePrepositionPatternLabel(item.pattern).split(" - ")[1]} bersama objeknya.` : extraExplanation[item.pattern]?.[0] ?? (isPlace
+  const explanation = extraExplanation[item.pattern]?.[0] ?? (isPlace
     ? item.preposition === "at" ? "Gunakan at untuk titik atau lokasi spesifik seperti the bus stop, the station, atau the office."
       : item.preposition === "on" ? "Gunakan on untuk permukaan (the table, the desk, the shelf) atau lantai gedung (the second floor)."
       : "Gunakan in untuk ruang tertutup atau wilayah yang lebih luas seperti the library, the kitchen, the park, atau nama kota."
@@ -271,7 +223,7 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
       : item.preposition === "in" ? "Gunakan in untuk bulan, tahun, dan bagian hari seperti the morning."
       : "Today, yesterday, dan tomorrow serta frasa waktu dengan this, last, next, atau every tidak memakai at/on/in.");
 
-  const explanationEn = isDependent ? `Use ${timePrepositionPatternLabel(item.pattern, "en").split(" - ")[1]} with its object.` : extraExplanation[item.pattern]?.[1] ?? (isPlace
+  const explanationEn = extraExplanation[item.pattern]?.[1] ?? (isPlace
     ? item.preposition === "at" ? "Use “at” for a specific point or location such as the bus stop, the station, or the office."
       : item.preposition === "on" ? "Use “on” for a surface (the table, the desk, the shelf) or a building floor (the second floor)."
       : "Use “in” for enclosed spaces or larger areas like the library, the kitchen, the park, or a city."
@@ -283,11 +235,10 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
   return {
     tense, mode: "verbal", form, subject, verb, timeSignal: isPlace || isOther ? undefined : phrase, answer,
     focused: {
-      label: isPhrase ? "Frasa preposisi" : isUsage ? "Penggunaan preposisi" : isDependent ? "Dependent prepositions" : isPlace ? "Preposisi tempat" : "Preposisi waktu",
+      label: isPhrase ? "Frasa preposisi" : isUsage ? "Penggunaan preposisi" : isPlace ? "Preposisi tempat" : "Preposisi waktu",
       pattern: item.pattern,
       instruction: `${timePrepositionPatternLabel(item.pattern)}. ` + (isUsage || isPhrase
-        ? "Susun kalimat dengan preposisi atau frasa yang sesuai." : isDependent
-        ? "Susun kalimat dan gunakan pasangan kata dengan preposisi yang sesuai." : isPlace
+        ? "Susun kalimat dengan preposisi atau frasa yang sesuai." : isPlace
         ? "Susun kalimat sesuai tense dan bentuk pada label. Gunakan pola preposisi yang dipilih untuk lokasi atau gerakan yang diberikan."
         : "Susun kalimat sesuai tense dan bentuk pada label. Gunakan pola preposisi yang dipilih untuk bahan waktu. Keterangan waktu boleh di awal atau akhir."),
       rows: [{
@@ -312,10 +263,9 @@ export function buildTimePrepositionQuestion(tense: Tense, form: SentenceForm, p
         { text: item.cue, role: isOther ? "Objek preposisi" : isPlace ? "Keterangan tempat" : "Keterangan waktu" },
       ] },
       en: {
-        label: isPhrase ? "Prepositional Phrases" : isUsage ? "Preposition Uses" : isDependent ? "Dependent Prepositions" : isPlace ? "Prepositions of Place" : "Time Prepositions",
+        label: isPhrase ? "Prepositional Phrases" : isUsage ? "Preposition Uses" : isPlace ? "Prepositions of Place" : "Time Prepositions",
         instruction: `${timePrepositionPatternLabel(item.pattern, "en")}. ` + (isUsage || isPhrase
-          ? "Build the sentence using the appropriate preposition or phrase." : isDependent
-          ? "Build the sentence using the appropriate word and preposition pair." : isPlace
+          ? "Build the sentence using the appropriate preposition or phrase." : isPlace
           ? "Build a sentence matching the tense and form labels. Use the selected preposition pattern for the place or movement cue."
           : "Build a sentence matching the tense and form labels. Use the selected preposition pattern for the time cue. Time expressions may go at the start or end."),
         rows: [{ label: "Sentence cues" }],

@@ -28,6 +28,7 @@ import { buildGerundQuestion, GERUND_PATTERNS, GERUND_TEMPLATES, GERUND_FAMILIES
 import { buildComparisonQuestion, COMPARISON_PATTERNS, COMPARISON_TENSES, COMPARISON_FORMS } from "../src/grammar/comparisonSentences";
 import { buildTimePrepositionQuestion, TIME_PREPOSITION_PATTERNS, TIME_PREPOSITION_TENSES, TIME_PREPOSITION_FORMS } from "../src/grammar/timePrepositionSentences";
 import { matchingGuideRuleIndices } from "../src/grammar/guidePatternMatch";
+import { DEPENDENT_PREPOSITION_FORMS, DEPENDENT_PREPOSITION_PATTERNS, DEPENDENT_PREPOSITION_TENSES, buildDependentPrepositionQuestion, dependentPrepositionEntries, supportsDependentPreposition } from "../src/grammar/dependentPrepositionSentences";
 import { TRANSITION_PATTERNS, TRANSITION_TENSES, buildTransitionQuestion, transitionItems, transitionTensesForPattern } from "../src/grammar/transitionSentences";
 import { getBasicsTopicGuide } from "../src/grammar/basics/topicGuidesEn";
 import { TopicGuide } from "../src/ui/TopicGuide";
@@ -615,8 +616,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 30);
-  assert.equal(new Set(focuses).size, 30);
+  assert.equal(focuses.length, 31);
+  assert.equal(new Set(focuses).size, 31);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -748,7 +749,7 @@ test("compact preset radios identify a single package and leave custom combinati
   }
 });
 
-test("SentenceSidebar groups all 29 topics and separates tense and mixed practice from exercise type", () => {
+test("SentenceSidebar groups all 30 topics and separates tense and mixed practice from exercise type", () => {
   const allItems = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items);
   for (const item of allItems) {
     assert.ok(item.sublabel.length > 5, item.label);
@@ -770,7 +771,7 @@ test("SentenceSidebar groups all 29 topics and separates tense and mixed practic
     const inputs = html.match(/<input\b[^>]*>/g) ?? [];
     assert.ok(inputs.some(tag => tag.includes(`value="${item.value ? topicForSentenceFocus(item.value) : "general"}"`) && tag.includes('checked=""')), item.label);
     const mainName = inputs.find(tag => tag.includes('value="general"'))!.match(/name="([^"]+)"/)![1];
-    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, item.value ? 32 : 3);
+    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, item.value ? 33 : 3);
     if (!item.value) {
       assert.match(html, /Paket cepat/);
       assert.doesNotMatch(html, />Reset<\/button>/);
@@ -868,23 +869,45 @@ test("time and place prepositions match raw cues, tense, and supported positions
   assert.throws(() => buildTimePrepositionQuestion("presentSimple", "positive", "many"), RangeError);
 });
 
-test("dependent prepositions generate and check each word pair", () => {
-  const patterns = [
-    ["depDepend", "on"], ["depListen", "to"], ["depWait", "for"], ["depBelieve", "in"],
-    ["depInterested", "in"], ["depAfraid", "of"], ["depGood", "at"], ["depProud", "of"],
-    ["depReason", "for"], ["depSolution", "to"], ["depInterest", "in"], ["depNeed", "for"],
-  ];
-  for (const [pattern, preposition] of patterns) {
-    for (const tense of ["presentSimple", "pastSimple", "futureSimple"] as const) {
-      for (const form of TIME_PREPOSITION_FORMS) {
-        const question = buildTimePrepositionQuestion(tense, form, pattern);
-        const object = question.focused!.rows[0].cues.objectComplement!;
-        assert.ok(object);
-        assert.ok(question.answer.includes(`${preposition} ${object}`), question.answer);
-        assert.equal(checkAnswer(question, question.answer).correct, true);
-        assert.equal(checkAnswer(question, question.answer.replace(`${preposition} ${object}`, `without ${object}`)).correct, false);
-        assert.ok(sentenceReading(question.answer, question), question.answer);
+test("dependent prepositions hide the preposition, check each word pair, and moved out of Prepositions", () => {
+  const entries = dependentPrepositionEntries();
+  assert.ok(entries.length >= 40);
+  for (const pattern of DEPENDENT_PREPOSITION_PATTERNS) {
+    assert.ok(entries.filter(e => e.pattern === pattern.value).length >= 6, pattern.value);
+  }
+  for (const entry of entries) {
+    for (const tense of entry.tenses ?? DEPENDENT_PREPOSITION_TENSES) {
+      for (const form of entry.forms ?? DEPENDENT_PREPOSITION_FORMS) {
+        assert.ok(supportsDependentPreposition(entry.pattern, tense, form));
       }
+    }
+  }
+  for (const pattern of DEPENDENT_PREPOSITION_PATTERNS) {
+    for (const tense of DEPENDENT_PREPOSITION_TENSES) for (const form of DEPENDENT_PREPOSITION_FORMS) {
+      if (!supportsDependentPreposition(pattern.value, tense, form)) continue;
+      for (let i = 0; i < 10; i++) {
+        const q = buildDependentPrepositionQuestion(tense, form, pattern.value);
+        const entry = entries.find(e => q.answer.includes(`${e.preposition} ${e.complement}`) && q.answer.toLowerCase().startsWith(form === "positive" || form === "negative" ? e.subject.toLowerCase() : ""))!;
+        assert.ok(entry, q.answer);
+        assert.equal(checkAnswer(q, q.answer).correct, true, q.answer);
+        for (const alternative of q.focused!.alternatives) assert.equal(checkAnswer(q, alternative).correct, true, alternative);
+        // A wrong preposition must fail, and the cue must not reveal the expected one.
+        const wrong = entry.preposition === "for" ? "of" : "for";
+        assert.equal(checkAnswer(q, q.answer.replace(` ${entry.preposition} ${entry.complement}`, ` ${wrong} ${entry.complement}`)).correct, false, q.answer);
+        const cueText = q.focused!.rows[0].cues.parts!.map(p => p.text).join(" ");
+        if (!entry.choices) assert.doesNotMatch(cueText, new RegExp(`\\b${entry.preposition}\\b`), cueText);
+        assert.doesNotMatch(q.focused!.instruction, new RegExp(`\\b${entry.word} ${entry.preposition}\\b`));
+        assert.ok(sentenceReading(q.answer, q), q.answer);
+      }
+    }
+  }
+  assert.ok(!TIME_PREPOSITION_PATTERNS.some(p => p.value.startsWith("dep")));
+  assert.equal(hasFillInExercises("dependentPrepositions"), false);
+  for (const locale of ["id", "en"] as const) {
+    const guide = getBasicsTopicGuide("dependentPrepositions", locale);
+    assert.equal(guide.rules.length, 6);
+    for (const pattern of DEPENDENT_PREPOSITION_PATTERNS) {
+      assert.ok(matchingGuideRuleIndices("dependentPrepositions", pattern.value, guide.rules).length, `${locale}:${pattern.value}`);
     }
   }
 });

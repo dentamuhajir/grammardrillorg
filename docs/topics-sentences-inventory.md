@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **29 topik**, **8 kategori**, **29 fokus Sentence**, **771 soal bank tersimpan**, **770 soal bank aktif**.
+Cakupan: **30 topik**, **8 kategori**, **30 fokus Sentence**, **771 soal bank tersimpan**, **770 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -30,6 +30,7 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Kata sifat, keterangan & preposisi | `adjectives` | 34/34 | - | `frequencyAdverbs` | - |
 | Kata sifat, keterangan & preposisi | `comparatives` | 29/29 | - | `comparisons` | - |
 | Kata sifat, keterangan & preposisi | `prepositions` | 49/49 | - | `timePrepositions` | - |
+| Kata sifat, keterangan & preposisi | `dependentPrepositions` | 0/0 | - | `dependentPrepositions` | - |
 | Klausa & kalimat kompleks | `conjunctions` | 35/35 | - | `reasonClause` | - |
 | Klausa & kalimat kompleks | `transitions` | 0/0 | - | `transitions` | - |
 | Klausa & kalimat kompleks | `relatives` | 39/39 | - | `relativeClause` | - |
@@ -526,7 +527,7 @@ Susun preposisi waktu (at/on/in/tanpa preposisi) dan preposisi tempat (at/on/in)
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): in / on / at · on time vs in time; in / on / at (Tempat); for vs since vs during · by vs until; Pasangan tetap (adj / verb / noun + preposition); Verb + preposition dalam pertanyaan; Waktu tanpa in/on/at.
+Aturan materi (ID): in / on / at · on time vs in time; in / on / at (Tempat); for vs since vs during · by vs until; Fungsi: with, for, of, from; Verb + preposition dalam pertanyaan; Waktu tanpa in/on/at.
 
 Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (35), [basics/extended.ts](../src/grammar/basics/extended.ts) (5), [basics/curated.ts](../src/grammar/basics/curated.ts) (9). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
@@ -559,18 +560,6 @@ Sumber: Generator melalui [timePrepositionSentences.ts](../src/grammar/timePrepo
 | placeOutOf | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | placeAcross | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | placeThrough | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depDepend | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depListen | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depWait | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depBelieve | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depInterested | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depAfraid | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depGood | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depProud | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depReason | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depSolution | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depInterest | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
-| depNeed | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | meansBy | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | meansWith | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | purposeFor | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
@@ -582,6 +571,32 @@ Sumber: Generator melalui [timePrepositionSentences.ts](../src/grammar/timePrepo
 | phraseAdvance | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | phraseMistake | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | phraseFront | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+
+## Dependent Prepositions (`dependentPrepositions`)
+
+Hanya Susun kalimat (tanpa bank isian): verb/adjective/noun + preposisi, preposisi + V-ing, verb + objek + preposisi, dan pasangan yang sering tertukar pada Present/Past/Future Simple P/N/Q. Preposisi disembunyikan pada cue. Soal isian pasangan tetap lama tetap berada di topik prepositions.
+
+Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
+
+Aturan materi (ID): Verb + preposisi; Adjective + preposisi; Noun + preposisi; Preposisi + V-ing; Verb + objek + preposisi; Pasangan yang sering tertukar.
+
+Sumber isian: . Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+
+Aturan pada bank isian: .
+
+### Fokus `dependentPrepositions`
+
+Sumber: Bank melalui [dependentPrepositionSentences.ts](../src/grammar/dependentPrepositionSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| verbPrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| adjectivePrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| nounPrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| prepGerund | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| verbObjectPrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| contrast | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
 ## Conjunctions (`conjunctions`)
 
