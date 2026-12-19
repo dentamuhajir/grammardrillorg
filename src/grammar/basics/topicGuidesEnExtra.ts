@@ -443,7 +443,7 @@ export const BASICS_TOPIC_GUIDES_EN_EXTRA: Record<ExtraGuideTopic, BasicsTopicGu
   },
 
   phrasalVerbs: {
-    summary: "Phrasal verbs combine a verb with one or two particles to form a new meaning. Pay attention to whether the phrasal verb is separable (object pronoun goes in the middle) or inseparable.",
+    summary: "Phrasal verbs combine a verb with one or two particles to form a new meaning. Pay attention to whether the phrasal verb is separable (object pronoun goes in the middle) or inseparable. Here the particle changes the meaning (give up = stop trying); verbs that simply take a fixed preposition, like depend on, belong to the Dependent Prepositions topic.",
     rules: [
       rule(
         "Separable phrasal verbs (figure out, turn down, put off, look up)",

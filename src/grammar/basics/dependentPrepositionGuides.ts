@@ -9,7 +9,7 @@ const rule = (label: string, detail: string, formula: GuideToken[], examples: Gu
 
 /** Rule order is referenced by guidePatternMatch: verb, adjective, noun, gerund, verb + object, contrast. */
 export const DEPENDENT_PREPOSITION_GUIDE_ID: BasicsTopicGuide = {
-  summary: "Banyak verb, adjective, dan noun selalu diikuti preposisi tertentu: depend on, interested in, reason for. Preposisinya tidak bisa ditebak dari arti katanya, jadi pelajari kata dan preposisinya sebagai satu pasangan.",
+  summary: "Banyak verb, adjective, dan noun selalu diikuti preposisi tertentu: depend on, interested in, reason for. Preposisinya tidak bisa ditebak dari arti katanya, jadi pelajari kata dan preposisinya sebagai satu pasangan. Berbeda dengan phrasal verb, preposisinya tidak mengubah arti kata: depend on tetap berarti bergantung, sedangkan give up berarti menyerah.",
   rules: [
     rule(
       "Verb + preposisi",
@@ -77,7 +77,7 @@ export const DEPENDENT_PREPOSITION_GUIDE_ID: BasicsTopicGuide = {
 };
 
 export const DEPENDENT_PREPOSITION_GUIDE_EN: BasicsTopicGuide = {
-  summary: "Many verbs, adjectives, and nouns are always followed by a particular preposition: depend on, interested in, reason for. The preposition cannot be guessed from the meaning, so learn the word and its preposition as one pair.",
+  summary: "Many verbs, adjectives, and nouns are always followed by a particular preposition: depend on, interested in, reason for. The preposition cannot be guessed from the meaning, so learn the word and its preposition as one pair. Unlike a phrasal verb, the preposition does not change the meaning: depend on still means depend, while give up means stop trying.",
   rules: [
     rule(
       "Verb + preposition",

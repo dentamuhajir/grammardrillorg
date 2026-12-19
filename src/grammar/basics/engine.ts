@@ -2712,7 +2712,7 @@ export const BASICS_TOPIC_GUIDES: Record<BasicsTopic, BasicsTopicGuide> = {
     ],
   },
   phrasalVerbs: {
-    summary: "Pelajari phrasal verbs dan ungkapan percakapan sebagai satu kesatuan. Perhatikan apakah partikelnya dapat dipisah oleh objek (separable) atau tidak dapat dipisah (inseparable).",
+    summary: "Pelajari phrasal verbs dan ungkapan percakapan sebagai satu kesatuan. Perhatikan apakah partikelnya dapat dipisah oleh objek (separable) atau tidak dapat dipisah (inseparable). Partikel di sini mengubah arti verb (give up = menyerah); verb yang hanya meminta preposisi tetap seperti depend on dibahas di topik Dependent Prepositions.",
     rules: [
       { visual: PHRASAL_GUIDE_VISUALS.figureFind, label: "Figure out dan find out (Separable)", detail: "Figure out berarti menemukan solusi lewat pemikiran; find out berarti memperoleh informasi. Dengan separable phrasal verb (figure out, turn down, look up, put off, call off), objek kata ganti (it/them) wajib diletakkan di tengah: figure it out, turn it down, look it up." },
       { visual: PHRASAL_GUIDE_VISUALS.separableThreeWord, label: "Inseparable & Three-Word Phrasal Verbs", detail: "Look after (merawat) adalah inseparable: objek selalu di belakang (look after our cat). Phrasal verb tiga kata tidak dapat dipisah: look forward to + V-ing (menantikan), put up with (mentoleransi), come up with (menemukan ide), get along with (rukun), cut down on (mengurangi)." },

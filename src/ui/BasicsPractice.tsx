@@ -40,6 +40,9 @@ export const TOPIC_GROUPS: { label: string; topics: BasicsTopic[] }[] = GRAMMAR_
 export const TOPIC_GROUPS_EN: { label: string; topics: BasicsTopic[] }[] = GRAMMAR_TOPIC_CATEGORIES
   .map(group => ({ label: group.label.en, topics: group.topics.filter(hasFillInExercises) }));
 
+/** Topics included in the fill-in shuffle (arrange-only topics are excluded). */
+export const FILL_IN_TOPIC_COUNT = TOPIC_GROUPS.reduce((sum, group) => sum + group.topics.length, 0);
+
 export function getTopicGroups(locale: Locale = "id") {
   return locale === "en" ? TOPIC_GROUPS_EN : TOPIC_GROUPS;
 }
@@ -332,7 +335,7 @@ export function BasicsTopicPicker({ filter, onChange, compact = false, query = "
         <input type="radio" name={groupName} value="all" checked={filter === "all"} onChange={() => onChange("all")} />
         <span className="topics-nav-text">
           <strong>{t({ en: "Topic shuffle · all topics", id: "Acak Topik · semua topik" })}</strong>
-          <small>{t({ en: "All 28 grammar topics shuffled", id: "28 topik grammar secara acak" })}</small>
+          <small>{t({ en: `All ${FILL_IN_TOPIC_COUNT} grammar topics shuffled`, id: `${FILL_IN_TOPIC_COUNT} topik grammar secara acak` })}</small>
         </span>
       </label>}
       {visibleGroups.length === 0 && <p className="topics-search-empty">{t({ en: "No matching topic found.", id: "Topik tidak ditemukan." })}</p>}
