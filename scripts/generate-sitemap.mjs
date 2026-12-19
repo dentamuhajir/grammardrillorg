@@ -101,7 +101,7 @@ try {
   const hubContentUpdated = "2026-12-15";
   const hubModes = new Set(["sentences", "basics", "playbooks", "explorer", "articles", "qa", "story"]);
   for (const pair of pairs) {
-    const lastmod = pair.mode === "privacy" ? "2026-12-13"
+    const lastmod = pair.mode === "privacy" ? "2026-12-19"
       : !pair.detail && hubModes.has(pair.mode) ? hubContentUpdated : undefined;
     const enUrl = new URL(pair.en, origin).href;
     const idUrl = new URL(pair.id, origin).href;

@@ -466,7 +466,7 @@ test("desktop App connects canonical topic choices to Build Sentences while keep
     assert.equal(r.root.findByProps({ id: "sentence-answer" }).props.value, "My draft");
     assert.equal(loadSentenceSettings().filter.focus, "modals");
     choose(r, "articles");
-    assert.equal(env.location.pathname, "/sentences/articles/build/articles");
+    assert.equal(env.location.pathname, "/sentences/articles/build");
     choose(r, "all");
     assert.equal(env.location.pathname, "/sentences/mixed/build");
     assert.equal(byClass(r, "grammar-exercise-picker").length, 0);

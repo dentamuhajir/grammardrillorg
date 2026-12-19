@@ -1,7 +1,7 @@
 import type { Locale } from "./i18n";
 import { CANONICAL_ORIGIN, CONTACT_EMAIL, CREATOR_NAME } from "./aboutContent";
 
-export const PRIVACY_LAST_UPDATED = "2026-12-13";
+export const PRIVACY_LAST_UPDATED = "2026-12-19";
 
 export interface PrivacySection {
   id: string;
@@ -27,7 +27,7 @@ export const PRIVACY_CONTENT: Record<Locale, PrivacyCopy> = {
     eyebrow: "PRIVACY POLICY",
     title: "Privacy Policy",
     updatedLabel: "Last updated",
-    updatedDate: "December 13, 2026",
+    updatedDate: "December 19, 2026",
     intro: `This Privacy Policy explains how Grammar Drill (${CANONICAL_ORIGIN}), created by ${CREATOR_NAME}, handles information when you use this website. Grammar Drill is free to use and does not require account registration.`,
     backToPractice: "Back to Practice",
     aboutLink: "About Grammar Drill",
@@ -55,13 +55,14 @@ export const PRIVACY_CONTENT: Record<Locale, PrivacyCopy> = {
       },
       {
         id: "advertising-cookies",
-        heading: "3. Advertising, Cookies, and Third-Party Vendors (Google AdSense)",
+        heading: "3. Advertising, Analytics, Cookies, and Third-Party Vendors",
         paragraphs: [
-          "To support hosting, maintenance, and ongoing development while keeping Grammar Drill free, this site may display advertisements served by Google AdSense and its partners.",
-          "Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the internet.",
+          "To support hosting, maintenance, and ongoing development while keeping Grammar Drill free, this site may display advertisements served by Google AdSense and its partners. We also use Google Analytics 4 (GA4) to understand aggregated traffic trends, popular lessons, and how visitors navigate the site.",
+          "Third-party vendors, including Google, use cookies to measure site usage and serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the internet.",
         ],
         bullets: [
           "You may opt out of personalized advertising by visiting Google Ads Settings (https://adssettings.google.com/).",
+          "You can opt out of Google Analytics measurement using the Google Analytics Opt-out Browser Add-on (https://tools.google.com/dlpage/gaoptout).",
           "You can also opt out of some third-party vendors' uses of cookies for personalized advertising at https://www.aboutads.info/choices/.",
           "You may disable or clear cookies at any time through your browser settings.",
         ],
@@ -100,7 +101,7 @@ export const PRIVACY_CONTENT: Record<Locale, PrivacyCopy> = {
     eyebrow: "KEBIJAKAN PRIVASI",
     title: "Kebijakan Privasi",
     updatedLabel: "Terakhir diperbarui",
-    updatedDate: "13 Desember 2026",
+    updatedDate: "19 Desember 2026",
     intro: `Kebijakan Privasi ini menjelaskan bagaimana Grammar Drill (${CANONICAL_ORIGIN}), yang dibuat oleh ${CREATOR_NAME}, menangani informasi saat Anda menggunakan situs ini. Grammar Drill gratis digunakan dan tidak memerlukan pendaftaran akun.`,
     backToPractice: "Kembali ke Latihan",
     aboutLink: "Tentang Grammar Drill",
@@ -128,13 +129,14 @@ export const PRIVACY_CONTENT: Record<Locale, PrivacyCopy> = {
       },
       {
         id: "advertising-cookies",
-        heading: "3. Iklan, Cookie, dan Pihak Ketiga (Google AdSense)",
+        heading: "3. Iklan, Analitik, Cookie, dan Pihak Ketiga",
         paragraphs: [
-          "Untuk mendukung biaya hosting, pemeliharaan, dan pengembangan berkelanjutan agar Grammar Drill tetap gratis diakses, situs ini dapat menayangkan iklan yang disediakan oleh Google AdSense dan mitranya.",
-          "Vendor pihak ketiga, termasuk Google, menggunakan cookie untuk menayangkan iklan berdasarkan kunjungan pengguna sebelumnya ke situs ini atau situs lain di internet. Penggunaan cookie iklan oleh Google memungkinkan Google dan mitranya menayangkan iklan berdasarkan kunjungan Anda ke situs ini dan/atau situs lain.",
+          "Untuk mendukung biaya hosting, pemeliharaan, dan pengembangan berkelanjutan agar Grammar Drill tetap gratis diakses, situs ini dapat menayangkan iklan yang disediakan oleh Google AdSense dan mitranya. Kami juga menggunakan Google Analytics 4 (GA4) untuk memahami tren kunjungan secara agregat, materi yang paling sering dipelajari, dan cara pengguna menavigasi situs.",
+          "Vendor pihak ketiga, termasuk Google, menggunakan cookie untuk mengukur penggunaan situs dan menayangkan iklan berdasarkan kunjungan pengguna sebelumnya ke situs ini atau situs lain di internet. Penggunaan cookie iklan oleh Google memungkinkan Google dan mitranya menayangkan iklan berdasarkan kunjungan Anda ke situs ini dan/atau situs lain.",
         ],
         bullets: [
           "Anda dapat menonaktifkan iklan yang dipersonalisasi melalui Pengaturan Iklan Google (https://adssettings.google.com/).",
+          "Anda dapat menonaktifkan pengukuran Google Analytics melalui Google Analytics Opt-out Browser Add-on (https://tools.google.com/dlpage/gaoptout).",
           "Anda juga dapat mengelola preferensi cookie iklan pihak ketiga melalui https://www.aboutads.info/choices/.",
           "Anda dapat menonaktifkan atau menghapus cookie kapan saja melalui pengaturan browser Anda.",
         ],

@@ -28,7 +28,7 @@ try {
   await writeFile(bundleFile, bundled.outputFiles[0].text);
   const { render, getChangelogMeta } = await import(pathToFileURL(bundleFile).href);
   const urls = { en: new URL(`${base}changelog`, origin).href, id: new URL(`${base}id/changelog`, origin).href };
-  const ogImage = new URL("og-image.png", siteUrl).href;
+  const ogImage = new URL("og-image.jpg", siteUrl).href;
   for (const locale of ["en", "id"]) {
     const meta = getChangelogMeta(locale);
     const html = template.replace('<html lang="en">', `<html lang="${locale}">`)
