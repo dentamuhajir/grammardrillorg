@@ -38,7 +38,7 @@ const bundled = await build({
       import { getTenseGuide } from "./src/grammar/tenseGuides";
       import { PLAYBOOKS, getPlaybookById } from "./src/grammar/playbooks";
       import { getBasicsTopicGuide } from "./src/grammar/basics/topicGuidesEn";
-      import { SENTENCE_TOPIC_BINDINGS } from "./src/grammar/topicCatalog";
+      import { SENTENCE_TOPIC_BINDINGS, hasFillInExercises } from "./src/grammar/topicCatalog";
       import { getSentenceFocusGroups } from "./src/grammar/sentenceSettings";
       import { PRIVACY_CONTENT } from "./src/privacyContent";
       export { legacyAliases } from "./scripts/legacy-route-aliases";
@@ -108,8 +108,12 @@ const bundled = await build({
 
       function renderTopicLinks(locale, base) {
         const topics = Object.keys(TOPIC_SLUGS);
-        return \`<section><h2>\${locale === "en" ? "28 Essential English Grammar Topics" : "28 Topik Grammar Bahasa Inggris"}</h2><ul>\${topics.map(
-          (topic) => \`<li><a href="\${esc(buildAppHref(locale, "basics", base, topic))}">\${esc(BASICS_LABELS[topic])}</a> — \${esc(getBasicsSublabel(topic, locale))}</li>\`
+        const topicHref = (topic) => {
+          const target = getCanonicalRoute("basics", topic);
+          return buildAppHref(locale, target.mode, base, target.detail);
+        };
+        return \`<section><h2>\${locale === "en" ? \`\${topics.length} Essential English Grammar Topics\` : \`\${topics.length} Topik Grammar Bahasa Inggris\`}</h2><ul>\${topics.map(
+          (topic) => \`<li><a href="\${esc(topicHref(topic))}">\${esc(BASICS_LABELS[topic])}</a> — \${esc(getBasicsSublabel(topic, locale))}</li>\`
         ).join("")}</ul></section>\`;
       }
 
@@ -204,7 +208,7 @@ const bundled = await build({
             <h1>\${esc(heading)} — \${isEn ? "Sentence Builder Practice" : "Latihan Menyusun Kalimat"}</h1>
             \${focusItem ? \`<p>\${esc(focusItem.sublabel)}</p>\` : ""}
             \${binding ? renderTopicGuideHtml(binding.topicId, locale) : ""}
-            \${binding ? \`<p><a href="\${esc(buildAppHref(locale, "basics", base, binding.topicId))}">\${isEn ? "Practice fill-in exercises for this topic →" : "Latihan isian untuk topik ini →"}</a></p>\` : ""}
+            \${binding && hasFillInExercises(binding.topicId) ? \`<p><a href="\${esc(buildAppHref(locale, "basics", base, binding.topicId))}">\${isEn ? "Practice fill-in exercises for this topic →" : "Latihan isian untuk topik ini →"}</a></p>\` : ""}
             \${renderTopicLinks(locale, base)}
           </article>\`;
         }
@@ -270,7 +274,8 @@ const bundled = await build({
           { mode: "sentences", detail: "combined" },
           ...Object.keys(TENSE_SLUGS).map((detail) => ({ mode: "explorer", detail })),
           ...Object.keys(PLAYBOOK_SLUGS).map((detail) => ({ mode: "playbooks", detail })),
-          ...Object.keys(TOPIC_SLUGS).map((detail) => ({ mode: "basics", detail })),
+          // Arrange-only topics have no fill-in page; their Build Sentence page is prerendered instead.
+          ...Object.keys(TOPIC_SLUGS).filter((detail) => hasFillInExercises(detail)).map((detail) => ({ mode: "basics", detail })),
           ...SENTENCE_FOCUSES.map((detail) => ({ mode: "sentences", detail })),
         ];
 

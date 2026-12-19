@@ -38,11 +38,12 @@ export const BASICS_LABELS = {
   collocations: "Collocations & Chunks",
   phrasalVerbs: "Phrasal Verbs & Everyday Expressions",
   causatives: "Causative Verbs",
-  determiners: "Determiners & Demonstratives",
+  determiners: "Demonstratives & Other Determiners",
   reportedSpeech: "Reported Speech",
   nounClauses: "Noun Clauses",
   participles: "Participles & Reduced Clauses",
   inversion: "Inversion & Emphasis",
+  transitions: "Linking Words & Transitions",
 };
 
 export const BASICS_SUBLABELS: Record<keyof typeof BASICS_LABELS, string> = {
@@ -74,6 +75,7 @@ export const BASICS_SUBLABELS: Record<keyof typeof BASICS_LABELS, string> = {
   nounClauses: "Anak kalimat benda (what/whether + S + V)",
   participles: "Klausa ringkas V-ing / V3",
   inversion: "Pembalikan untuk penekanan (hardly, not only)",
+  transitions: "Penghubung antarkalimat (however, therefore)",
 };
 
 export const BASICS_SUBLABELS_EN: Record<keyof typeof BASICS_LABELS, string> = {
@@ -105,6 +107,7 @@ export const BASICS_SUBLABELS_EN: Record<keyof typeof BASICS_LABELS, string> = {
   nounClauses: "Clauses acting as nouns (what/whether + S + V)",
   participles: "Reduced & participle clauses (V-ing / V3)",
   inversion: "Negative inversion & cleft emphasis",
+  transitions: "Sentence connectors (however, therefore, otherwise)",
 };
 
 export function getBasicsSublabel(topic: keyof typeof BASICS_LABELS, locale: Locale = "id"): string {

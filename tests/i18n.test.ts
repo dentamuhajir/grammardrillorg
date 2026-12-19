@@ -1,5 +1,5 @@
 import { legacyAliases } from "../scripts/legacy-route-aliases";
-import { getGrammarTopic, SENTENCE_TOPIC_BINDINGS } from "../src/grammar/topicCatalog";
+import { arrangeOnlyFocus, getGrammarTopic, SENTENCE_TOPIC_BINDINGS } from "../src/grammar/topicCatalog";
 import { selectSentenceFocus, STARTER_SENTENCE_FILTER } from "../src/grammar/sentenceSettings";
 import { sentencePracticeKey } from "../src/ui/PracticeWorkspace";
 import assert from "node:assert/strict";
@@ -69,6 +69,15 @@ test("legacy topic and sentence URLs retain their exercise intent and normalize 
     for (const topic of Object.keys(TOPIC_SLUGS) as BasicsTopic[]) {
       for (const entry of ["topics", "basics"]) {
         const old = parseAppRoute(`${prefix}/${entry}/${topic}`, base);
+        const focus = arrangeOnlyFocus(topic);
+        if (focus) {
+          // Arrange-only topics have no fill-in page: their topic URLs open Build Sentence.
+          assert.deepEqual(old, { locale, mode: "sentences", detail: focus, needsNormalize: true });
+          const next = buildAppHref(locale, old.mode, base, old.detail);
+          assert.match(next, /\/sentences\/.+\/build$/);
+          assert.equal(parseAppRoute(next, base).needsNormalize, false);
+          continue;
+        }
         assert.deepEqual(old, { locale, mode: "basics", detail: topic, needsNormalize: true });
         const next = buildAppHref(locale, old.mode, base, old.detail);
         assert.match(next, /\/sentences\/.+\/fill-in$/);
@@ -426,11 +435,11 @@ test("Sentence Guide (TopicGuide + all 15 focus guides + gerundGuide) has zero I
   }
 });
 
-test("Grammar Topics (all 28 guides, sublabels, 721 questions, mistakeHint & UI) have zero Indonesian leakage in EN mode", () => {
+test("Grammar Topics (all 29 guides, sublabels, 721 questions, mistakeHint & UI) have zero Indonesian leakage in EN mode", () => {
   const INDONESIAN_LEAK = /\b(Aturan|Contoh Kalimat|Rumus|Kurang tepat|Bandingkan makna|Padanan Indonesia|Bahan kalimat|Subjek|Pelengkap|Keterangan|Penghubung|Gunakan|dipakai|kalimat|benda|kegiatan|sebelum|sesudah|adalah|tidak|untuk|dengan|pada|yang|atau|ketik|pilih|pelajari|jawaban|belum tepat)\b/i;
 
   const allTopics = Object.keys(BASICS_LABELS) as BasicsTopic[];
-  assert.equal(allTopics.length, 28);
+  assert.equal(allTopics.length, 29);
 
   for (const topic of allTopics) {
     const sublabelEn = getBasicsSublabel(topic, "en");
@@ -541,7 +550,7 @@ test("URL routing maps default EN at root and ID under /id across all modes and 
   }
 });
 
-test("deep-link routing covers all 12 tenses, 28 topics, and 28 sentence focuses in EN and ID", () => {
+test("deep-link routing covers all 12 tenses, 29 topics, and 29 sentence focuses in EN and ID", () => {
   assert.equal(TENSE_ORDER.length, 12);
   for (const tense of TENSE_ORDER) {
     const slug = TENSE_SLUGS[tense];
@@ -561,14 +570,17 @@ test("deep-link routing covers all 12 tenses, 28 topics, and 28 sentence focuses
   }
 
   const allTopics = Object.keys(BASICS_LABELS) as BasicsTopic[];
-  assert.equal(allTopics.length, 28);
+  assert.equal(allTopics.length, 29);
   for (const topic of allTopics) {
     const slug = TOPIC_SLUGS[topic];
     assert.match(slug, /^[a-z]+(-[a-z]+)*$/);
     for (const locale of ["en", "id"] as const) {
       const path = buildAppPath(locale, "basics", topic);
       assert.equal(path, `${locale === "id" ? "/id" : ""}/sentences/${slug}/fill-in`);
-      assert.deepEqual(parseAppRoute(path), { locale, mode: "basics", detail: topic, needsNormalize: false });
+      const focus = arrangeOnlyFocus(topic);
+      assert.deepEqual(parseAppRoute(path), focus
+        ? { locale, mode: "sentences", detail: focus, needsNormalize: true }
+        : { locale, mode: "basics", detail: topic, needsNormalize: false });
       const meta = getRouteMeta(locale, "basics", topic);
       assert.ok(meta.title.includes(BASICS_LABELS[topic]));
     }
@@ -578,7 +590,7 @@ test("deep-link routing covers all 12 tenses, 28 topics, and 28 sentence focuses
     );
   }
 
-  assert.equal(SENTENCE_FOCUSES.length, 28);
+  assert.equal(SENTENCE_FOCUSES.length, 29);
   for (const focus of SENTENCE_FOCUSES) {
     const slug = FOCUS_SLUGS[focus];
     assert.match(slug, /^[a-z]+(-[a-z]+)*$/);
@@ -812,8 +824,12 @@ test("sentence-builder pages declare their topic fill-in page as the SEO canonic
   assert.deepEqual(getCanonicalRoute("sentences", "conditionals"), { mode: "basics", detail: "conditionals" });
   assert.deepEqual(getCanonicalRoute("sentences", "frequencyAdverbs"), { mode: "basics", detail: "adjectives" });
   for (const focus of SENTENCE_FOCUSES) {
-    assert.equal(getCanonicalRoute("sentences", focus).mode, "basics", focus);
+    // Arrange-only topics have no fill-in page, so their Build Sentence page is canonical.
+    const expected = arrangeOnlyFocus(SENTENCE_TOPIC_BINDINGS[focus].topicId) ? "sentences" : "basics";
+    assert.equal(getCanonicalRoute("sentences", focus).mode, expected, focus);
   }
+  assert.deepEqual(getCanonicalRoute("basics", "transitions"), { mode: "sentences", detail: "transitions" });
+  assert.deepEqual(getCanonicalRoute("sentences", "transitions"), { mode: "sentences", detail: "transitions" });
   // Pages without a duplicate stay self-canonical.
   assert.deepEqual(getCanonicalRoute("sentences"), { mode: "sentences" });
   assert.deepEqual(getCanonicalRoute("sentences", "mixed"), { mode: "sentences", detail: "mixed" });

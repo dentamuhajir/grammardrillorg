@@ -73,7 +73,7 @@ export function buildDeterminerQuestion(
     return {
       tense, mode, form, subject, verb, answer,
       focused: {
-        label: "Determiners & Demonstratives",
+        label: "Demonstratives & Other Determiners",
         instruction: `Benda berada ${nearId} dan berbentuk ${countId}. Tambahkan demonstrative yang tepat dan susun kalimat sesuai label.`,
         rows: [{ label: "Bahan kalimat", detail, cues: { subject: subject.text, verb: verb.base, complement: noun } }],
         explanation: `Gunakan ${determiner} untuk benda ${singular ? "tunggal" : "jamak"} yang ${nearId}: ${determiner} ${noun}.`,
@@ -89,7 +89,7 @@ export function buildDeterminerQuestion(
           ],
         },
         en: {
-          label: "Determiners & Demonstratives",
+          label: "Demonstratives & Other Determiners",
           instruction: `The item is ${nearEn} and ${countEn}. Add the right demonstrative and arrange the sentence using the labels.`,
           rows: [{ label: "Sentence cues", detail }],
           explanation: `Use ${determiner} for a ${singular ? "singular" : "plural"} noun ${nearEn}: ${determiner} ${noun}.`,
@@ -122,7 +122,7 @@ export function buildDeterminerQuestion(
   return {
     tense, mode, form, subject, complement, answer,
     focused: {
-      label: "Determiners & Demonstratives",
+      label: "Demonstratives & Other Determiners",
       instruction: `Benda berada ${nearId} dan berbentuk ${countId}. Tambahkan demonstrative yang tepat dan sesuaikan bentuk be sesuai label.`,
       rows: [{
         label: "Bahan kalimat",
@@ -156,7 +156,7 @@ export function buildDeterminerQuestion(
         ],
       },
       en: {
-        label: "Determiners & Demonstratives",
+        label: "Demonstratives & Other Determiners",
         instruction: `The item is ${nearEn} and ${countEn}. Add the right demonstrative and match the form of be using the labels.`,
         rows: [{ label: "Sentence cues", detail }],
         explanation: `Use ${determiner} for a ${singular ? "singular" : "plural"} noun ${nearEn}: ${determiner} ${noun}. Match be to the ${singular ? "singular" : "plural"} subject.`,

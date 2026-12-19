@@ -24,6 +24,7 @@ import { passiveVoicePatternLabel } from "../grammar/passiveVoiceSentences";
 import { agreementPatternLabel } from "../grammar/agreementSentences";
 import { participlePatternLabel } from "../grammar/participleSentences";
 import { ellipsisPatternLabel } from "../grammar/ellipsisSentences";
+import { transitionPatternLabel } from "../grammar/transitionSentences";
 import { collocationPatternLabel } from "../grammar/collocationSentences";
 import { SentenceExplanation } from "./SentenceExplanation";
 import { BottomSheet } from "./BottomSheet";
@@ -210,12 +211,13 @@ function filterSummary(f: MultiQuizFilter, locale: Locale = "id"): string {
   if (f.focus === "agreement") return `Subject–Verb Agreement · ${agreementPatternLabel(f.focusPattern, locale)} · Present Simple · ${formsText}`;
   if (f.focus === "participles") return `Participles & Reduced Clauses · ${participlePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "ellipsis") return `Ellipsis & Substitution · ${ellipsisPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
+  if (f.focus === "transitions") return `Linking Words & Transitions · ${transitionPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "collocations") return `Collocations & Natural Chunks · ${collocationPatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "passiveVoice") return `Passive Voice · ${passiveVoicePatternLabel(f.focusPattern, locale)} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "inversion") return `Inversion & Emphasis · ${f.focusPattern === "negativeAdverbial" ? "Never / Rarely / Seldom" : f.focusPattern === "notOnly" ? "Not only … but also" : f.focusPattern === "cleftEmphasis" ? "It-cleft" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")}`;
   if (f.focus === "nounClauses") return `Noun Clauses · ${f.focusPattern === "thatClause" ? "that-clause" : f.focusPattern === "whetherClause" ? "whether / if" : f.focusPattern === "whClause" ? "wh-clause" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "phrasalVerbs") return `Phrasal Verbs · ${f.focusPattern === "separableNoun" ? "Separable + noun" : f.focusPattern === "separablePronoun" ? "Separable + pronoun" : f.focusPattern === "inseparable" ? "Inseparable" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
-  if (f.focus === "determiners") return `Determiners & Demonstratives · ${f.focusPattern === "demonstrativeNear" ? "this / these" : f.focusPattern === "demonstrativeFar" ? "that / those" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
+  if (f.focus === "determiners") return `Demonstratives & Other Determiners · ${f.focusPattern === "demonstrativeNear" ? "this / these" : f.focusPattern === "demonstrativeFar" ? "that / those" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
   if (f.focus === "questions") return `Question Formation \u00b7 ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} \u00b7 ${f.focusPattern === "tagPositive" || f.focusPattern === "tagNegative" ? "Question tag" : f.focusPattern === "indirectWh" || f.focusPattern === "indirectYesNo" ? "Indirect question" : f.focusPattern ? "WH-question" : allPatterns}`;
   if (f.focus === "pronouns") return `Pronouns & Possessives \u00b7 ${f.focusPattern === "pronounSubject" ? "Subject pronoun" : f.focusPattern === "pronounObject" ? "Object pronoun" : f.focusPattern === "pronounPossessive" ? "Possessive determiner" : allPatterns} \u00b7 ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} \u00b7 ${formsText}`;
   if (f.focus === "plurals") return `Singular & Plural · ${f.focusPattern === "nounSingular" ? "Singular" : f.focusPattern === "nounPlural" ? "Plural" : allPatterns} · ${f.tenses.map(t => TENSE_LABELS[t]).join(" / ")} · ${formsText}`;
@@ -380,6 +382,7 @@ export function SentencePractice({
     : activeFocus === "agreement" ? getBasicsTopicGuide("agreement", locale)
     : activeFocus === "participles" ? getBasicsTopicGuide("participles", locale)
     : activeFocus === "ellipsis" ? getBasicsTopicGuide("ellipsis", locale)
+    : activeFocus === "transitions" ? getBasicsTopicGuide("transitions", locale)
     : activeFocus === "collocations" ? getBasicsTopicGuide("collocations", locale)
     : activeFocus === "passiveVoice" ? getBasicsTopicGuide("passiveVoice", locale)
     : activeFocus === "inversion" ? getBasicsTopicGuide("inversion", locale)

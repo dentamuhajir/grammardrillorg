@@ -409,7 +409,7 @@ function mountApp() {
   return renderer;
 }
 
-test("shared picker covers 28 canonical topics, six categories and separate tense/mixed entries in ID and EN", () => {
+test("shared picker covers 28 canonical topics, eight categories and separate tense/mixed entries in ID and EN", () => {
   const env = environment(true); let r: ReactTestRenderer | undefined;
   try {
     for (const locale of ["id", "en"] as const) {
@@ -418,7 +418,7 @@ test("shared picker covers 28 canonical topics, six categories and separate tens
       }))); });
       const radios = r!.root.findAllByType("input");
       assert.deepEqual(radios.map(node => node.props.value).sort(), ["general", "all", "combined", ...Object.keys(BASICS_LABELS)].sort());
-      assert.equal(byClass(r!, "topics-filter-group").length, 6);
+      assert.equal(byClass(r!, "topics-filter-group").length, 8);
       assert.equal(radios.filter(node => node.props.checked).length, 1);
       assert.equal(radios.find(node => node.props.checked)!.props.value, "prepositions");
       assert.doesNotMatch(text(r!.root), /Fokus susun:|Sentence focus:/);

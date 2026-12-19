@@ -78,6 +78,13 @@ const FOCUS_PATTERN_RULE_INDICES: Partial<Record<LegacySentenceFocus, Record<str
     substitutionOne: [3],
     auxiliaryEllipsis: [3],
   },
+  transitions: {
+    contrast: [0, 4],
+    result: [1, 4],
+    addition: [2],
+    alternative: [3],
+    semicolon: [4],
+  },
   collocations: {
     makeDo: [0, 1],
     takeHave: [2, 3],

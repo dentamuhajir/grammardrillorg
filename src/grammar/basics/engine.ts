@@ -1,4 +1,5 @@
 import { BASICS_LABELS } from "../labels";
+import { TRANSITION_GUIDE_ID } from "./transitionGuides";
 import type { Locale } from "../../i18n";
 import { ARTICLE_OVERRIDES, CURATED_QUESTIONS } from "./curated";
 import { EXPANSION_GUIDES, EXPANSION_QUESTIONS } from "./topicExpansion";
@@ -2439,6 +2440,7 @@ export const BASICS_TOPIC_GUIDES: Record<BasicsTopic, BasicsTopicGuide> = {
   ...EXTENDED_GUIDES,
   ...EXPANSION_GUIDES,
   ...STRUCTURE_GUIDES,
+  transitions: TRANSITION_GUIDE_ID,
   articles: {
     summary: "Articles (a, an, the, atau tanpa artikel) menentukan apakah suatu kata benda bersifat umum (belum spesifik) atau sudah spesifik/diketahui bersama.",
     rules: [

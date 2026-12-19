@@ -58,7 +58,7 @@ const bundled = await build({
           add("playbooks", playbook, "0.8", "monthly");
         }
 
-        // 28 Grammar Topics (Fill-in)
+        // Grammar topic pages (fill-in; arrange-only topics are listed as sentence focuses)
         for (const topic of Object.keys(TOPIC_SLUGS)) {
           add("basics", topic, "0.8", "monthly");
         }

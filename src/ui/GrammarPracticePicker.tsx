@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { BasicsFilter } from "../grammar/basics/engine";
 import { BASICS_LABELS, getBasicsSublabel } from "../grammar/labels";
-import { GENERAL_TOPIC_CONNECTIONS, GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, MIXED_TOPIC_LEVELS, getGrammarTopic,
+import { GENERAL_TOPIC_CONNECTIONS, GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, MIXED_TOPIC_LEVELS, getGrammarTopic, hasFillInExercises,
   type GeneralGrammarTopic, type GrammarTopicId, type LegacySentenceFocus, type MixedTopicLevel } from "../grammar/topicCatalog";
 import { getSentenceFocusGroups } from "../grammar/sentenceSettings";
 import { useLocale } from "../i18n/LocaleContext";
@@ -52,7 +52,7 @@ export function GrammarPracticePicker({ selection, query = "", onTensePractice, 
     const preferArrange = selection.entry === "tensePractice" || selection.entry === "combined"
       || selection.entry === "mixedTopics" && selection.exercise === "arrange"
       || selection.entry === "topic" && selection.exercise === "arrange";
-    if (focus && preferArrange) onArrange(focus);
+    if (focus && (preferArrange || !hasFillInExercises(topic))) onArrange(focus);
     else onCloze(topic);
   }
 

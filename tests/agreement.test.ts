@@ -11,6 +11,7 @@ import { BASICS_POOL, mistakeHint } from "../src/grammar/basics/engine";
 import { createTopicQuestionCycle, REPLACED_AGREEMENT_IDS } from "../src/grammar/basics/topicCycle";
 import type { AgreementQuestion } from "../src/grammar/basics/agreementGenerator";
 import { BASICS_LABELS } from "../src/grammar/labels";
+import { hasFillInExercises } from "../src/grammar/topicCatalog";
 import { INITIAL_SENTENCE_SESSION, sentenceSessionReducer } from "../src/ui/sentenceSession";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
@@ -157,7 +158,8 @@ test("live agreement cycle alternates curated cases and balanced dynamic pattern
 });
 
 test("mixed live cycle gives each topic one turn and other filters retain curated coverage", () => {
-  const topics = Object.keys(BASICS_LABELS) as (keyof typeof BASICS_LABELS)[];
+  // Arrange-only topics have no fill-in bank, so the fill-in shuffle skips them.
+  const topics = (Object.keys(BASICS_LABELS) as (keyof typeof BASICS_LABELS)[]).filter(hasFillInExercises);
   const next = createTopicQuestionCycle("all", seededRandom(5));
   const questions = Array.from({ length: topics.length * 12 }, () => next());
   for (let i = 0; i < questions.length; i += topics.length) {

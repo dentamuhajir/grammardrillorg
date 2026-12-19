@@ -10,7 +10,7 @@ A calm, interactive web app for understanding how English grammar fits together�
 
 ## Core Modes
 
-- **Practice** — Build complete sentences from word cues or drill **28 grammar topics** across fill-in and sentence-building exercises, complete with word-level feedback, voice input, audio playback, and optional **Try it yourself** AI prompts.
+- **Practice** — Build complete sentences from word cues or drill **29 grammar topics** across fill-in and sentence-building exercises, complete with word-level feedback, voice input, audio playback, and optional **Try it yourself** AI prompts.
 - **12 Tenses** — Compare all 12 English tenses side by side across verbal, nominal, and passive forms with interactive timelines, signal words, and common pitfalls.
 - **Playbooks** — Map practical grammar patterns to real-life situations (job interviews, meetings, progress updates, travel), generate custom scenarios, and practice 3-turn guided AI conversations.
 - **Reading Lab** — Paste an English passage (up to 5,000 characters) to analyze key grammar constructions in context and practice identifying tags sentence by sentence.
@@ -57,7 +57,7 @@ GEMINI_API_KEY=your_gemini_api_key
 
 ```text
 src/
-  grammar/   # Sentence generators, answer checkers, 28 topic guides, 12 tenses & playbooks
+  grammar/   # Sentence generators, answer checkers, 29 topic guides, 12 tenses & playbooks
   i18n/      # English & Indonesian locale context
   ui/        # Practice, Tenses, Playbooks, Reading Lab & theme components
 api/         # Serverless AI endpoints (Reading Lab & guided tutor)

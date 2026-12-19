@@ -1,5 +1,6 @@
 import { createElement, lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type ComponentType, type MouseEvent } from "react";
 import { PRACTICE_LABELS } from "./grammar/labels";
+import { arrangeOnlyFocus } from "./grammar/topicCatalog";
 import type { Question } from "./grammar/types";
 import { InstallPrompt } from "./ui/InstallPrompt";
 import { ThemePicker } from "./ui/ThemePicker";
@@ -102,7 +103,11 @@ function AppContent() {
     if (practice === "sentences" || practice === "basics") lastPractice.current = { mode: practice, detail: routeDetail, options: routeOptions };
   }, [practice, routeDetail, routeOptions]);
 
-  function goPractice(mode: "basics" | "sentences", detail?: RouteDetail, options?: PracticeRouteOptions, replace = false) {
+  function goPractice(requestedMode: "basics" | "sentences", requestedDetail?: RouteDetail, options?: PracticeRouteOptions, replace = false) {
+    // Arrange-only topics have no fill-in page; open their Build Sentence focus instead.
+    const arrangeFocus = requestedMode === "basics" && isBasicsTopicId(requestedDetail) ? arrangeOnlyFocus(requestedDetail) : undefined;
+    const mode = arrangeFocus ? "sentences" : requestedMode;
+    const detail = arrangeFocus ?? requestedDetail;
     const switchingMode = practice !== mode;
     const apply = () => {
       setPractice(mode); setRouteDetail(detail); setRouteOptions(options); setExplorer(null);

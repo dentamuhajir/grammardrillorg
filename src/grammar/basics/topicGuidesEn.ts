@@ -2,6 +2,7 @@ import { BASICS_TOPIC_GUIDES, type BasicsTopic, type BasicsTopicGuide } from "./
 import { example, groupedExample, token, type GuideExample, type GuideToken } from "./guideVisuals";
 import { GERUND_GUIDE_VISUALS_EN } from "./guideVisualsEn";
 import { BASICS_TOPIC_GUIDES_EN_EXTRA } from "./topicGuidesEnExtra";
+import { TRANSITION_GUIDE_EN } from "./transitionGuides";
 import type { Locale } from "../../i18n";
 
 const t = token;
@@ -20,6 +21,7 @@ const rule = (
 
 export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
   ...BASICS_TOPIC_GUIDES_EN_EXTRA,
+  transitions: TRANSITION_GUIDE_EN,
   sentenceStructure: {
     summary: "Understand the role of each sentence part and how English word order works. Different verbs take different core patterns — not every sentence needs an object.",
     rules: [

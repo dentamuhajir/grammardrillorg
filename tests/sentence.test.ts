@@ -28,9 +28,10 @@ import { buildGerundQuestion, GERUND_PATTERNS, GERUND_TEMPLATES, GERUND_FAMILIES
 import { buildComparisonQuestion, COMPARISON_PATTERNS, COMPARISON_TENSES, COMPARISON_FORMS } from "../src/grammar/comparisonSentences";
 import { buildTimePrepositionQuestion, TIME_PREPOSITION_PATTERNS, TIME_PREPOSITION_TENSES, TIME_PREPOSITION_FORMS } from "../src/grammar/timePrepositionSentences";
 import { matchingGuideRuleIndices } from "../src/grammar/guidePatternMatch";
+import { TRANSITION_PATTERNS, TRANSITION_TENSES, buildTransitionQuestion, transitionItems, transitionTensesForPattern } from "../src/grammar/transitionSentences";
 import { getBasicsTopicGuide } from "../src/grammar/basics/topicGuidesEn";
 import { TopicGuide } from "../src/ui/TopicGuide";
-import { SENTENCE_TOPIC_BINDINGS, focusesForMixedLevel, topicsForMixedLevel, type LegacySentenceFocus } from "../src/grammar/topicCatalog";
+import { SENTENCE_TOPIC_BINDINGS, focusesForMixedLevel, hasFillInExercises, topicsForMixedLevel, type LegacySentenceFocus } from "../src/grammar/topicCatalog";
 import { createTopicQuestionCycle } from "../src/grammar/basics/topicCycle";
 import { readSentenceFilter } from "../src/grammar/sentencePreferences";
 import { getSentenceFocusInventory } from "../src/grammar/topicInventory";
@@ -614,8 +615,8 @@ test("settings presets and grouped focus changes preserve supported drills and t
   assert.deepEqual(SENTENCE_PRESETS.find(p => p.id === "everyday")!.filter.tenses,
     ["presentSimple", "pastSimple", "presentContinuous", "futureSimple"]);
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items.map(item => item.value));
-  assert.equal(focuses.length, 29);
-  assert.equal(new Set(focuses).size, 29);
+  assert.equal(focuses.length, 30);
+  assert.equal(new Set(focuses).size, 30);
   const custom: MultiQuizFilter = { ...DEFAULT_MULTI_FILTER, tenses: ["pastSimple"], modes: ["passive"], forms: ["whQuestion"] };
   for (const preset of SENTENCE_PRESETS) {
     assert.equal(matchingSentencePreset(preset.filter)?.id, preset.id);
@@ -747,7 +748,7 @@ test("compact preset radios identify a single package and leave custom combinati
   }
 });
 
-test("SentenceSidebar groups all 28 topics and separates tense and mixed practice from exercise type", () => {
+test("SentenceSidebar groups all 29 topics and separates tense and mixed practice from exercise type", () => {
   const allItems = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items);
   for (const item of allItems) {
     assert.ok(item.sublabel.length > 5, item.label);
@@ -763,13 +764,13 @@ test("SentenceSidebar groups all 28 topics and separates tense and mixed practic
     assert.match(html, /class="sentence-settings-sidebar sentence-nav-sidebar"/);
     assert.match(html, /Atur pola &amp; filter…/);
     assert.match(html, /Cari topik grammar/);
-    assert.equal((html.match(/class="topics-filter-group/g) ?? []).length, item.value ? 6 : 0);
+    assert.equal((html.match(/class="topics-filter-group/g) ?? []).length, item.value ? 8 : 0);
     assert.match(html, /Latihan Tense/);
     assert.match(html, /Topik Grammar/);
     const inputs = html.match(/<input\b[^>]*>/g) ?? [];
     assert.ok(inputs.some(tag => tag.includes(`value="${item.value ? topicForSentenceFocus(item.value) : "general"}"`) && tag.includes('checked=""')), item.label);
     const mainName = inputs.find(tag => tag.includes('value="general"'))!.match(/name="([^"]+)"/)![1];
-    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, item.value ? 31 : 3);
+    assert.equal(inputs.filter(tag => tag.includes(`name="${mainName}"`)).length, item.value ? 32 : 3);
     if (!item.value) {
       assert.match(html, /Paket cepat/);
       assert.doesNotMatch(html, />Reset<\/button>/);
@@ -2947,7 +2948,8 @@ test("Mixed Topics level packs filter Build Sentences and Fill-in cleanly across
     }
     assert.equal(seen.size, expectedFocuses.length, level);
 
-    const expectedTopics = topicsForMixedLevel(level);
+    // Fill-in shuffles skip arrange-only topics, which have no fill-in bank.
+    const expectedTopics = topicsForMixedLevel(level).filter(hasFillInExercises);
     const nextCloze = createTopicQuestionCycle("all", Math.random, "all", level);
     const seenTopics = new Set<string>();
     for (let i = 0; i < expectedTopics.length; i++) {
@@ -3261,4 +3263,49 @@ test("Fase 6 material panel and Explorer follow the practice rules", () => {
   const passiveHtml = renderToStaticMarkup(createElement(SentenceMaterial, { question: passiveWh, solved: false, attempted: false, onExplore() {} }));
   assert.match(passiveHtml, /hanya ditulis jika pelakunya informasi penting/);
   assert.doesNotMatch(passiveHtml.match(/sentence-formula">([^<]*)</)![1], /pelaku/);
+});
+
+test("transitions build a second sentence with a meaning-matched connector and accept natural variants", () => {
+  const items = transitionItems();
+  assert.ok(items.length >= 30);
+  for (const pattern of TRANSITION_PATTERNS) {
+    const tenses = transitionTensesForPattern(pattern.value);
+    assert.ok(tenses.length >= 2, pattern.value);
+    for (const tense of tenses) {
+      assert.ok(TRANSITION_TENSES.includes(tense));
+      for (let i = 0; i < 12; i++) {
+        const q = buildTransitionQuestion(tense, pattern.value);
+        assert.equal(q.tense, tense);
+        assert.equal(q.focused?.pattern, pattern.value);
+        assert.match(q.answer, pattern.value === "semicolon" ? /^[A-Z][^;]+; [a-z ]+, .+\.$/ : /^[A-Z][a-z ]+, .+\.$/, q.answer);
+        for (const answer of [q.answer, ...q.focused!.alternatives]) assert.equal(checkAnswer(q, answer).correct, true, answer);
+        // The connector is the graded choice: the distractor in the cue must be marked wrong.
+        const [first, second] = q.focused!.rows.at(-1)!.cues.parts![0].text.split(" / ");
+        const chosen = q.answer.toLowerCase().includes(`${first},`) ? first : second;
+        const distractor = chosen === first ? second : first;
+        const swapped = q.answer.replace(new RegExp(chosen, "i"), m => m[0] === m[0].toUpperCase() ? distractor[0].toUpperCase() + distractor.slice(1) : distractor);
+        assert.equal(checkAnswer(q, swapped).correct, false, swapped);
+        assert.ok(q.focused!.context || pattern.value === "semicolon", q.answer);
+        assert.ok(q.focused!.en?.instruction && q.focused!.en.explanation);
+      }
+    }
+  }
+  assert.throws(() => buildTransitionQuestion("pastSimple", "alternative"), RangeError);
+});
+
+test("transitions stay arrange-only with a matching guide, mixed-level slot, and Build Sentence routes", () => {
+  assert.equal(hasFillInExercises("transitions"), false);
+  assert.equal(SENTENCE_TOPIC_BINDINGS.transitions.topicId, "transitions");
+  assert.ok(topicsForMixedLevel("intermediate").includes("transitions"));
+  assert.ok(!topicsForMixedLevel("starter").includes("transitions"));
+  const filter = selectSentenceFocus(DEFAULT_MULTI_FILTER, DEFAULT_MULTI_FILTER, "transitions");
+  assert.deepEqual(filter.forms, ["positive"]);
+  assert.ok(quizCombinations(filter).length >= TRANSITION_PATTERNS.length);
+  for (const locale of ["id", "en"] as const) {
+    const guide = getBasicsTopicGuide("transitions", locale);
+    assert.equal(guide.rules.length, 5);
+    for (const pattern of TRANSITION_PATTERNS) {
+      assert.ok(matchingGuideRuleIndices("transitions", pattern.value, guide.rules).length, `${locale}:${pattern.value}`);
+    }
+  }
 });

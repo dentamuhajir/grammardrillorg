@@ -26,18 +26,19 @@ import type { Locale } from "../i18n";
 import { ApplyPractice } from "./ApplyPractice";
 import { topicApplyFocus } from "../grammar/applyPractice";
 import { questionPattern, questionPatternGuide, questionPatternLabel, type QuestionPatternFilter } from "../grammar/basics/questionPatterns";
-import { GRAMMAR_TOPIC_CATEGORIES, mixedTopicLevelInfo, topicsForMixedLevel, type LegacySentenceFocus, type MixedTopicLevel } from "../grammar/topicCatalog";
+import { GRAMMAR_TOPIC_CATEGORIES, hasFillInExercises, mixedTopicLevelInfo, topicsForMixedLevel, type LegacySentenceFocus, type MixedTopicLevel } from "../grammar/topicCatalog";
 import { GrammarPracticePicker } from "./GrammarPracticePicker";
 import { openSentencePractice } from "./practiceNavigation";
 import { selectGeneralTopic } from "../grammar/sentenceSettings";
 import { loadSentenceSettings, saveSentenceSettings } from "../grammar/sentencePreferences";
 import { savePracticeMode } from "../grammar/practiceMode";
 
+// Fill-in menus list only topics with a fill-in bank; arrange-only topics live in Build Sentence.
 export const TOPIC_GROUPS: { label: string; topics: BasicsTopic[] }[] = GRAMMAR_TOPIC_CATEGORIES
-  .map(group => ({ label: group.label.id, topics: [...group.topics] }));
+  .map(group => ({ label: group.label.id, topics: group.topics.filter(hasFillInExercises) }));
 
 export const TOPIC_GROUPS_EN: { label: string; topics: BasicsTopic[] }[] = GRAMMAR_TOPIC_CATEGORIES
-  .map(group => ({ label: group.label.en, topics: [...group.topics] }));
+  .map(group => ({ label: group.label.en, topics: group.topics.filter(hasFillInExercises) }));
 
 export function getTopicGroups(locale: Locale = "id") {
   return locale === "en" ? TOPIC_GROUPS_EN : TOPIC_GROUPS;

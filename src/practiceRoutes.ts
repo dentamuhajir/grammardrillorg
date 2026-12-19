@@ -3,7 +3,7 @@ import { DEFAULT_MULTI_FILTER, type MultiQuizFilter } from "./grammar/generator"
 import { readSentenceFilter } from "./grammar/sentencePreferences";
 import { selectSentenceFocus } from "./grammar/sentenceSettings";
 import { QUESTION_PATTERNS, type QuestionPatternFilter } from "./grammar/basics/questionPatterns";
-import { SENTENCE_TOPIC_BINDINGS, getGrammarTopic, type GrammarTopicId, type LegacySentenceFocus } from "./grammar/topicCatalog";
+import { SENTENCE_TOPIC_BINDINGS, arrangeOnlyFocus, getGrammarTopic, type GrammarTopicId, type LegacySentenceFocus } from "./grammar/topicCatalog";
 import type { SentencePracticeMode } from "./grammar/practiceMode";
 
 export interface PracticeRouteOptions {
@@ -31,7 +31,16 @@ export function practicePath(mode: "basics" | "sentences", detail?: string): str
 }
 
 /** A legacy focus without an exercise suffix retains its original full-sentence intent. */
-export function parsePracticePath(segments: string[]): { mode: "basics" | "sentences"; detail?: GrammarTopicId | LegacySentenceFocus | "mixed" | "combined" } {
+type PracticePathTarget = { mode: "basics" | "sentences"; detail?: GrammarTopicId | LegacySentenceFocus | "mixed" | "combined" };
+
+export function parsePracticePath(segments: string[]): PracticePathTarget {
+  const target = parseRawPracticePath(segments);
+  // Arrange-only topics have no fill-in page; send their topic routes to Build Sentence.
+  const focus = target.mode === "basics" && target.detail ? arrangeOnlyFocus(target.detail as GrammarTopicId) : undefined;
+  return focus ? { mode: "sentences", detail: focus } : target;
+}
+
+function parseRawPracticePath(segments: string[]): PracticePathTarget {
   const [entry, name, exercise, subtopic] = segments;
   if (entry === "topics" || entry === "basics") return { mode: "basics", detail: lookup(topics, name) };
   if (!name || name === "tenses" || name === "tense-practice") return { mode: "sentences" };

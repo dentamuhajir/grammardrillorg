@@ -12,14 +12,14 @@ import { PLAYBOOKS } from "../src/grammar/playbooks";
 import { PRACTICE_MODE_LABELS } from "../src/grammar/practiceMode";
 import { SENTENCE_FOCUS_GROUPS } from "../src/grammar/sentenceSettings";
 import { structureItems, type StructureFocus } from "../src/grammar/structureSentences";
-import { GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, SENTENCE_TOPIC_BINDINGS, getGrammarTopic,
+import { GRAMMAR_PRACTICE_ENTRIES, GRAMMAR_TOPIC_CATEGORIES, SENTENCE_TOPIC_BINDINGS, getGrammarTopic, hasFillInExercises,
   topicForSentenceFocus, type GrammarTopicId, type LegacySentenceFocus } from "../src/grammar/topicCatalog";
 import { getGrammarInventory, getSentenceFocusInventory, getTopicInventory, getUnmappedLegacyTopics } from "../src/grammar/topicInventory";
 
-test("migration categories cover exactly the 28 existing topic IDs and saved article references", () => {
+test("migration categories cover exactly the 29 topic IDs and saved article references", () => {
   const ids = GRAMMAR_TOPIC_CATEGORIES.flatMap(category => [...category.topics]);
-  assert.equal(GRAMMAR_TOPIC_CATEGORIES.length, 6);
-  assert.equal(ids.length, 28);
+  assert.equal(GRAMMAR_TOPIC_CATEGORIES.length, 8);
+  assert.equal(ids.length, 29);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual([...ids].sort(), Object.keys(BASICS_LABELS).sort());
   assert.deepEqual([...ids].sort(), [...ARTICLE_TOPIC_IDS].sort());
@@ -42,7 +42,7 @@ test("migration categories cover exactly the 28 existing topic IDs and saved art
 test("every legacy sentence focus and Playbook topic resolves without renaming stored IDs", () => {
   const focuses = SENTENCE_FOCUS_GROUPS.flatMap(group => group.items)
     .map(item => item.value).filter((id): id is LegacySentenceFocus => id !== undefined);
-  assert.equal(focuses.length, 28);
+  assert.equal(focuses.length, 29);
   assert.deepEqual([...focuses].sort(), Object.keys(SENTENCE_TOPIC_BINDINGS).sort());
   assert.equal(topicForSentenceFocus("gerundInfinitive"), "gerunds");
   assert.equal(topicForSentenceFocus("relativeClause"), "relatives");
@@ -72,7 +72,9 @@ test("inventory accounts for stored and active bank questions separately from ge
   assert.equal(agreement.bankCount, 22);
   assert.deepEqual(agreement.dynamic.patterns.map(p => p.variationCount), [78, 132, 66]);
   for (const topic of inventory.topics) {
-    assert.ok(topic.cloze.bankCount > 0);
+    // Arrange-only topics deliberately have no fill-in bank.
+    if (hasFillInExercises(topic.id)) assert.ok(topic.cloze.bankCount > 0, topic.id);
+    else assert.equal(topic.cloze.bankCount, 0, topic.id);
     assert.equal(topic.cloze.bankSources.reduce((sum, s) => sum + s.count, 0), topic.cloze.bankCount);
     for (const source of topic.cloze.bankSources) assert.ok(existsSync(join(process.cwd(), "src/grammar", source.provider)), source.provider);
     for (const binding of topic.sentence.focuses) for (const provider of binding.providers) {
