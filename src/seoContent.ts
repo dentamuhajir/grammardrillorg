@@ -46,7 +46,7 @@ export const HUB_INTROS: Record<HubMode, Record<Locale, HubIntro>> = {
         "Use mixed practice to review several topics at once, or open a single topic when you want to fix one weak point before moving on.",
       ],
       faq: [
-        { q: "How many topics are there?", a: "There are 28 grammar topics grouped into six categories, from sentence foundations to advanced clauses." },
+        { q: "How many topics are there?", a: "There are 30 grammar topics grouped into eight categories, from sentence foundations to clauses, advanced structures and vocabulary patterns." },
         { q: "What is the difference between fill-in and sentence building?", a: "Fill-in practice checks one word or form inside a sentence. Sentence building asks you to produce the whole sentence, which is the next step once the rule feels familiar." },
       ],
     },
@@ -57,7 +57,7 @@ export const HUB_INTROS: Record<HubMode, Record<Locale, HubIntro>> = {
         "Gunakan latihan campuran untuk mengulang beberapa topik sekaligus, atau buka satu topik saja saat ingin memperbaiki satu kelemahan sebelum lanjut.",
       ],
       faq: [
-        { q: "Ada berapa topik?", a: "Ada 28 topik grammar yang dikelompokkan ke dalam enam kategori, dari fondasi kalimat sampai klausa lanjutan." },
+        { q: "Ada berapa topik?", a: "Ada 30 topik grammar yang dikelompokkan ke dalam delapan kategori, dari fondasi kalimat sampai klausa, struktur lanjutan, dan pola kosakata." },
         { q: "Apa bedanya latihan isian dan susun kalimat?", a: "Latihan isian memeriksa satu kata atau bentuk di dalam kalimat. Susun kalimat memintamu membuat kalimat utuh, langkah berikutnya setelah aturan terasa familiar." },
       ],
     },

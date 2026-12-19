@@ -8,12 +8,35 @@ Versi pada `package.json` saat ini adalah `0.1.0`.
 
 ### Latihan grammar dalam satu tempat
 
-- Menyatukan latihan Isian dan Susun kalimat di **Practice**, dengan 28 topik dalam
-  enam kategori, Latihan Tense, dan Campuran Topik.
+- Menyatukan latihan Isian dan Susun kalimat di **Practice**, dengan 30 topik dalam
+  delapan kategori, Latihan Tense, dan Campuran Topik.
 - Menampilkan pilihan jenis latihan sesuai dukungan setiap topik, termasuk pintasan
   latihan passive voice dan pertanyaan dengan filter yang sesuai.
 - Mempertahankan soal, draft jawaban, hasil pemeriksaan, dan pilihan latihan saat
   berpindah topik, jenis latihan, atau bahasa selama sesi aplikasi tetap terbuka.
+
+### Kategori topik dan dua topik baru
+
+- Menyusun ulang topik menjadi delapan kategori: Fondasi kalimat & pertanyaan, Kata
+  benda & penentu, Kata kerja & pola verb, Kata sifat, keterangan & preposisi, Klausa &
+  kalimat kompleks, Pengandaian & harapan, Struktur lanjutan & penekanan, serta Pola
+  kosakata & ungkapan.
+- Memindahkan Reported Speech dan Participles ke kategori klausa, dan menambahkan
+  Questions ke level Dasar.
+- Mengganti nama Determiners & Demonstratives menjadi **Demonstratives & Other
+  Determiners**.
+- Menambahkan topik **Linking Words & Transitions** (however, therefore, in addition,
+  otherwise, titik koma) di level Menengah. Topik ini hanya memakai Susun kalimat dan
+  memberi kalimat konteks sebelum kalimat yang harus disusun.
+- Menambahkan topik **Dependent Prepositions** di level Menengah, juga hanya Susun
+  kalimat: verb, adjective, dan noun + preposisi, preposisi + V-ing, verb + objek +
+  preposisi, serta pasangan yang sering tertukar (good at / good for, arrive in / at).
+  Preposisinya disembunyikan pada petunjuk soal.
+- Memindahkan 12 pola pasangan kata dari latihan kalimat Prepositions ke topik baru.
+  Prepositions kini berfokus pada waktu, tempat, gerak, dan fungsi preposisi. Filter
+  tersimpan yang memakai pola lama kembali ke Semua pola.
+- Alamat Isian untuk topik yang hanya Susun kalimat dialihkan ke halaman Susun
+  kalimat.
 
 ### Materi yang saling terhubung
 

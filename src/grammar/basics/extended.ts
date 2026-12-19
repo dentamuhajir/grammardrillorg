@@ -5,7 +5,7 @@ import { INVERSION_GUIDE_VISUALS, PARTICIPLE_GUIDE_VISUALS, REPORTED_GUIDE_VISUA
 import { MANDATIVE_RULES } from "./topicExpansion";
 
 export const EXTENDED_QUESTIONS: BasicsQuestion[] = [
-  // Determiners & Demonstratives (this/that/these/those, each/every, both/either/neither, all/whole/no/none, another/other/the other)
+  // Demonstratives & Other Determiners (this/that/these/those, each/every, both/either/neither, all/whole/no/none, another/other/the other)
   { id: "ext-det-this", topic: "determiners", rule: "This / these", prompt: "___ books here are mine.", cue: "this / these", answer: "these", hint: "Books jamak dan berada di dekat pembicara.", explanation: "These digunakan untuk benda jamak yang dekat." },
   { id: "ext-det-that", topic: "determiners", rule: "That / those", prompt: "___ building across the street is a library.", cue: "that / those", answer: "that", hint: "Building tunggal dan berada di seberang jalan.", explanation: "That digunakan untuk benda tunggal yang jauh." },
   { id: "ext-det-those", topic: "determiners", rule: "That / those", prompt: "Look at ___ dark clouds over the mountains.", cue: "that / those", answer: "those", hint: "Clouds berbentuk jamak dan berada jauh di atas gunung.", explanation: "Those digunakan untuk menunjuk benda jamak yang jauh dari pembicara." },

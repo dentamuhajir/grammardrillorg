@@ -38,11 +38,13 @@ export const BASICS_LABELS = {
   collocations: "Collocations & Chunks",
   phrasalVerbs: "Phrasal Verbs & Everyday Expressions",
   causatives: "Causative Verbs",
-  determiners: "Determiners & Demonstratives",
+  determiners: "Demonstratives & Other Determiners",
   reportedSpeech: "Reported Speech",
   nounClauses: "Noun Clauses",
   participles: "Participles & Reduced Clauses",
   inversion: "Inversion & Emphasis",
+  transitions: "Linking Words & Transitions",
+  dependentPrepositions: "Dependent Prepositions",
 };
 
 export const BASICS_SUBLABELS: Record<keyof typeof BASICS_LABELS, string> = {
@@ -67,13 +69,15 @@ export const BASICS_SUBLABELS: Record<keyof typeof BASICS_LABELS, string> = {
   conditionals: "Kalimat pengandaian (If tipe 0–3)",
   habits: "Kebiasaan dulu vs terbiasa sekarang",
   collocations: "Pasangan kata alami (make vs do)",
-  phrasalVerbs: "Kata kerja + preposisi (turn off, give up)",
+  phrasalVerbs: "Kata kerja + partikel & ungkapan harian (turn off, give up)",
   causatives: "Menyuruh / meminta (have, get, make)",
   determiners: "Penunjuk & penentu (this, another, the other)",
   reportedSpeech: "Kalimat tidak langsung (he said that…)",
   nounClauses: "Anak kalimat benda (what/whether + S + V)",
   participles: "Klausa ringkas V-ing / V3",
   inversion: "Pembalikan untuk penekanan (hardly, not only)",
+  transitions: "Penghubung antarkalimat (however, therefore)",
+  dependentPrepositions: "Pasangan kata + preposisi (interested in, depend on)",
 };
 
 export const BASICS_SUBLABELS_EN: Record<keyof typeof BASICS_LABELS, string> = {
@@ -98,13 +102,15 @@ export const BASICS_SUBLABELS_EN: Record<keyof typeof BASICS_LABELS, string> = {
   conditionals: "If-clauses & conditional types 0–3",
   habits: "Past habits vs being accustomed now",
   collocations: "Natural word pairings (make vs do)",
-  phrasalVerbs: "Verb + particle expressions (turn off, give up)",
+  phrasalVerbs: "Verb + particle & everyday expressions (turn off, give up)",
   causatives: "Arranging or causing actions (have, get, make)",
   determiners: "Demonstratives & distributives (this, another)",
   reportedSpeech: "Indirect statements, questions & requests",
   nounClauses: "Clauses acting as nouns (what/whether + S + V)",
   participles: "Reduced & participle clauses (V-ing / V3)",
   inversion: "Negative inversion & cleft emphasis",
+  transitions: "Sentence connectors (however, therefore, otherwise)",
+  dependentPrepositions: "Word + preposition pairs (interested in, depend on)",
 };
 
 export function getBasicsSublabel(topic: keyof typeof BASICS_LABELS, locale: Locale = "id"): string {

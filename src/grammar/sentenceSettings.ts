@@ -3,6 +3,8 @@ import { PASSIVE_VOICE_FORMS, PASSIVE_VOICE_TENSES } from "./passiveVoiceSentenc
 import { AGREEMENT_FORMS, AGREEMENT_MODES, AGREEMENT_TENSES } from "./agreementSentences";
 import { PARTICIPLE_TENSES } from "./participleSentences";
 import { ELLIPSIS_TENSES } from "./ellipsisSentences";
+import { TRANSITION_TENSES } from "./transitionSentences";
+import { DEPENDENT_PREPOSITION_FORMS, DEPENDENT_PREPOSITION_TENSES } from "./dependentPrepositionSentences";
 import { COLLOCATION_FORMS, COLLOCATION_TENSES } from "./collocationSentences";
 import { INVERSION_TENSES } from "./inversionSentences";
 import { NOUN_CLAUSE_FORMS, NOUN_CLAUSE_TENSES } from "./nounClauseSentences";
@@ -68,13 +70,14 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: "agreement", label: "Subject–Verb Agreement", sublabel: "Inti subjek, everyone/each, number of & either/neither" },
     { value: "modals", label: "Modals", sublabel: "Can, must, should, have to & able to" },
     { value: "passiveVoice", label: "Passive Voice", sublabel: "Be + V3, modal passive, get-passive & reporting" },
-    { value: "timePrepositions", label: "Preposisi", sublabel: "Waktu, tempat, pasangan kata, dan frasa" },
+    { value: "timePrepositions", label: "Preposisi", sublabel: "Waktu, tempat, gerak, dan frasa" },
+    { value: "dependentPrepositions", label: "Dependent Prepositions", sublabel: "interested in, depend on, reason for & + V-ing" },
     { value: "comparisons", label: "Comparatives & Superlatives", sublabel: "Perbandingan dua hal & kelompok" },
     { value: "gerundInfinitive", label: "Gerund & To-infinitive", sublabel: "32 pola V-ing vs to + V1" },
     { value: "articles", label: "Articles", sublabel: "a, an & the dalam konteks" },
     { value: "plurals", label: "Singular & Plural", sublabel: "Bentuk noun berdasarkan jumlah" },
     { value: "pronouns", label: "Pronouns & Possessives", sublabel: "Subjek, objek, dan kepemilikan" },
-    { value: "determiners", label: "Determiners & Demonstratives", sublabel: "this, that, these & those dalam konteks" },
+    { value: "determiners", label: "Demonstratives & Other Determiners", sublabel: "this, that, these & those dalam konteks" },
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Kebiasaan dulu vs terbiasa sekarang" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Menyuruh / meminta (have, get, make)" },
@@ -88,6 +91,7 @@ const LEGACY_FOCUS_GROUPS: { label: string; items: { value: Focus; label: string
     { value: "relativeClause", label: "Relative clause", sublabel: "Sisipan penjelas who, which & that" },
     { value: "nounClauses", label: "Noun Clauses", sublabel: "that, whether/if & wh-clause urutan pernyataan" },
     { value: "reasonClause", label: "Penghubung antarklausa", sublabel: "Because, although, when, before, after" },
+    { value: "transitions", label: "Linking Words & Transitions", sublabel: "However, therefore, in addition & otherwise" },
     { value: "conditionals", label: "If / Conditionals", sublabel: "Kalimat pengandaian tipe 0–3" },
     { value: "reportedSpeech", label: "Reported & Indirect Speech", sublabel: "Kalimat tidak langsung (said / asked)" },
     { value: "wishes", label: "Wishes & Unreal Past", sublabel: "Harapan & pengandaian (wish, would rather)" },
@@ -106,13 +110,14 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: "agreement", label: "Subject–Verb Agreement", sublabel: "Head nouns, everyone/each, number of & either/neither" },
     { value: "modals", label: "Modals", sublabel: "Can, must, should, have to & able to" },
     { value: "passiveVoice", label: "Passive Voice", sublabel: "Be + V3, modal passive, get-passive & reporting" },
-    { value: "timePrepositions", label: "Prepositions", sublabel: "Time, place, word pairs, and phrases" },
+    { value: "timePrepositions", label: "Prepositions", sublabel: "Time, place, movement, and phrases" },
+    { value: "dependentPrepositions", label: "Dependent Prepositions", sublabel: "interested in, depend on, reason for & + V-ing" },
     { value: "comparisons", label: "Comparatives & Superlatives", sublabel: "Comparing two things & groups" },
     { value: "gerundInfinitive", label: "Gerund & To-infinitive", sublabel: "32 V-ing vs to + V1 patterns" },
     { value: "articles", label: "Articles", sublabel: "a, an & the in context" },
     { value: "plurals", label: "Singular & Plural", sublabel: "Noun forms by quantity" },
     { value: "pronouns", label: "Pronouns & Possessives", sublabel: "Subject, object, and possession" },
-    { value: "determiners", label: "Determiners & Demonstratives", sublabel: "this, that, these & those in context" },
+    { value: "determiners", label: "Demonstratives & Other Determiners", sublabel: "this, that, these & those in context" },
     { value: "quantifiers", label: "Quantifiers", sublabel: "Much, many, some/any, a few/a little" },
     { value: "habits", label: "Used to & Be Used to", sublabel: "Past habits vs being accustomed now" },
     { value: "causatives", label: "Causative Verbs", sublabel: "Have, get, and make patterns" },
@@ -126,6 +131,7 @@ const LEGACY_FOCUS_GROUPS_EN: { label: string; items: { value: Focus; label: str
     { value: "relativeClause", label: "Relative Clauses", sublabel: "Who, which & that clauses" },
     { value: "nounClauses", label: "Noun Clauses", sublabel: "that, whether/if & statement-order wh-clauses" },
     { value: "reasonClause", label: "Clause Connectors", sublabel: "Because, although, when, before, after" },
+    { value: "transitions", label: "Linking Words & Transitions", sublabel: "However, therefore, in addition & otherwise" },
     { value: "conditionals", label: "If / Conditionals", sublabel: "Type 0–3 conditional sentences" },
     { value: "reportedSpeech", label: "Reported & Indirect Speech", sublabel: "Indirect statements & questions (said / asked)" },
     { value: "wishes", label: "Wishes & Unreal Past", sublabel: "Wish & would rather patterns" },
@@ -187,6 +193,14 @@ export function selectSentenceFocus(current: MultiQuizFilter, general: MultiQuiz
     forms: ["positive"] };
   if (focus === "ellipsis") return { ...current, focus, focusPattern: undefined,
     tenses: retain(current.tenses, ELLIPSIS_TENSES),
+    modes: ["verbal"],
+    forms: ["positive"] };
+  if (focus === "dependentPrepositions") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, DEPENDENT_PREPOSITION_TENSES),
+    modes: ["verbal"],
+    forms: retain(current.forms, DEPENDENT_PREPOSITION_FORMS) };
+  if (focus === "transitions") return { ...current, focus, focusPattern: undefined,
+    tenses: retain(current.tenses, TRANSITION_TENSES),
     modes: ["verbal"],
     forms: ["positive"] };
   if (focus === "collocations") return { ...current, focus, focusPattern: undefined,

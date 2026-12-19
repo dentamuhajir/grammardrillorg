@@ -3,7 +3,7 @@
 Dokumen ini dihasilkan dari kode aktif dengan `npm run topics:audit -- --write`.
 Jalankan `npm run topics:audit` untuk memeriksa kesesuaiannya. Keputusan migrasi dan batas tahap ada di [rencana migrasi](migrasi-topics-sentences.md).
 
-Cakupan: **28 topik**, **6 kategori**, **24 fokus Sentence**, **771 soal bank tersimpan**, **770 soal bank aktif**.
+Cakupan: **30 topik**, **8 kategori**, **30 fokus Sentence**, **771 soal bank tersimpan**, **770 soal bank aktif**.
 
 Soal dinamis dihitung terpisah; jumlah kombinasi filter bukan jumlah soal unik. Bank mencakup template yang dibentuk saat modul dimuat dan soal terkurasi.
 
@@ -13,16 +13,15 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 
 | Kategori | ID topik | Isian bank aktif/tersimpan | Variasi isian dinamis | Fokus Sentence lama | Terkait Latihan Tense |
 | --- | --- | --- | --- | --- | --- |
-| Struktur kalimat & pertanyaan | `sentenceStructure` | 14/14 | - | `sentenceStructure` | - |
-| Struktur kalimat & pertanyaan | `thereIt` | 12/12 | - | `thereIt` | - |
-| Struktur kalimat & pertanyaan | `questions` | 36/36 | - | `questions` | assembly |
-| Struktur kalimat & pertanyaan | `reportedSpeech` | 17/17 | - | `reportedSpeech` | - |
+| Fondasi kalimat & pertanyaan | `sentenceStructure` | 14/14 | - | `sentenceStructure` | - |
+| Fondasi kalimat & pertanyaan | `thereIt` | 12/12 | - | `thereIt` | - |
+| Fondasi kalimat & pertanyaan | `questions` | 36/36 | - | `questions` | assembly |
+| Fondasi kalimat & pertanyaan | `agreement` | 21/22 | 276 | `agreement` | - |
 | Kata benda & penentu | `articles` | 36/36 | - | `articles` | - |
 | Kata benda & penentu | `plurals` | 34/34 | - | `plurals` | - |
 | Kata benda & penentu | `pronouns` | 34/34 | - | `pronouns` | - |
 | Kata benda & penentu | `determiners` | 18/18 | - | `determiners` | - |
 | Kata benda & penentu | `quantifiers` | 35/35 | - | `quantifiers` | - |
-| Kata kerja & pola verb | `agreement` | 21/22 | 276 | - | - |
 | Kata kerja & pola verb | `modals` | 39/39 | - | `modals` | - |
 | Kata kerja & pola verb | `gerunds` | 54/54 | - | `gerundInfinitive` | - |
 | Kata kerja & pola verb | `passiveVoice` | 24/24 | - | `passiveVoice` | transformation |
@@ -31,24 +30,27 @@ Semua ID topik dipertahankan. `frequencyAdverbs` dan `timePrepositions` menjadi 
 | Kata sifat, keterangan & preposisi | `adjectives` | 34/34 | - | `frequencyAdverbs` | - |
 | Kata sifat, keterangan & preposisi | `comparatives` | 29/29 | - | `comparisons` | - |
 | Kata sifat, keterangan & preposisi | `prepositions` | 49/49 | - | `timePrepositions` | - |
-| Klausa & pengandaian | `conjunctions` | 35/35 | - | `reasonClause` | - |
-| Klausa & pengandaian | `relatives` | 39/39 | - | `relativeClause` | - |
-| Klausa & pengandaian | `nounClauses` | 22/22 | - | `nounClauses` | - |
-| Klausa & pengandaian | `conditionals` | 32/32 | - | `conditionals` | - |
-| Klausa & pengandaian | `wishes` | 16/16 | - | `wishes` | - |
-| Struktur lanjutan & ungkapan | `participles` | 15/15 | - | - | - |
-| Struktur lanjutan & ungkapan | `inversion` | 16/16 | - | `inversion` | - |
-| Struktur lanjutan & ungkapan | `ellipsis` | 19/19 | - | - | - |
-| Struktur lanjutan & ungkapan | `collocations` | 36/36 | - | - | - |
-| Struktur lanjutan & ungkapan | `phrasalVerbs` | 21/21 | - | `phrasalVerbs` | - |
+| Kata sifat, keterangan & preposisi | `dependentPrepositions` | 0/0 | - | `dependentPrepositions` | - |
+| Klausa & kalimat kompleks | `conjunctions` | 35/35 | - | `reasonClause` | - |
+| Klausa & kalimat kompleks | `transitions` | 0/0 | - | `transitions` | - |
+| Klausa & kalimat kompleks | `relatives` | 39/39 | - | `relativeClause` | - |
+| Klausa & kalimat kompleks | `participles` | 15/15 | - | `participles` | - |
+| Klausa & kalimat kompleks | `nounClauses` | 22/22 | - | `nounClauses` | - |
+| Klausa & kalimat kompleks | `reportedSpeech` | 17/17 | - | `reportedSpeech` | - |
+| Pengandaian & harapan | `conditionals` | 32/32 | - | `conditionals` | - |
+| Pengandaian & harapan | `wishes` | 16/16 | - | `wishes` | - |
+| Struktur lanjutan & penekanan | `inversion` | 16/16 | - | `inversion` | - |
+| Struktur lanjutan & penekanan | `ellipsis` | 19/19 | - | `ellipsis` | - |
+| Pola kosakata & ungkapan | `collocations` | 36/36 | - | `collocations` | - |
+| Pola kosakata & ungkapan | `phrasalVerbs` | 21/21 | - | `phrasalVerbs` | - |
 
 ## Entri Latihan Tense dan Campuran Topik
 
-Latihan Tense (General Practice lama): arrange, context, translate; 112 kombinasi umum, 128 jika kombinasi langka disertakan.
+Latihan Tense (General Practice lama): arrange, context, translate; 111 kombinasi umum, 125 jika kombinasi langka disertakan.
 
 Provider: [generator.ts](../src/grammar/generator.ts), [engine.ts](../src/grammar/engine.ts). Materi: [tenseGuides.ts#getTenseGuide](../src/grammar/tenseGuides.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
 
-Paket yang tersedia: `basic` (Dasar: 2 kombinasi), `everyday` (Sehari-hari: 24 kombinasi), `extended` (Lebih lengkap: 36 kombinasi), `all` (Semua tense: 112 kombinasi). Paket awal: Dasar, bukan semua tense.
+Paket yang tersedia: `basic` (Dasar: 2 kombinasi), `everyday` (Sehari-hari: 24 kombinasi), `extended` (Lebih lengkap: 36 kombinasi), `all` (Semua tense: 111 kombinasi). Paket awal: Dasar, bukan semua tense.
 
 Campuran Topik (Topics all lama): isian dengan penjadwalan merata per topik. Ini berbeda dari mengacak seluruh kombinasi tense dan tidak otomatis menyertakan soal susun.
 
@@ -146,30 +148,37 @@ Sumber: Generator melalui [questionSentences.ts](../src/grammar/questionSentence
 | indirectWh | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
 | indirectYesNo | Generator | - | presentSimple, pastSimple, futureSimple | verbal | whQuestion | 3 | 0 |
 
-Kaitan Latihan Tense: **assembly**, 56 kombinasi umum; 64 bila kombinasi langka disertakan. Ini bukan fokus khusus untuk seluruh aturan topik.
+Kaitan Latihan Tense: **assembly**, 55 kombinasi umum; 61 bila kombinasi langka disertakan. Ini bukan fokus khusus untuk seluruh aturan topik.
 
-## Reported Speech (`reportedSpeech`)
+## Subject–Verb Agreement (`agreement`)
 
-Bank pernyataan, pertanyaan, dan permintaan/larangan; belum ada transformasi dinamis untuk seluruh konteks pelaporan.
+Susun kalimat Present Simple dengan subjek jebakan (head noun + frasa, everyone/each of, a/the number of, either/neither) pada bentuk positif, negatif, dan Yes/No.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): Pernyataan & pergeseran tense (backshift); Say dan tell; Pertanyaan yang dilaporkan; Permintaan dan larangan; Kata ganti, tempat, dan waktu; Reporting verbs dengan pola khusus.
+Aturan materi (ID): Dasar · orang, jumlah, dan bentuk verb; Dasar · inti subjek dan frasa penyela; Dasar · each, every, dan indefinite pronouns; Lanjutan · either … or dan neither … nor; Lanjutan · a number of dan the number of; Lanjutan · uncountable, kegiatan, klausa, dan jumlah; Lanjutan · collective nouns dan variasi penggunaan.
 
-Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (17). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+Sumber isian: [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (22). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
-Aturan pada bank isian: Reported statement; Tell + person; Say to + person; Reported questions; Reported Yes/No question · if / whether; Reported requests; Reported negative command · not to + V1; Tense backshift · Past Simple → Past Perfect; Modal backshift · will → would; Modal backshift · can → could; Perubahan keterangan waktu · tomorrow; Perubahan keterangan waktu · yesterday; Reporting verb · suggest + V-ing; Reporting verb · advise + person + to V1; Reporting verb · deny + V-ing; Reporting verb · apologize for + V-ing; Reporting verb · remind + person + to V1.
+Aturan pada bank isian: Dasar · orang ketiga tunggal; Dasar · indefinite pronoun; Dasar · inti subjek; Dasar · klausa penyela; Dasar · each of; Dasar · every; Dasar · either + noun; Dasar · neither + noun; Lanjutan · neither of; Lanjutan · either … or; Lanjutan · neither … nor; Lanjutan · a number of; Lanjutan · the number of; Lanjutan · frasa tambahan; Dasar · uncountable noun; Dasar · bentuk berakhiran s; Lanjutan · subjek kegiatan; Lanjutan · subjek klausa; Lanjutan · collective noun; Lanjutan · variasi collective noun; Lanjutan · more than one; Lanjutan · jumlah sebagai satu nilai.
 
-### Fokus `reportedSpeech`
+Isian dinamis: [basics/agreementGenerator.ts](../src/grammar/basics/agreementGenerator.ts), 276 variasi. Bergantian dengan bank terkurasi; satu soal bank lama digantikan pada stream aktif.
 
-Sumber: Bank melalui [structureSentences.ts](../src/grammar/structureSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+- `be-present`: presentSimple; positive, negative, yesNoQuestion; 78 variasi.
+- `verb-present`: presentSimple; positive, negative, yesNoQuestion; 132 variasi.
+- `have-present`: presentSimple; positive, negative, yesNoQuestion; 66 variasi.
+
+### Fokus `agreement`
+
+Sumber: Generator melalui [agreementSentences.ts](../src/grammar/agreementSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
 
 | Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| (tanpa pola) | Bank | - | presentSimple, pastSimple | verbal | negative, positive | 3 | 0 |
-| reportedStatement | Bank | - | pastSimple | verbal | positive | 1 | 0 |
-| reportedQuestion | Bank | - | presentSimple, pastSimple | verbal | negative, positive | 2 | 0 |
-| reportedRequest | Bank | - | pastSimple | verbal | positive, negative | 2 | 0 |
+| (tanpa pola) | Generator | - | presentSimple | verbal, nominal | positive, negative, yesNoQuestion | 6 | 0 |
+| headNoun | Generator | - | presentSimple | verbal, nominal | positive, negative, yesNoQuestion | 6 | 0 |
+| indefinite | Generator | - | presentSimple | verbal, nominal | positive, negative, yesNoQuestion | 6 | 0 |
+| numberOf | Generator | - | presentSimple | verbal, nominal | positive, negative, yesNoQuestion | 6 | 0 |
+| eitherOr | Generator | - | presentSimple | verbal, nominal | positive, negative, yesNoQuestion | 6 | 0 |
 
 ## Articles (`articles`)
 
@@ -238,7 +247,7 @@ Sumber: Generator melalui [pronounSentences.ts](../src/grammar/pronounSentences.
 | pronounObject | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | pronounPossessive | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
-## Determiners & Demonstratives (`determiners`)
+## Demonstratives & Other Determiners (`determiners`)
 
 Susun demonstrative this/that/these/those dengan konteks jarak dan jumlah; tiga Simple tense verbal/nominal positif, negatif, dan Yes/No. Determiner lain tetap pada isian.
 
@@ -283,26 +292,6 @@ Sumber: Generator melalui [focusedSentences.ts](../src/grammar/focusedSentences.
 | many | Generator | - | presentSimple, pastSimple, futureSimple | verbal, nominal, passive | positive, negative, yesNoQuestion | 27 | 0 |
 | some | Generator | - | presentSimple, pastSimple, futureSimple | verbal, nominal, passive | positive, negative, yesNoQuestion | 21 | 0 |
 | few | Generator | - | presentSimple, pastSimple, futureSimple | verbal, nominal, passive | positive, negative, yesNoQuestion | 27 | 0 |
-
-## Subject–Verb Agreement (`agreement`)
-
-Isian dinamis be/verb/have Present Simple, positif/negatif/Yes-No; kasus khusus tetap terkurasi. Agreement pada Latihan Tense bukan fokus khusus kasus lanjutan.
-
-Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
-
-Aturan materi (ID): Dasar · orang, jumlah, dan bentuk verb; Dasar · inti subjek dan frasa penyela; Dasar · each, every, dan indefinite pronouns; Lanjutan · either … or dan neither … nor; Lanjutan · a number of dan the number of; Lanjutan · uncountable, kegiatan, klausa, dan jumlah; Lanjutan · collective nouns dan variasi penggunaan.
-
-Sumber isian: [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts) (22). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
-
-Aturan pada bank isian: Dasar · orang ketiga tunggal; Dasar · indefinite pronoun; Dasar · inti subjek; Dasar · klausa penyela; Dasar · each of; Dasar · every; Dasar · either + noun; Dasar · neither + noun; Lanjutan · neither of; Lanjutan · either … or; Lanjutan · neither … nor; Lanjutan · a number of; Lanjutan · the number of; Lanjutan · frasa tambahan; Dasar · uncountable noun; Dasar · bentuk berakhiran s; Lanjutan · subjek kegiatan; Lanjutan · subjek klausa; Lanjutan · collective noun; Lanjutan · variasi collective noun; Lanjutan · more than one; Lanjutan · jumlah sebagai satu nilai.
-
-Isian dinamis: [basics/agreementGenerator.ts](../src/grammar/basics/agreementGenerator.ts), 276 variasi. Bergantian dengan bank terkurasi; satu soal bank lama digantikan pada stream aktif.
-
-- `be-present`: presentSimple; positive, negative, yesNoQuestion; 78 variasi.
-- `verb-present`: presentSimple; positive, negative, yesNoQuestion; 132 variasi.
-- `have-present`: presentSimple; positive, negative, yesNoQuestion; 66 variasi.
-
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
 
 ## Modals (`modals`)
 
@@ -436,7 +425,7 @@ Sumber: Generator melalui [passiveVoiceSentences.ts](../src/grammar/passiveVoice
 | getPassive | Generator | - | presentSimple, pastSimple, futureSimple | passive | positive, negative, yesNoQuestion | 9 | 0 |
 | reportingPassive | Generator | - | presentSimple, pastSimple | passive | positive | 2 | 0 |
 
-Kaitan Latihan Tense: **transformation**, 32 kombinasi umum; 48 bila kombinasi langka disertakan. Ini bukan fokus khusus untuk seluruh aturan topik.
+Kaitan Latihan Tense: **transformation**, 31 kombinasi umum; 45 bila kombinasi langka disertakan. Ini bukan fokus khusus untuk seluruh aturan topik.
 
 ## Causative Verbs (`causatives`)
 
@@ -538,7 +527,7 @@ Susun preposisi waktu (at/on/in/tanpa preposisi) dan preposisi tempat (at/on/in)
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
-Aturan materi (ID): in / on / at · on time vs in time; in / on / at (Tempat); for vs since vs during · by vs until; Pasangan tetap (adj / verb / noun + preposition); Verb + preposition dalam pertanyaan; Waktu tanpa in/on/at.
+Aturan materi (ID): in / on / at · on time vs in time; in / on / at (Tempat); for vs since vs during · by vs until; Fungsi: with, for, of, from; Verb + preposition dalam pertanyaan; Waktu tanpa in/on/at.
 
 Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (35), [basics/extended.ts](../src/grammar/basics/extended.ts) (5), [basics/curated.ts](../src/grammar/basics/curated.ts) (9). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
 
@@ -550,7 +539,7 @@ Sumber: Generator melalui [timePrepositionSentences.ts](../src/grammar/timePrepo
 
 | Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| (tanpa pola) | Generator | - | presentSimple, presentPerfect, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 12 | 0 |
 | timeClock | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | timeDay | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | timePeriod | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
@@ -558,6 +547,56 @@ Sumber: Generator melalui [timePrepositionSentences.ts](../src/grammar/timePrepo
 | placeAt | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | placeOn | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | placeIn | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| timeFor | Generator | - | presentPerfect | verbal | positive, negative, yesNoQuestion | 3 | 0 |
+| timeSince | Generator | - | presentPerfect | verbal | positive, negative, yesNoQuestion | 3 | 0 |
+| timeBy | Generator | - | futureSimple | verbal | positive, negative, yesNoQuestion | 3 | 0 |
+| timeDuring | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeUnder | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeBehind | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeBetween | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeNextTo | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeTo | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeInto | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeOutOf | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeAcross | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| placeThrough | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| meansBy | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| meansWith | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| purposeFor | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| relationOf | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| relationFrom | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| phraseHome | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| phraseWork | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| phraseOnTime | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| phraseAdvance | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| phraseMistake | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| phraseFront | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+
+## Dependent Prepositions (`dependentPrepositions`)
+
+Hanya Susun kalimat (tanpa bank isian): verb/adjective/noun + preposisi, preposisi + V-ing, verb + objek + preposisi, dan pasangan yang sering tertukar pada Present/Past/Future Simple P/N/Q. Preposisi disembunyikan pada cue. Soal isian pasangan tetap lama tetap berada di topik prepositions.
+
+Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
+
+Aturan materi (ID): Verb + preposisi; Adjective + preposisi; Noun + preposisi; Preposisi + V-ing; Verb + objek + preposisi; Pasangan yang sering tertukar.
+
+Sumber isian: . Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+
+Aturan pada bank isian: .
+
+### Fokus `dependentPrepositions`
+
+Sumber: Bank melalui [dependentPrepositionSentences.ts](../src/grammar/dependentPrepositionSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| verbPrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| adjectivePrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| nounPrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| prepGerund | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| verbObjectPrep | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| contrast | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
 ## Conjunctions (`conjunctions`)
 
@@ -587,6 +626,31 @@ Sumber: Campuran melalui [reasonSentences.ts](../src/grammar/reasonSentences.ts)
 | until | Bank | - | presentSimple, pastSimple | verbal | positive, negative, yesNoQuestion | 6 | 0 |
 | although | Bank | - | presentSimple, pastSimple | verbal | positive, negative, yesNoQuestion | 6 | 0 |
 
+## Linking Words & Transitions (`transitions`)
+
+Hanya Susun kalimat (tanpa bank isian): pilih penghubung antarkalimat (however, therefore, in addition, otherwise, ; however,) dan susun kalimat kedua pada Present/Past/Future Simple. Pemeriksa mengabaikan tanda baca; aturan koma dan titik koma diajarkan lewat instruksi dan penjelasan.
+
+Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
+
+Aturan materi (ID): However / nevertheless · pertentangan; Therefore / as a result / consequently · akibat; In addition / moreover / furthermore · tambahan; Otherwise · kalau tidak; Tanda baca: titik, titik koma, dan koma.
+
+Sumber isian: . Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+
+Aturan pada bank isian: .
+
+### Fokus `transitions`
+
+Sumber: Bank melalui [transitionSentences.ts](../src/grammar/transitionSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive | 3 | 0 |
+| contrast | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive | 3 | 0 |
+| result | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive | 3 | 0 |
+| addition | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive | 3 | 0 |
+| alternative | Generator | - | presentSimple, futureSimple | verbal | positive | 2 | 0 |
+| semicolon | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive | 3 | 0 |
+
 ## Relative Clauses (`relatives`)
 
 Generator sisipan who/which dan bank defining clause; tense pilihan pada generator sisipan berlaku pada klausa utama.
@@ -613,6 +677,30 @@ Sumber: Campuran melalui [relativeSentences.ts](../src/grammar/relativeSentences
 | definingWhere | Bank | - | presentSimple, pastSimple | nominal | positive | 2 | 0 |
 | definingWhose | Bank | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
 
+## Participles & Reduced Clauses (`participles`)
+
+Susun reduced relative aktif (V-ing) dan pasif (V3), klausa participle di awal kalimat, serta perfect participle (Having + V3).
+
+Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
+
+Aturan materi (ID): Reduced relative clause · aktif (V-ing); Reduced relative clause · pasif (V3); Periksa makna dan predikat utama; Adverbial participle clauses (Alasan, Waktu & Urutan).
+
+Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (15). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+
+Aturan pada bank isian: Reduced passive clause; Reduced active clause; Passive meaning; Participle clause · alasan (V-ing di awal); Participle clause · kejadian bersamaan; Perfect participle · Having + V3 (selesai lebih dulu); Passive participle clause di awal (V3); Negative participle clause · Not + V-ing; Reduced adverbial clause · While + V-ing; Reduced time clause · After + V-ing; Conditional/Passive Participle · If/When + V3; Reduced relative clause · ciri aktif (V-ing); Reduced relative clause · ciri pasif (V3); Perfect passive participle · Having been + V3; With + noun + participle.
+
+### Fokus `participles`
+
+Sumber: Bank melalui [participleSentences.ts](../src/grammar/participleSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
+| reducedActive | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
+| reducedPassive | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
+| adverbialParticiple | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
+| perfectParticiple | Generator | - | pastSimple | verbal | positive | 1 | 0 |
+
 ## Noun Clauses (`nounClauses`)
 
 Susun that-clause, whether/if, dan wh-clause dengan urutan pernyataan pada tiga Simple tense; mandative subjunctive tetap pada isian.
@@ -635,6 +723,29 @@ Sumber: Generator melalui [nounClauseSentences.ts](../src/grammar/nounClauseSent
 | thatClause | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | whetherClause | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 | whClause | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+
+## Reported Speech (`reportedSpeech`)
+
+Bank pernyataan, pertanyaan, dan permintaan/larangan; belum ada transformasi dinamis untuk seluruh konteks pelaporan.
+
+Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
+
+Aturan materi (ID): Pernyataan & pergeseran tense (backshift); Say dan tell; Pertanyaan yang dilaporkan; Permintaan dan larangan; Kata ganti, tempat, dan waktu; Reporting verbs dengan pola khusus.
+
+Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (17). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
+
+Aturan pada bank isian: Reported statement; Tell + person; Say to + person; Reported questions; Reported Yes/No question · if / whether; Reported requests; Reported negative command · not to + V1; Tense backshift · Past Simple → Past Perfect; Modal backshift · will → would; Modal backshift · can → could; Perubahan keterangan waktu · tomorrow; Perubahan keterangan waktu · yesterday; Reporting verb · suggest + V-ing; Reporting verb · advise + person + to V1; Reporting verb · deny + V-ing; Reporting verb · apologize for + V-ing; Reporting verb · remind + person + to V1.
+
+### Fokus `reportedSpeech`
+
+Sumber: Bank melalui [structureSentences.ts](../src/grammar/structureSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Bank | - | presentSimple, pastSimple | verbal | negative, positive | 3 | 0 |
+| reportedStatement | Bank | - | pastSimple | verbal | positive | 1 | 0 |
+| reportedQuestion | Bank | - | presentSimple, pastSimple | verbal | negative, positive | 2 | 0 |
+| reportedRequest | Bank | - | pastSimple | verbal | positive, negative | 2 | 0 |
 
 ## Conditionals (If) (`conditionals`)
 
@@ -683,20 +794,6 @@ Sumber: Bank melalui [structureSentences.ts](../src/grammar/structureSentences.t
 | wishPast | Bank | - | pastSimple | verbal | positive, negative | 2 | 0 |
 | wouldRatherTime | Bank | - | pastSimple | verbal | positive | 1 | 0 |
 
-## Participles & Reduced Clauses (`participles`)
-
-Isian participles/reduced clauses; belum ada fokus susun atau transformasi khusus.
-
-Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
-
-Aturan materi (ID): Reduced relative clause · aktif (V-ing); Reduced relative clause · pasif (V3); Periksa makna dan predikat utama; Adverbial participle clauses (Alasan, Waktu & Urutan).
-
-Sumber isian: [basics/extended.ts](../src/grammar/basics/extended.ts) (15). Pemeriksa: [basics/engine.ts#checkBasicsAnswer](../src/grammar/basics/engine.ts).
-
-Aturan pada bank isian: Reduced passive clause; Reduced active clause; Passive meaning; Participle clause · alasan (V-ing di awal); Participle clause · kejadian bersamaan; Perfect participle · Having + V3 (selesai lebih dulu); Passive participle clause di awal (V3); Negative participle clause · Not + V-ing; Reduced adverbial clause · While + V-ing; Reduced time clause · After + V-ing; Conditional/Passive Participle · If/When + V3; Reduced relative clause · ciri aktif (V-ing); Reduced relative clause · ciri pasif (V3); Perfect passive participle · Having been + V3; With + noun + participle.
-
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
-
 ## Inversion & Emphasis (`inversion`)
 
 Susun negative adverbial (Never/Rarely/Seldom), Not only … but also, dan It-cleft; conditional inversion dan pola lain tetap pada isian.
@@ -722,7 +819,7 @@ Sumber: Generator melalui [inversionSentences.ts](../src/grammar/inversionSenten
 
 ## Ellipsis & Substitution (`ellipsis`)
 
-Isian ellipsis/substitution; belum ada fokus susun atau transformasi khusus.
+Susun respons singkat So/Neither, substitusi klausa so/not, substitusi one/ones, serta elipsis setelah auxiliary/modal/to.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -732,11 +829,21 @@ Sumber isian: [basics/topicExpansion.ts](../src/grammar/basics/topicExpansion.ts
 
 Aturan pada bank isian: Dasar · persetujuan positif; Dasar · persetujuan dengan be; Pengembangan · persetujuan perfect; Pengembangan · persetujuan lampau; Dasar · persetujuan negatif; Pengembangan · persetujuan negatif lampau; Dasar · negatif dengan either; Dasar · so menggantikan klausa; Dasar · harapan negatif; Dasar · one untuk noun tunggal; Dasar · ones untuk noun jamak; Pengembangan · pengganti jamak tanpa penjelas; Pengembangan · pengganti uncountable noun; Pengembangan · ellipsis setelah to; Pengembangan · ellipsis setelah auxiliary; Pengembangan · ellipsis setelah modal; Pengembangan · subjek bersama; Lanjutan · batas penghilangan; Lanjutan · persetujuan atau konfirmasi.
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `ellipsis`
+
+Sumber: Bank melalui [ellipsisSentences.ts](../src/grammar/ellipsisSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
+| soNeither | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
+| substitutionSoNot | Generator | - | presentSimple | verbal | positive | 1 | 0 |
+| substitutionOne | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
+| auxiliaryEllipsis | Generator | - | presentSimple, pastSimple | verbal | positive | 2 | 0 |
 
 ## Collocations & Chunks (`collocations`)
 
-Bank pasangan kata dan konteks; belum ada generator susun khusus atau pengacakan pasangan kata bebas.
+Susun kalimat pasangan kata alami (make vs do, take & have, ungkapan umum, raise/rise, set/sit, lay/lie) dengan verb disembunyikan pada cue di tiga Simple tense.
 
 Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts) (ID/EN).
 
@@ -746,7 +853,17 @@ Sumber isian: [basics/engine.ts](../src/grammar/basics/engine.ts) (20), [basics/
 
 Aturan pada bank isian: Collocation · give feedback; Collocation · make a decision; Collocation · make progress; Collocation · pay attention; Collocation · gain experience; Collocation · take responsibility; Collocation · make a mistake; Collocation · do homework/assignments; Collocation · do someone a favor; Collocation · do your best; Collocation · make an effort; Collocation · take a break; Collocation · take notes; Collocation · take a risk; Collocation · keep a promise; Collocation · catch a cold; Collocation · save time; Collocation · break a habit; Collocation · reach/achieve a goal; Collocation · meet a deadline; Collocations & Chunks; Pengembangan · verb sering tertukar (raise vs rise); Pengembangan · verb sering tertukar (lay vs lie).
 
-Belum ada fokus Sentence khusus. Isian dan materi tetap menjadi tujuan migrasi tahap awal; generator baru merupakan pengembangan berikutnya.
+### Fokus `collocations`
+
+Sumber: Generator melalui [collocationSentences.ts](../src/grammar/collocationSentences.ts). Materi: [basics/topicGuidesEn.ts#getBasicsTopicGuide](../src/grammar/basics/topicGuidesEn.ts). Pemeriksa: [check/index.ts#checkAnswer](../src/grammar/check/index.ts).
+
+| Pola | Sumber | Keluarga/fungsi | Tense yang dapat dipilih | Jenis | Bentuk | Kombinasi filter | Tambahan langka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (tanpa pola) | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| makeDo | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| takeHave | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| highFrequency | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
+| troublesomeVerbs | Generator | - | presentSimple, pastSimple, futureSimple | verbal | positive, negative, yesNoQuestion | 9 | 0 |
 
 ## Phrasal Verbs & Everyday Expressions (`phrasalVerbs`)
 

@@ -2,6 +2,8 @@ import { PASSIVE_VOICE_PATTERNS, type PassiveVoicePattern } from "./passiveVoice
 import { AGREEMENT_PATTERNS as AGREEMENT_SENTENCE_PATTERNS, type AgreementSentencePattern } from "./agreementSentences";
 import { PARTICIPLE_PATTERNS, type ParticiplePattern } from "./participleSentences";
 import { ELLIPSIS_PATTERNS, type EllipsisPattern } from "./ellipsisSentences";
+import { TRANSITION_PATTERNS, type TransitionPattern } from "./transitionSentences";
+import { DEPENDENT_PREPOSITION_PATTERNS, type DependentPrepositionPattern } from "./dependentPrepositionSentences";
 import { COLLOCATION_PATTERNS, type CollocationPattern } from "./collocationSentences";
 import { INVERSION_PATTERNS, type InversionPattern } from "./inversionSentences";
 import { NOUN_CLAUSE_PATTERNS, type NounClausePattern } from "./nounClauseSentences";
@@ -19,11 +21,13 @@ import { COMPARISON_PATTERNS } from "./comparisonSentences";
 import { ADJECTIVE_ADVERB_PATTERNS, type AdjectiveAdverbPattern } from "./frequencySentences";
 import { TIME_PREPOSITION_PATTERNS } from "./timePrepositionSentences";
 
-export type FocusPattern = AgreementSentencePattern | ParticiplePattern | EllipsisPattern | CollocationPattern | PassiveVoicePattern | InversionPattern | NounClausePattern | PhrasalVerbPattern | DeterminerPattern | QuestionPattern | PronounPattern | AdjectiveAdverbPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "can" | "should" | "must";
+export type FocusPattern = AgreementSentencePattern | ParticiplePattern | EllipsisPattern | TransitionPattern | DependentPrepositionPattern | CollocationPattern | PassiveVoicePattern | InversionPattern | NounClausePattern | PhrasalVerbPattern | DeterminerPattern | QuestionPattern | PronounPattern | AdjectiveAdverbPattern | "nounSingular" | "nounPlural" | "articleIndefinite" | "articleDefinite" | StructurePattern | GerundPattern | typeof TIME_PREPOSITION_PATTERNS[number]["value"] | "comparative" | "superlative" | "much" | "many" | "some" | "few" | "zero" | "first" | "second" | "third" | "who" | "which" | "can" | "should" | "must";
 export const FOCUS_PATTERNS = {
   agreement: AGREEMENT_SENTENCE_PATTERNS,
   participles: PARTICIPLE_PATTERNS,
   ellipsis: ELLIPSIS_PATTERNS,
+  transitions: TRANSITION_PATTERNS,
+  dependentPrepositions: DEPENDENT_PREPOSITION_PATTERNS,
   collocations: COLLOCATION_PATTERNS,
   passiveVoice: PASSIVE_VOICE_PATTERNS,
   inversion: INVERSION_PATTERNS,

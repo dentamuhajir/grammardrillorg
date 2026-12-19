@@ -2,6 +2,8 @@ import { buildPassiveVoiceQuestion, PASSIVE_VOICE_PATTERNS, passiveVoiceFormsFor
 import { AGREEMENT_FORMS, AGREEMENT_MODES, AGREEMENT_PATTERNS as AGREEMENT_SENTENCE_PATTERNS, AGREEMENT_TENSES, buildAgreementQuestion, type AgreementSentencePattern } from "./agreementSentences";
 import { buildParticipleQuestion, PARTICIPLE_PATTERNS, participleTensesForPattern, type ParticiplePattern } from "./participleSentences";
 import { buildEllipsisQuestion, ELLIPSIS_PATTERNS, ellipsisTensesForPattern, type EllipsisPattern } from "./ellipsisSentences";
+import { buildTransitionQuestion, TRANSITION_PATTERNS, transitionTensesForPattern, type TransitionPattern } from "./transitionSentences";
+import { buildDependentPrepositionQuestion, DEPENDENT_PREPOSITION_PATTERNS, supportsDependentPreposition, type DependentPrepositionPattern } from "./dependentPrepositionSentences";
 import { buildCollocationQuestion, COLLOCATION_FORMS, COLLOCATION_PATTERNS, COLLOCATION_TENSES, type CollocationPattern } from "./collocationSentences";
 import { combinedCount, type CombinedSelection, createCombinedPatternCycle } from "./combinedPatterns";
 import { focusesForMixedLevel, type MixedTopicLevel } from "./topicCatalog";
@@ -80,7 +82,7 @@ export const MIXED_SENTENCE_FOCUSES = [
   "passiveVoice", "inversion", "nounClauses", "phrasalVerbs", "determiners", "questions", "pronouns",
   "plurals", "articles", "timePrepositions", "comparisons", "gerundInfinitive", "relativeClause",
   "reasonClause", "quantifiers", "conditionals", "frequencyAdverbs", "modals", "sentenceStructure",
-  "thereIt", "habits", "causatives", "reportedSpeech", "wishes",
+  "thereIt", "habits", "causatives", "reportedSpeech", "wishes", "transitions", "dependentPrepositions",
 ] as const;
 
 export interface MultiQuizFilter extends ModalSelection {
@@ -111,7 +113,7 @@ export const BEGINNER_FILTER: MultiQuizFilter = {
 
 export const REASON_TENSES = ["presentSimple", "pastSimple"] as const;
 
-interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern; phrasalVerbPattern?: PhrasalVerbPattern; nounClausePattern?: NounClausePattern; inversionPattern?: InversionPattern; passiveVoicePattern?: PassiveVoicePattern; agreementPattern?: AgreementSentencePattern; participlePattern?: ParticiplePattern; ellipsisPattern?: EllipsisPattern; collocationPattern?: CollocationPattern }
+interface QuizCombination { tense: Tense; mode: Mode; form: SentenceForm; modalPattern?: string; gerundPattern?: GerundPattern; gerundVariant?: string; pronounPattern?: PronounPattern; questionPattern?: QuestionPattern; phrasalVerbPattern?: PhrasalVerbPattern; nounClausePattern?: NounClausePattern; inversionPattern?: InversionPattern; passiveVoicePattern?: PassiveVoicePattern; agreementPattern?: AgreementSentencePattern; participlePattern?: ParticiplePattern; ellipsisPattern?: EllipsisPattern; transitionPattern?: TransitionPattern; dependentPrepositionPattern?: DependentPrepositionPattern; collocationPattern?: CollocationPattern }
 export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
   if (filter.focus === "combined" && !combinedCount(filter.combined)) return [];
   if (filter.focus === "mixed" || filter.focus === "combined") {
@@ -138,6 +140,20 @@ export function quizCombinations(filter: MultiQuizFilter): QuizCombination[] {
     return patterns.flatMap(pattern =>
       filter.tenses.filter(t => ellipsisTensesForPattern(pattern.value).includes(t))
         .map(tense => ({ tense, mode: "verbal" as const, form: "positive" as const, ellipsisPattern: pattern.value })));
+  }
+  if (filter.focus === "dependentPrepositions") {
+    if (!filter.modes.includes("verbal")) return [];
+    const patterns = DEPENDENT_PREPOSITION_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
+    return patterns.flatMap(pattern => filter.tenses.flatMap(tense => filter.forms
+      .filter(form => supportsDependentPreposition(pattern.value, tense, form))
+      .map(form => ({ tense, mode: "verbal" as const, form, dependentPrepositionPattern: pattern.value }))));
+  }
+  if (filter.focus === "transitions") {
+    if (!filter.modes.includes("verbal") || !filter.forms.includes("positive")) return [];
+    const patterns = TRANSITION_PATTERNS.filter(p => !filter.focusPattern || p.value === filter.focusPattern);
+    return patterns.flatMap(pattern =>
+      filter.tenses.filter(t => transitionTensesForPattern(pattern.value).includes(t))
+        .map(tense => ({ tense, mode: "verbal" as const, form: "positive" as const, transitionPattern: pattern.value })));
   }
   if (filter.focus === "collocations") {
     if (!filter.modes.includes("verbal")) return [];
@@ -322,6 +338,16 @@ export function createQuestionCycle(filter: MultiQuizFilter): () => Question {
       previousFocusedAnswer = question.answer;
       return question;
     }
+    if (filter.focus === "dependentPrepositions") {
+      const question = buildDependentPrepositionQuestion(tense, form, combination.dependentPrepositionPattern!, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
+    if (filter.focus === "transitions") {
+      const question = buildTransitionQuestion(tense, combination.transitionPattern!, previousFocusedAnswer);
+      previousFocusedAnswer = question.answer;
+      return question;
+    }
     if (filter.focus === "collocations") {
       const question = buildCollocationQuestion(tense, form, combination.collocationPattern!, previousFocusedAnswer);
       previousFocusedAnswer = question.answer;
@@ -478,13 +504,13 @@ const FUTURE_PERFECT_STATE_COMPLEMENTS = new Set(["busy", "at home", "in the off
 const MANNER_NO_PERF = new Set(["run", "swim"]);
 
 /** Punctual/single-instance events that sound awkward with "everyone/everybody". */
-const SINGULAR_EVENT_VERBS = new Set(["open", "close", "start", "catch", "throw", "kick", "win", "lose", "find", "sign", "build", "buy"]);
+const SINGULAR_EVENT_VERBS = new Set(["open", "close", "start", "catch", "throw", "kick", "win", "lose", "find", "sign", "build", "buy", "hide", "forget"]);
 
 /** Activities that clash with fixed indoor/room location modifiers ("in the office", "in this class", "near the ..."). */
 const OUTDOOR_OR_HOME_VERBS = new Set([
   "swim", "drive", "ride", "cook", "wash", "paint", "repair", "build", "grow",
   "wait", "play", "visit", "take", "sleep", "run", "train", "push", "pull",
-  "throw", "kick", "catch", "eat", "make", "deliver", "move", "plan",
+  "throw", "kick", "catch", "eat", "make", "deliver", "move", "plan", "fly", "feed", "sing",
 ]);
 
 /** Big/one-off tasks that clash with daily/weekly routine signals ("every day", "every Sunday", "on Mondays"). */
@@ -504,6 +530,7 @@ const SHORT_CHORE_VERBS = new Set([
   "eat", "cook", "wash", "open", "close", "call", "make", "take",
   "catch", "throw", "kick", "answer", "ask", "wait", "sleep",
   "push", "pull", "cut", "hold", "carry", "wear", "drink",
+  "feed", "hide", "forget", "sing", "tell", "fly", "break", "review",
 ]);
 
 /** Human weekly/office/event schedules that sound unnatural for animals or devices. */
@@ -556,6 +583,7 @@ function excludeTimeForVerb(verb: Verb, subject: Subject): (signal: TimeSignal) 
     if (t === "before the bus arrived" && verb.object.includes("the bus")) return true;
     if (verb.base === "eat" && /p\.m\./.test(t)) return true;
     if (verb.base === "cook" && (t === "all morning" || t === "since 7 a.m.")) return true;
+    if (verb.base === "cook" && verb.object === "lunch" && /p\.m\./.test(t)) return true;
     if (NO_DAILY_ROUTINE_VERBS.has(verb.base) && (t === "every day" || t === "every Sunday" || t === "on Mondays")) return true;
     if (NO_HABIT_ADVERB_VERBS.has(verb.base) && signal.pos === "mid" && (t === "usually" || t === "often" || t === "always")) return true;
     if ((verb.broadActivity || NO_SHORT_DEADLINE_VERBS.has(verb.base)) && (t === "by 9 p.m." || t === "by tomorrow" || t === "before the bus arrived" || t === "before the lights went out" || t === "just")) return true;
@@ -608,6 +636,17 @@ interface PickedTime {
  * - "How long" asks for the duration -> only anchors (by 2028, before ...).
  * - Perfect-continuous tenses are about duration -> always get a duration.
  */
+/**
+ * Vocabulary phase 2: rotate the object among the verb's curated alternatives
+ * (cook dinner / rice / pasta) so regular learners see fewer repeated sentences.
+ * Only the tense drill does this; every other module keeps the default object.
+ */
+function withObjectVariant(verb: Verb): Verb {
+  if (!verb.altObjects?.length) return verb;
+  const choice = pick([{ text: verb.object, number: verb.objectNumber }, ...verb.altObjects]);
+  return choice.text === verb.object ? verb : { ...verb, object: choice.text, objectNumber: choice.number };
+}
+
 /** Non-stative verbs for Simple & Perfect tenses (includes punctual verbs like "find"). */
 const ACTION_VERBS = VERBS.filter((verb) => !verb.stative);
 
@@ -778,7 +817,7 @@ export function subjectFitsForm(subject: Subject, form: SentenceForm): boolean {
 const GROUP_ACTIVITY_VERBS = new Set([
   "plan", "play", "cook", "make", "visit", "wait", "clean", "organize", "invite", "prepare",
   "move", "paint", "build", "watch", "finish", "eat", "leave", "wash", "train", "practice",
-  "deliver", "sell", "develop", "design", "test", "solve", "take",
+  "deliver", "sell", "develop", "design", "test", "solve", "take", "sing", "review",
 ]);
 
 /**
@@ -900,7 +939,7 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
   // Device subjects ("The computer is making a noise") are kept rare and limited to
   // tenses where they read naturally.
   const useThing = THING_TENSES.includes(tense) && Math.random() < 0.07;
-  const verb = pick(useThing ? THING_ACTIONS : pool.filter((v) => verbFitsTense(v, tense)));
+  const verb = useThing ? pick(THING_ACTIONS) : withObjectVariant(pick(pool.filter((v) => verbFitsTense(v, tense))));
   let subject: Subject;
   if (useThing) {
     subject = Math.random() < 0.5 ? IT_SUBJECT : pick(DEVICE_SUBJECTS);
@@ -986,9 +1025,9 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     : isContinuous(tense)
       ? PASSIVE_VERBS.filter((item) => !item.noContinuous && !item.broadActivity)
       : PASSIVE_VERBS.filter((item) => tense !== "presentSimple" || !NO_PRESENT_SIMPLE_VERBS.has(item.base));
-  const verb = definiteObjectVerb(pick(form === "whQuestion"
+  const verb = definiteObjectVerb(withObjectVariant(pick(form === "whQuestion"
     ? passivePool.filter((item) => !PASSIVE_NO_WH_VERBS.has(item.base))
-    : passivePool));
+    : passivePool)));
   // Active doer (agent) is a person; passive subject is the verb's object.
   // Avoid the agent coinciding with the object (children helped by children),
   // child/student agents doing adult-only verbs, or mismatched professions/locations.
@@ -1064,7 +1103,7 @@ const STATIVE_FALLBACK: Record<string, { tense: Tense; label: string; tail: stri
 export function generateStativeTrap(tense: Tense = "presentPerfectContinuous"): Question {
   const fallback = STATIVE_FALLBACK[tense] ?? STATIVE_FALLBACK.presentPerfectContinuous;
   const labelTense = STATIVE_FALLBACK[tense] ? tense : "presentPerfectContinuous";
-  const verb = pick(STATIVE_VERBS);
+  const verb = withObjectVariant(pick(STATIVE_VERBS));
   const subject = pick(
     PERSON_SUBJECTS.filter(
       (s) => s.text !== verb.object && !INDEFINITE_PERSONS.includes(s.text) && !(verb.adultOnly && (s.role === "child" || s.role === "student")),

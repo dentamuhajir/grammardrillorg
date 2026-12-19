@@ -2,6 +2,8 @@ import { BASICS_TOPIC_GUIDES, type BasicsTopic, type BasicsTopicGuide } from "./
 import { example, groupedExample, token, type GuideExample, type GuideToken } from "./guideVisuals";
 import { GERUND_GUIDE_VISUALS_EN } from "./guideVisualsEn";
 import { BASICS_TOPIC_GUIDES_EN_EXTRA } from "./topicGuidesEnExtra";
+import { TRANSITION_GUIDE_EN } from "./transitionGuides";
+import { DEPENDENT_PREPOSITION_GUIDE_EN } from "./dependentPrepositionGuides";
 import type { Locale } from "../../i18n";
 
 const t = token;
@@ -20,6 +22,8 @@ const rule = (
 
 export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
   ...BASICS_TOPIC_GUIDES_EN_EXTRA,
+  transitions: TRANSITION_GUIDE_EN,
+  dependentPrepositions: DEPENDENT_PREPOSITION_GUIDE_EN,
   sentenceStructure: {
     summary: "Understand the role of each sentence part and how English word order works. Different verbs take different core patterns — not every sentence needs an object.",
     rules: [
@@ -363,10 +367,11 @@ export const BASICS_TOPIC_GUIDES_EN: Record<BasicsTopic, BasicsTopicGuide> = {
         [ex("correct", "By marks the deadline.", t("The report is due "), t("by", "preposition"), t(" Friday."))],
       ),
       rule(
-        "Fixed adjective / verb / noun pairs",
-        "Learn common collocations together: interested in, good at, afraid of, responsible for, wait for, listen to, solution to, reason for.",
-        [t("Word + "), t("fixed preposition", "preposition")],
-        [ex("correct", "Wait takes for even at the end of a question.", t("Who are you waiting "), t("for", "preposition"), t("?"))],
+        "Uses: with, for, of, from",
+        "with = instrument (write with a pen) · for = recipient (a gift for Emma) · of = part or title (the title of the book) · from = source or sender (a letter from Emma). Fixed pairs such as interested in and depend on are covered in the Dependent Prepositions topic.",
+        [t("with", "preposition"), t(" (tool) · "), t("for", "preposition"), t(" (recipient) · "), t("of", "preposition"), t(" (part) · "), t("from", "preposition"), t(" (source)")],
+        [ex("correct", "With names the tool used.", t("She wrote the note "), t("with", "preposition"), t(" a pencil.")),
+          ex("correct", "From names the sender.", t("I received a letter "), t("from", "preposition"), t(" Emma."))],
       ),
     ],
     examples: [

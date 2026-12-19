@@ -3,7 +3,7 @@ export const ARTICLE_TOPIC_IDS = Object.freeze([
   "sentenceStructure", "thereIt", "articles", "prepositions", "questions", "plurals", "pronouns", "quantifiers",
   "comparatives", "adjectives", "gerunds", "relatives", "agreement", "passiveVoice", "wishes", "ellipsis",
   "modals", "conjunctions", "conditionals", "habits", "collocations", "phrasalVerbs", "causatives", "determiners",
-  "reportedSpeech", "nounClauses", "participles", "inversion",
+  "reportedSpeech", "nounClauses", "participles", "inversion", "transitions", "dependentPrepositions",
 ]);
 export const ARTICLE_TENSE_IDS = Object.freeze([
   "presentSimple", "presentContinuous", "presentPerfect", "presentPerfectContinuous",

@@ -3,6 +3,10 @@ import { getPracticeCue } from "../src/grammar/basics/practiceCues";
 import test from "node:test";
 import { BASICS_POOL, BASICS_TOPIC_GUIDES, checkBasicsAnswer, completedSentence, createDeck, mistakeHint, NO_WORD, type BasicsTopic } from "../src/grammar/basics/engine";
 import { BASICS_LABELS, BASICS_SUBLABELS } from "../src/grammar/labels";
+import { hasFillInExercises } from "../src/grammar/topicCatalog";
+
+/** Topics with a fill-in bank; arrange-only topics are practiced in Build Sentence. */
+const FILL_IN_TOPICS = (Object.keys(BASICS_LABELS) as BasicsTopic[]).filter(hasFillInExercises);
 import { checkAnswer } from "../src/grammar/check";
 import { DEFAULT_FILTER, generateQuestion } from "../src/grammar/generator";
 import { CURATED_QUESTIONS, ARTICLE_OVERRIDES } from "../src/grammar/basics/curated";
@@ -247,9 +251,9 @@ test("new topic answer keys distinguish agreement, passive time, unreal meaning 
   assert.equal(checkBasicsAnswer(question("topic-ellipsis-shared-subject"), "-"), "correct");
 });
 
-test("Topics navigation contains all topics once and has no writing route or review prompt", () => {
+test("Topics navigation contains all fill-in topics once and has no writing route or review prompt", () => {
   const menuTopics = TOPIC_GROUPS.flatMap(group => group.topics);
-  assert.deepEqual(new Set(menuTopics), new Set(Object.keys(BASICS_LABELS)));
+  assert.deepEqual(new Set(menuTopics), new Set(FILL_IN_TOPICS));
   assert.equal(new Set(menuTopics).size, menuTopics.length);
   assert.equal(BASICS_LABELS.relatives, "Relative Clauses");
   for (const topic of ["agreement", "passiveVoice", "wishes", "ellipsis", "gerunds", "articles"] as const) {
@@ -264,7 +268,7 @@ test("Topics navigation contains all topics once and has no writing route or rev
 });
 
 test("desktop topic choices include every supported filter and keep exactly one selected", () => {
-  const filters = ["all", ...Object.keys(BASICS_LABELS)] as (BasicsTopic | "all")[];
+  const filters = ["all", ...FILL_IN_TOPICS] as (BasicsTopic | "all")[];
   for (const filter of filters) {
     const markup = renderToStaticMarkup(createElement(BasicsTopicPicker, { compact: true, filter, onChange() {} }));
     const inputs = markup.match(/<input\b[^>]*>/g) ?? [];
@@ -341,7 +345,7 @@ test("Grammar Basics retains relative pronoun questions and excludes the retired
 });
 
 test("each topic deck covers its pool exactly once and avoids the previous boundary item", () => {
-  for (const filter of ["all", ...Object.keys(BASICS_LABELS)] as const) {
+  for (const filter of ["all", ...FILL_IN_TOPICS] as const) {
     const typedFilter = filter as Parameters<typeof createDeck>[0];
     const deck = createDeck(typedFilter);
     const expected = BASICS_POOL.filter((q) => filter === "all" || q.topic === filter);
@@ -482,7 +486,7 @@ test("existing sentence generator and checker still agree", () => {
 });
 
 test("every basics topic has a complete topic guide and questions avoid spoiler contexts", () => {
-  assert.equal(TOPIC_GROUPS.length, 6);
+  assert.equal(TOPIC_GROUPS.length, 8);
   for (const topic of Object.keys(BASICS_LABELS) as BasicsTopic[]) {
     const guide = BASICS_TOPIC_GUIDES[topic];
     assert.ok(guide, `missing guide for ${topic}`);
@@ -490,7 +494,8 @@ test("every basics topic has a complete topic guide and questions avoid spoiler 
     assert.ok(guide.rules.length >= 4, topic);
     assert.ok(guide.examples.length >= 3, topic);
     const deck = createDeck(topic);
-    assert.ok(deck.length >= 10, `${topic} deck too small: ${deck.length}`);
+    if (hasFillInExercises(topic)) assert.ok(deck.length >= 10, `${topic} deck too small: ${deck.length}`);
+    else assert.equal(deck.length, 0, `${topic} is arrange-only but has fill-in questions`);
   }
   for (const q of BASICS_POOL) {
     if (q.topic === "conditionals" || q.topic === "quantifiers" || q.topic === "modals" || q.topic === "prepositions") {

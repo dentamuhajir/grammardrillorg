@@ -14,18 +14,22 @@ interface TopicCategory {
 }
 
 export const GRAMMAR_TOPIC_CATEGORIES = [
-  { id: "sentenceStructure", label: { id: "Struktur kalimat & pertanyaan", en: "Sentence structure & questions" },
-    topics: ["sentenceStructure", "thereIt", "questions", "reportedSpeech"] },
+  { id: "sentenceStructure", label: { id: "Fondasi kalimat & pertanyaan", en: "Sentence foundations & questions" },
+    topics: ["sentenceStructure", "thereIt", "questions", "agreement"] },
   { id: "nouns", label: { id: "Kata benda & penentu", en: "Nouns & determiners" },
     topics: ["articles", "plurals", "pronouns", "determiners", "quantifiers"] },
   { id: "verbs", label: { id: "Kata kerja & pola verb", en: "Verbs & verb patterns" },
-    topics: ["agreement", "modals", "gerunds", "passiveVoice", "causatives", "habits"] },
+    topics: ["modals", "gerunds", "passiveVoice", "causatives", "habits"] },
   { id: "modifiers", label: { id: "Kata sifat, keterangan & preposisi", en: "Adjectives, adverbs & prepositions" },
-    topics: ["adjectives", "comparatives", "prepositions"] },
-  { id: "clauses", label: { id: "Klausa & pengandaian", en: "Clauses & conditionals" },
-    topics: ["conjunctions", "relatives", "nounClauses", "conditionals", "wishes"] },
-  { id: "advanced", label: { id: "Struktur lanjutan & ungkapan", en: "Advanced structures & expressions" },
-    topics: ["participles", "inversion", "ellipsis", "collocations", "phrasalVerbs"] },
+    topics: ["adjectives", "comparatives", "prepositions", "dependentPrepositions"] },
+  { id: "clauses", label: { id: "Klausa & kalimat kompleks", en: "Clauses & complex sentences" },
+    topics: ["conjunctions", "transitions", "relatives", "participles", "nounClauses", "reportedSpeech"] },
+  { id: "conditionals", label: { id: "Pengandaian & harapan", en: "Conditionals & wishes" },
+    topics: ["conditionals", "wishes"] },
+  { id: "advanced", label: { id: "Struktur lanjutan & penekanan", en: "Advanced structures & emphasis" },
+    topics: ["inversion", "ellipsis"] },
+  { id: "lexical", label: { id: "Pola kosakata & ungkapan", en: "Vocabulary patterns & expressions" },
+    topics: ["collocations", "phrasalVerbs"] },
 ] as const satisfies readonly TopicCategory[];
 
 export type GrammarCategoryId = typeof GRAMMAR_TOPIC_CATEGORIES[number]["id"];
@@ -46,6 +50,8 @@ export const SENTENCE_TOPIC_BINDINGS: Readonly<Record<LegacySentenceFocus, Sente
   agreement: { topicId: "agreement", scope: "topic", source: "generator", tenseControl: "selectable", providers: ["agreementSentences.ts"] },
   participles: { topicId: "participles", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["participleSentences.ts"] },
   ellipsis: { topicId: "ellipsis", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["ellipsisSentences.ts"] },
+  dependentPrepositions: { topicId: "dependentPrepositions", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["dependentPrepositionSentences.ts"] },
+  transitions: { topicId: "transitions", scope: "topic", source: "bank", tenseControl: "selectable", providers: ["transitionSentences.ts"] },
   collocations: { topicId: "collocations", scope: "topic", source: "generator", tenseControl: "selectable", providers: ["collocationSentences.ts"] },
   passiveVoice: { topicId: "passiveVoice", scope: "topic", source: "generator", tenseControl: "selectable", providers: ["passiveVoiceSentences.ts"] },
   inversion: { topicId: "inversion", scope: "subtopic", source: "generator", tenseControl: "selectable", providers: ["inversionSentences.ts"] },
@@ -103,9 +109,27 @@ export const TOPIC_COVERAGE_NOTES: Readonly<Record<GrammarTopicId, string>> = {
   nounClauses: "Susun that-clause, whether/if, dan wh-clause dengan urutan pernyataan pada tiga Simple tense; mandative subjunctive tetap pada isian.",
   participles: "Susun reduced relative aktif (V-ing) dan pasif (V3), klausa participle di awal kalimat, serta perfect participle (Having + V3).",
   inversion: "Susun negative adverbial (Never/Rarely/Seldom), Not only … but also, dan It-cleft; conditional inversion dan pola lain tetap pada isian.",
+  dependentPrepositions: "Hanya Susun kalimat (tanpa bank isian): verb/adjective/noun + preposisi, preposisi + V-ing, verb + objek + preposisi, dan pasangan yang sering tertukar pada Present/Past/Future Simple P/N/Q. Preposisi disembunyikan pada cue. Soal isian pasangan tetap lama tetap berada di topik prepositions.",
+  transitions: "Hanya Susun kalimat (tanpa bank isian): pilih penghubung antarkalimat (however, therefore, in addition, otherwise, ; however,) dan susun kalimat kedua pada Present/Past/Future Simple. Pemeriksa mengabaikan tanda baca; aturan koma dan titik koma diajarkan lewat instruksi dan penjelasan.",
 };
 
-/** General practice is a separate entry, not a 29th topic or a topic shuffle. */
+/**
+ * Topics with Build Sentence practice only (no fill-in bank). Their fill-in
+ * routes resolve to the topic's sentence focus, and fill-in shuffles skip them.
+ */
+export const ARRANGE_ONLY_TOPICS: readonly GrammarTopicId[] = ["transitions", "dependentPrepositions"];
+
+export function hasFillInExercises(topicId: GrammarTopicId): boolean {
+  return !ARRANGE_ONLY_TOPICS.includes(topicId);
+}
+
+/** The Build Sentence focus that stands in for an arrange-only topic's fill-in page. */
+export function arrangeOnlyFocus(topicId: GrammarTopicId): LegacySentenceFocus | undefined {
+  if (hasFillInExercises(topicId)) return undefined;
+  return (Object.keys(SENTENCE_TOPIC_BINDINGS) as LegacySentenceFocus[]).find(focus => SENTENCE_TOPIC_BINDINGS[focus].topicId === topicId);
+}
+
+/** General practice is a separate entry, not an extra topic or a topic shuffle. */
 export const GRAMMAR_PRACTICE_ENTRIES = {
   tensePractice: { label: { id: "Latihan Tense", en: "Tense practice" }, legacyMode: "sentences", practiceModes: ["arrange", "context", "translate"] },
   combined: { label: { id: "Gabungan Pola", en: "Combined patterns" }, practiceModes: ["arrange"] },
@@ -149,37 +173,37 @@ export const MIXED_TOPIC_LEVELS: readonly {
     id: "starter",
     label: { id: "Dasar", en: "Starter" },
     description: {
-      id: "A2–B1 · 10 topik fondasi kalimat & kata benda",
-      en: "A2–B1 · 10 core sentence & noun topics",
+      id: "A2–B1 · 11 topik fondasi kalimat, pertanyaan & kata benda",
+      en: "A2–B1 · 11 core sentence, question & noun topics",
     },
   },
   {
     id: "intermediate",
     label: { id: "Menengah", en: "Intermediate" },
     description: {
-      id: "B1–B2 · 21 topik, tambah modals, pasif & klausa",
-      en: "B1–B2 · 21 topics, adds modals, passive & clauses",
+      id: "B1–B2 · 23 topik, tambah modals, pasif & klausa",
+      en: "B1–B2 · 23 topics, adds modals, passive & clauses",
     },
   },
   {
     id: "all",
     label: { id: "Semua topik", en: "All topics" },
     description: {
-      id: "A2–C1 · Semua 28 topik termasuk struktur lanjutan",
-      en: "A2–C1 · All 28 topics including advanced structures",
+      id: "A2–C1 · Semua 30 topik termasuk struktur lanjutan",
+      en: "A2–C1 · All 30 topics including advanced structures",
     },
   },
 ];
 
 const MIXED_STARTER_TOPICS: readonly GrammarTopicId[] = [
-  "sentenceStructure", "thereIt", "articles", "plurals", "pronouns",
+  "sentenceStructure", "thereIt", "questions", "articles", "plurals", "pronouns",
   "determiners", "quantifiers", "prepositions", "adjectives", "comparatives",
 ];
 
 const MIXED_INTERMEDIATE_TOPICS: readonly GrammarTopicId[] = [
   ...MIXED_STARTER_TOPICS,
-  "agreement", "questions", "modals", "gerunds", "passiveVoice",
-  "habits", "conjunctions", "relatives", "conditionals", "reportedSpeech", "phrasalVerbs",
+  "agreement", "modals", "gerunds", "passiveVoice",
+  "habits", "dependentPrepositions", "conjunctions", "transitions", "relatives", "conditionals", "reportedSpeech", "phrasalVerbs",
 ];
 
 export function topicsForMixedLevel(level: MixedTopicLevel = "all"): readonly GrammarTopicId[] {

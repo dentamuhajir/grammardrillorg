@@ -8,7 +8,7 @@ import {
   type PRACTICE_LABELS,
 } from "./grammar/labels";
 import { getSentenceFocusGroups, SENTENCE_FOCUS_GROUPS } from "./grammar/sentenceSettings";
-import { SENTENCE_TOPIC_BINDINGS, type LegacySentenceFocus } from "./grammar/topicCatalog";
+import { SENTENCE_TOPIC_BINDINGS, arrangeOnlyFocus, hasFillInExercises, type LegacySentenceFocus } from "./grammar/topicCatalog";
 import { getTenseGuide } from "./grammar/tenseGuides";
 import type { Tense } from "./grammar/types";
 import type { PlaybookId } from "./grammar/playbooks";
@@ -152,8 +152,8 @@ export const ROUTE_SEO: Record<PracticeMode, { title: LocalizedText; description
       id: "Latihan Isian Grammar Bahasa Inggris | Grammar Drill",
     },
     description: {
-      en: "Study 28 essential English grammar topics with visual guides and interactive quizzes, from articles and prepositions to conditionals and inversion.",
-      id: "Pelajari 28 topik grammar bahasa Inggris dengan panduan visual dan kuis interaktif, mulai dari articles, prepositions, hingga conditionals dan inversion.",
+      en: "Study 30 essential English grammar topics with visual guides and interactive quizzes, from articles and prepositions to conditionals and inversion.",
+      id: "Pelajari 30 topik grammar bahasa Inggris dengan panduan visual dan kuis interaktif, mulai dari articles, prepositions, hingga conditionals dan inversion.",
     },
   },
   explorer: {
@@ -359,9 +359,14 @@ export function buildAppHref(
  * their topic guide, so the topic's fill-in page is canonical to avoid duplicates.
  */
 export function getCanonicalRoute(mode: PracticeMode, detail?: RouteDetail): { mode: PracticeMode; detail?: RouteDetail } {
+  if (mode === "basics" && isBasicsTopicId(detail)) {
+    const focus = arrangeOnlyFocus(detail);
+    if (focus) return { mode: "sentences", detail: focus };
+  }
   if (mode === "sentences" && typeof detail === "string" && Object.prototype.hasOwnProperty.call(SENTENCE_TOPIC_BINDINGS, detail)) {
     const topicId = SENTENCE_TOPIC_BINDINGS[detail as LegacySentenceFocus].topicId;
-    if (isBasicsTopicId(topicId)) return { mode: "basics", detail: topicId };
+    // Arrange-only topics have no fill-in page, so their Build Sentence page is canonical.
+    if (isBasicsTopicId(topicId) && hasFillInExercises(topicId)) return { mode: "basics", detail: topicId };
   }
   return detail ? { mode, detail } : { mode };
 }

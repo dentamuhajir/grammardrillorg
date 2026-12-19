@@ -75,6 +75,8 @@ const contextByTopic: Record<BasicsTopic, [string, string]> = {
   passiveVoice: ["Consider who receives the action and the sentence's time reference.", "Perhatikan siapa yang menerima tindakan dan waktu dalam kalimat."],
   wishes: ["Distinguish a real possibility from an imagined or regretted situation.", "Bedakan kemungkinan nyata dengan keadaan yang diandaikan atau disesali."],
   ellipsis: ["Use the earlier clause to identify what is being omitted or replaced.", "Gunakan klausa sebelumnya untuk mengenali bagian yang dihilangkan atau diganti."],
+  dependentPrepositions: ["Recall which preposition the word always takes, then check what follows it.", "Ingat preposisi yang selalu mengikuti kata tersebut, lalu perhatikan kata sesudahnya."],
+  transitions: ["Decide how the second sentence relates to the first: contrast, result, addition, or alternative.", "Tentukan hubungan kalimat kedua dengan kalimat pertama: pertentangan, akibat, tambahan, atau alternatif."],
 };
 
 function prepositionContext(q: BasicsQuestion, locale: Locale): string {

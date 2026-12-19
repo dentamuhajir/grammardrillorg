@@ -2,6 +2,13 @@
 
 Pemeriksaan katalog latihan, 12 Desember 2026. **Campuran Topik (Mixed topics)** kini default ke **Susun kalimat** (mengacak seluruh 24 fokus *Build Sentence*), sambil tetap menyediakan **Isian** (28 topik penuh). Ketersediaan susun di bawah berarti ada fokus khusus, bukan berarti semua materi topik sudah tercakup.
 
+## Pembaruan 19 Desember 2026: delapan kategori dan topik hanya-susun
+
+- Katalog kini berisi **30 topik dalam delapan kategori** (`GRAMMAR_TOPIC_CATEGORIES` di `src/grammar/topicCatalog.ts`). Angka 24/28 di bawah adalah catatan per 12 Desember.
+- Dua topik baru, `transitions` dan `dependentPrepositions`, terdaftar di `ARRANGE_ONLY_TOPICS`: keduanya hanya punya *Build Sentence*, tanpa bank isian. `hasFillInExercises()` menyaring keduanya dari menu Isian, acak isian (28 topik), dan prerender halaman isian; rute `/fill-in` dialihkan ke `/build`.
+- Batas topik: `conjunctions` = penghubung di dalam satu kalimat; `transitions` = penghubung antarkalimat beserta tanda bacanya. `prepositions` = waktu, tempat, gerak, dan fungsi (with/for/of/from); `dependentPrepositions` = preposisi tetap yang tidak mengubah arti kata; `phrasalVerbs` = partikel yang mengubah arti (give up) dan ungkapan harian.
+- Bank isian `prepositions` masih memuat soal pasangan tetap lama; soal itu tidak dipindahkan agar topik baru tetap hanya-susun.
+
 ## Keputusan produk & batas tahap (12 Desember 2026)
 
 - **Batas fokus saat ini: 24 dari 28 topik** memiliki *Build Sentence* (termasuk `passiveVoice`, `determiners`, `phrasalVerbs`, `nounClauses`, dan `inversion`, serta perluasan preposisi tempat pada `prepositions` dan manner/urutan adjective pada `adjectives`). Empat topik sisa (`agreement`, `participles`, `ellipsis`, `collocations`) ditunda dulu — `agreement` sudah punya generator isian 276 variasi, dan `collocations`/`ellipsis` paling pas di mode Isian.

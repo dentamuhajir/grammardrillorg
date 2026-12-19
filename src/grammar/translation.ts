@@ -60,6 +60,11 @@ const VERBS_ID: Record<string, [string, string]> = {
   know: ["mengenal", "dikenal"], like: ["menyukai", "disukai"],
   understand: ["memahami", "dipahami"], remember: ["mengingat", "diingat"], believe: ["mempercayai", "dipercayai"],
   own: ["memiliki", "dimiliki"], prefer: ["lebih menyukai", "lebih disukai"],
+  break: ["melanggar", "dilanggar"], hide: ["menyembunyikan", "disembunyikan"], feed: ["memberi makan", "diberi makan"],
+  forget: ["lupa membawa", "terlupakan"], sing: ["menyanyikan", "dinyanyikan"], tell: ["menceritakan", "diceritakan"],
+  fly: ["menerbangkan", "diterbangkan"], review: ["meninjau", "ditinjau"],
+  want: ["menginginkan", "diinginkan"], need: ["membutuhkan", "dibutuhkan"], hate: ["membenci", "dibenci"],
+  love: ["sangat menyukai", "sangat disukai"],
 };
 
 const PHRASES_ID: Record<string, string> = {
@@ -100,6 +105,22 @@ const PHRASES_ID: Record<string, string> = {
   "the packages": "paket-paket itu", "for the keys": "kunci-kunci itu", "for the race": "untuk perlombaan itu",
   "the files": "berkas-berkas itu", "the rule": "aturan itu", "the name": "nama itu",
   "the story": "cerita itu", "a shop": "sebuah toko", tea: "teh",
+  "the cat": "kucing itu", "the umbrella": "payung itu", "the song": "lagu itu", "a kite": "layang-layang",
+  "the report": "laporan itu", "a new phone": "ponsel baru", help: "bantuan", "the rain": "hujan", music: "musik",
+  // vocabulary phase 2: alternative objects (definite forms cover passive subjects)
+  "the kitchen": "dapur itu", "the windows": "jendela-jendela itu",
+  "the gate": "gerbang itu", "the walls": "dinding-dinding itu", "the roof": "atap itu",
+  "a house": "sebuah rumah", "a school": "sebuah sekolah", "the school": "sekolah itu",
+  "a story": "sebuah cerita", "the newspaper": "koran itu", "a sandwich": "sebuah roti lapis", "the sandwich": "roti lapis itu",
+  fruit: "buah-buahan", "a message": "sebuah pesan", "the message": "pesan itu", "the chairs": "kursi-kursi itu",
+  science: "sains", history: "sejarah", "a taxi": "sebuah taksi", "the taxi": "taksi itu", "the clothes": "pakaian-pakaian itu",
+  "the printer": "printer itu", "a hat": "sebuah topi", "a map": "sebuah peta", "the map": "peta itu",
+  "the zoo": "kebun binatang itu", "the library": "perpustakaan itu", "the phone": "telepon itu", "the bags": "tas-tas itu",
+  "the party": "pesta itu", "the photos": "foto-foto itu", "the puzzle": "teka-teki itu",
+  tennis: "tenis", chess: "catur", "the guitar": "gitar", TV: "TV", "the news": "berita",
+  lunch: "makan siang", "an apple": "sebuah apel", water: "air", "the letters": "surat-surat itu",
+  houses: "rumah-rumah", clothes: "pakaian", coins: "koin", "the race": "perlombaan itu", "the bread": "roti itu",
+  chocolate: "cokelat", "a new laptop": "laptop baru", "more time": "lebih banyak waktu", traffic: "kemacetan",
   "at home": "di rumah", "in the office": "di kantor", here: "di sini", "to school": "ke sekolah",
 };
 
