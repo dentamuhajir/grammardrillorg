@@ -583,6 +583,7 @@ function excludeTimeForVerb(verb: Verb, subject: Subject): (signal: TimeSignal) 
     if (t === "before the bus arrived" && verb.object.includes("the bus")) return true;
     if (verb.base === "eat" && /p\.m\./.test(t)) return true;
     if (verb.base === "cook" && (t === "all morning" || t === "since 7 a.m.")) return true;
+    if (verb.base === "cook" && verb.object === "lunch" && /p\.m\./.test(t)) return true;
     if (NO_DAILY_ROUTINE_VERBS.has(verb.base) && (t === "every day" || t === "every Sunday" || t === "on Mondays")) return true;
     if (NO_HABIT_ADVERB_VERBS.has(verb.base) && signal.pos === "mid" && (t === "usually" || t === "often" || t === "always")) return true;
     if ((verb.broadActivity || NO_SHORT_DEADLINE_VERBS.has(verb.base)) && (t === "by 9 p.m." || t === "by tomorrow" || t === "before the bus arrived" || t === "before the lights went out" || t === "just")) return true;
@@ -635,6 +636,17 @@ interface PickedTime {
  * - "How long" asks for the duration -> only anchors (by 2028, before ...).
  * - Perfect-continuous tenses are about duration -> always get a duration.
  */
+/**
+ * Vocabulary phase 2: rotate the object among the verb's curated alternatives
+ * (cook dinner / rice / pasta) so regular learners see fewer repeated sentences.
+ * Only the tense drill does this; every other module keeps the default object.
+ */
+function withObjectVariant(verb: Verb): Verb {
+  if (!verb.altObjects?.length) return verb;
+  const choice = pick([{ text: verb.object, number: verb.objectNumber }, ...verb.altObjects]);
+  return choice.text === verb.object ? verb : { ...verb, object: choice.text, objectNumber: choice.number };
+}
+
 /** Non-stative verbs for Simple & Perfect tenses (includes punctual verbs like "find"). */
 const ACTION_VERBS = VERBS.filter((verb) => !verb.stative);
 
@@ -927,7 +939,7 @@ function buildVerbal(tense: Tense, form: SentenceForm, allowStative: boolean): Q
   // Device subjects ("The computer is making a noise") are kept rare and limited to
   // tenses where they read naturally.
   const useThing = THING_TENSES.includes(tense) && Math.random() < 0.07;
-  const verb = pick(useThing ? THING_ACTIONS : pool.filter((v) => verbFitsTense(v, tense)));
+  const verb = useThing ? pick(THING_ACTIONS) : withObjectVariant(pick(pool.filter((v) => verbFitsTense(v, tense))));
   let subject: Subject;
   if (useThing) {
     subject = Math.random() < 0.5 ? IT_SUBJECT : pick(DEVICE_SUBJECTS);
@@ -1013,9 +1025,9 @@ function buildPassive(tense: Tense, form: SentenceForm): Question {
     : isContinuous(tense)
       ? PASSIVE_VERBS.filter((item) => !item.noContinuous && !item.broadActivity)
       : PASSIVE_VERBS.filter((item) => tense !== "presentSimple" || !NO_PRESENT_SIMPLE_VERBS.has(item.base));
-  const verb = definiteObjectVerb(pick(form === "whQuestion"
+  const verb = definiteObjectVerb(withObjectVariant(pick(form === "whQuestion"
     ? passivePool.filter((item) => !PASSIVE_NO_WH_VERBS.has(item.base))
-    : passivePool));
+    : passivePool)));
   // Active doer (agent) is a person; passive subject is the verb's object.
   // Avoid the agent coinciding with the object (children helped by children),
   // child/student agents doing adult-only verbs, or mismatched professions/locations.
@@ -1091,7 +1103,7 @@ const STATIVE_FALLBACK: Record<string, { tense: Tense; label: string; tail: stri
 export function generateStativeTrap(tense: Tense = "presentPerfectContinuous"): Question {
   const fallback = STATIVE_FALLBACK[tense] ?? STATIVE_FALLBACK.presentPerfectContinuous;
   const labelTense = STATIVE_FALLBACK[tense] ? tense : "presentPerfectContinuous";
-  const verb = pick(STATIVE_VERBS);
+  const verb = withObjectVariant(pick(STATIVE_VERBS));
   const subject = pick(
     PERSON_SUBJECTS.filter(
       (s) => s.text !== verb.object && !INDEFINITE_PERSONS.includes(s.text) && !(verb.adultOnly && (s.role === "child" || s.role === "student")),

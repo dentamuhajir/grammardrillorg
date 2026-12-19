@@ -1913,7 +1913,7 @@ test("generator exposes new subjects and uses suitable device actions across eve
   try {
     for (const tense of TENSE_ORDER) {
       for (const form of ["positive", "negative", "yesNoQuestion", "whQuestion"] as SentenceForm[]) {
-        for (let i = 0; i < 35; i++) {
+        for (let i = 0; i < 50; i++) {
           const q = generateQuestion({...DEFAULT_FILTER, mode: "verbal", tense, form});
           seen.add(q.subject.text);
           assert.ok(sentenceReading(q.answer), q.answer);

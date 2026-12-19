@@ -107,6 +107,34 @@ Perubahan:
 
 **Risiko:** sedang sampai tinggi (refactor lintas modul). Kerjakan di branch terpisah.
 
+### Hasil Fase 2 (2026-12-19)
+
+Pendekatan akhirnya lebih ringan dari rencana:
+
+- `Verb` mendapat field opsional `altObjects` (`src/grammar/types.ts`). `object` tetap menjadi default, jadi Explorer, Grammar Topics, Gabungan Pola dan modul lain **tidak berubah**.
+- Rotasi objek hanya terjadi di Sentence Practice: `withObjectVariant()` di `generator.ts`, dipanggil di `buildVerbal`, `buildPassive` dan `generateStativeTrap`.
+- Flag tidak dibuat per objek. Objek alternatif **mewarisi semua flag verb**, kecuali jumlah (`pl(...)` untuk plural). Karena itu objek alternatif dipilih hanya yang cocok dengan semua flag verb-nya.
+- Di `verbs.ts` ditulis sebagai `alt: ["the kitchen", pl("the windows")]`.
+
+Isi: 45 verb mendapat 64 objek alternatif, misalnya cook → lunch, clean → the kitchen / the windows, play → tennis / chess / the guitar, teach → science / history, dan stative seperti like → chocolate, need → more time.
+
+Kurasi dari review sampel:
+
+- `cook` → rice/pasta dibatalkan (*"rice has been cooked all day"*), diganti `lunch`. Ada aturan baru: lunch tidak dipasangkan dengan jam p.m.
+- `organize` tidak diberi alternatif karena terjemahannya "merapikan" hanya cocok untuk berkas.
+- Verb dengan objek orang (call, help, invite, meet) dan verb dengan aturan objek khusus (produce, do) tidak diberi alternatif.
+
+File: `types.ts`, `data/verbs.ts`, `generator.ts`, `translation.ts` (frasa objek dan bentuk definite untuk pasif), `sentenceReadings.json` (18 kata), `tests/sentence.test.ts` (sampel cakupan subjek 35 → 50 per kombinasi, karena "the dog" hanya punya 6 verb hewan sementara daftar verb membesar).
+
+Verifikasi: 295/295 test (3×), audit bersih di 4 seed × 50.000 soal, dan 10.297 soal berobjek alternatif (dari 60.000) semuanya punya terjemahan, cara baca, dan diterima checker.
+
+Dampak (rata-rata 20 sesi, filter default):
+
+| Metrik | Sebelum Fase 1 | Setelah Fase 2 |
+|---|---|---|
+| Pasangan verb+objek unik per 100 soal | 48 | 56 |
+| Pasangan verb+objek unik per 500 soal | 92 | 140 (+52%) |
+
 ---
 
 ## Fase 3: Ekspansi pool terkurasi (+20–30 verb, opsional)
@@ -147,5 +175,5 @@ Jalankan `/usage` di Claude Code sebelum dan sesudah tiap fase untuk melihat per
 | Fase | Status |
 |---|---|
 | Fase 1: +12 verb | ✅ Selesai 2026-12-19 (pool 95 → 107) |
-| Fase 2: Objek alternatif | ⏳ Belum mulai |
+| Fase 2: Objek alternatif | ✅ Selesai 2026-12-19 (45 verb, 64 objek alternatif) |
 | Fase 3: Ekspansi pool | 💤 Opsional |

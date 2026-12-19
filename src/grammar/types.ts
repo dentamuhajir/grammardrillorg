@@ -94,6 +94,17 @@ export interface Verb {
   noWhatObject?: boolean;
   /** Broad ongoing habits/initiatives (save money, keep a diary) that clash with narrow clock moments or single-day durations. */
   broadActivity?: boolean;
+  /**
+   * Curated alternative objects that keep every other flag of the verb true
+   * (cook dinner / rice / pasta). Only the tense drill rotates through them;
+   * `object` stays the default everywhere else.
+   */
+  altObjects?: ReadonlyArray<VerbObject>;
+}
+
+export interface VerbObject {
+  text: string;
+  number: "singular" | "plural";
 }
 
 export type ComplementKind = "noun" | "adjective" | "adverb";
